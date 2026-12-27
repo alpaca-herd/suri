@@ -101,6 +101,12 @@ def single(mapping):
     return 1, b.data()
 
 
+def single_to(glyphs, target):
+    """Many glyphs to one."""
+    glyphs = sorted(glyphs)
+    return 1, Block().add(2).ref(coverage(glyphs)).add(len(glyphs), *[target] * len(glyphs)).data()
+
+
 def multiple(mapping):
     keys = sorted(mapping)
     b = Block().add(1).ref(coverage(keys)).add(len(keys))
@@ -224,6 +230,8 @@ def layout(lookups, order, feature, extension=7):
     data_at += -data_at % 4
     ext, n = bytearray(), 0
     for i, (flag, marks, subs) in enumerate(lookups):
+        if len({kind for kind, _ in subs}) != 1:
+            raise ValueError(f"lookup {i} needs subtables of one type")   # engines reject the whole table
         words = [extension, flag | (0x10 if marks is not None else 0), len(subs)]
         for kind, raw in subs:
             here = ext_at + 8 * n

@@ -210,21 +210,26 @@ class Shaper:
         engine.font_free(self.font)
 
     @staticmethod
-    def ids(buf):
+    def raw(buf):
+        """The glyph ids as 32-bit words. hb_glyph_info_t is five such words, the glyph id first."""
         n = c_uint()
         info = engine.infos(buf, byref(n))
-        # hb_glyph_info_t is five 32-bit words, the glyph id first.
-        return memoryview(string_at(info, 20 * n.value)).cast("I")[::5].tolist() if n.value else []
+        return memoryview(string_at(info, 20 * n.value)).cast("I")[::5].tobytes() if n.value else b""
 
-    def shape(self, text, watch=None, feature=b"calt", on=True):
-        """Shape once. If given, watch(index, glyph ids) runs before each top-level lookup."""
+    @classmethod
+    def ids(cls, buf):
+        return memoryview(cls.raw(buf)).cast("I").tolist()
+
+    def shape(self, text, watch=None, feature=b"calt", on=True, lazy=False):
+        """Shape once. If given, watch(index, glyph ids) runs before each top-level lookup.
+        lazy: it gets a function that fetches the ids as bytes instead."""
         buf = engine.buffer_new()
         failure = []
 
         def message(b, f, text, data):
             if text.startswith(b"start lookup ") and not failure:
                 try:
-                    watch(int(text.split()[2]), self.ids(b))
+                    watch(int(text.split()[2]), (lambda: self.raw(b)) if lazy else self.ids(b))
                 except Exception as e:  # must not cross the C frames
                     failure.append(e)
                     return 0
