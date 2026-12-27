@@ -1,0 +1,123 @@
+{
+  "instrument": "tests/observe.cc + unmodified 15.2.0 harfbuzz.cc, lookup boundaries only",
+  "stock_library": "15.2.0",
+  "sha256": "82a7bbbee308620c1282cb2c547e38fd0b5e3c7a3c1a6e4ce4017e7722861640",
+  "input": "Q + 2n dots",
+  "cases": 134,
+  "stock_output_cross_check": true,
+  "prediction": "4+n*(n+8)+floor((1+2n)/16)+sum(floor(j/32),j=0..n)",
+  "examples": [
+    {
+      "input_length": 1,
+      "start": 524288,
+      "cost": 4,
+      "max_length": 65536,
+      "output_length": 1,
+      "n": 0
+    },
+    {
+      "input_length": 3,
+      "start": 524288,
+      "cost": 13,
+      "max_length": 65536,
+      "output_length": 2,
+      "n": 1
+    },
+    {
+      "input_length": 5,
+      "start": 524288,
+      "cost": 24,
+      "max_length": 65536,
+      "output_length": 3,
+      "n": 2
+    },
+    {
+      "input_length": 17,
+      "start": 1114112,
+      "cost": 133,
+      "max_length": 65536,
+      "output_length": 9,
+      "n": 8
+    },
+    {
+      "input_length": 63,
+      "start": 4128768,
+      "cost": 1216,
+      "max_length": 65536,
+      "output_length": 32,
+      "n": 31
+    },
+    {
+      "input_length": 65,
+      "start": 4259840,
+      "cost": 1289,
+      "max_length": 65536,
+      "output_length": 33,
+      "n": 32
+    },
+    {
+      "input_length": 67,
+      "start": 4390912,
+      "cost": 1363,
+      "max_length": 65536,
+      "output_length": 34,
+      "n": 33
+    },
+    {
+      "input_length": 129,
+      "start": 8454144,
+      "cost": 4654,
+      "max_length": 66048,
+      "output_length": 65,
+      "n": 64
+    },
+    {
+      "input_length": 201,
+      "start": 13172736,
+      "cost": 10927,
+      "max_length": 102912,
+      "output_length": 101,
+      "n": 100
+    },
+    {
+      "input_length": 257,
+      "start": 16842752,
+      "cost": 17624,
+      "max_length": 131584,
+      "output_length": 129,
+      "n": 128
+    },
+    {
+      "input_length": 513,
+      "start": 33619968,
+      "cost": 68524,
+      "max_length": 262656,
+      "output_length": 257,
+      "n": 256
+    },
+    {
+      "input_length": 1025,
+      "start": 67174400,
+      "cost": 270164,
+      "max_length": 524800,
+      "output_length": 513,
+      "n": 512
+    },
+    {
+      "input_length": 2049,
+      "start": 134283264,
+      "cost": 1072804,
+      "max_length": 1049088,
+      "output_length": 1025,
+      "n": 1024
+    },
+    {
+      "input_length": 4097,
+      "start": 268500992,
+      "cost": 4275524,
+      "max_length": 2097664,
+      "output_length": 2049,
+      "n": 2048
+    }
+  ]
+}
