@@ -1,0 +1,55 @@
+{
+  "experiment": "gsub nesting depth (chain ctx calls single subst)",
+  "engine": "HarfBuzz 15.2.0 (hb-shape CLI)",
+  "timestamp": "2026-12-27T09:31:32.567158Z",
+  "results": [
+    {
+      "depth": 1,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    },
+    {
+      "depth": 10,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    },
+    {
+      "depth": 32,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    },
+    {
+      "depth": 50,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    },
+    {
+      "depth": 60,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    },
+    {
+      "depth": 62,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    },
+    {
+      "depth": 63,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    },
+    {
+      "depth": 64,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    },
+    {
+      "depth": 65,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    },
+    {
+      "depth": 70,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    },
+    {
+      "depth": 80,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    },
+    {
+      "depth": 100,
+      "error": "No module named 'fontTools.ttLib.tables._O_S_2f_2'"
+    }
+  ]
+}

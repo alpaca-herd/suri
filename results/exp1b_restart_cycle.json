@@ -1,0 +1,12 @@
+{
+  "experiment": "2-lookup mutual-call cycle L0<->L1 (both ChainContextSubst calling each other), input 'a'",
+  "engine": "HarfBuzz 15.2.0 hb-shape CLI, Linux",
+  "timestamp": "2026-12-27T09:32:24.910297Z",
+  "font_sha256": "e499141110bb21070a09bbbdadc3c31f9ca9a844889f90d75843aa937fb2baf4",
+  "result": {
+    "stdout": "[a=0+600]",
+    "stderr": "",
+    "rc": 0,
+    "timeout": false
+  }
+}

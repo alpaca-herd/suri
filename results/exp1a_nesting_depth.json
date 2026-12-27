@@ -1,0 +1,126 @@
+{
+  "experiment": "chain-of-N ChainContextSubst each calling next; final SingleSubst a->b; input 'a'",
+  "engine": "HarfBuzz 15.2.0 hb-shape CLI, Linux",
+  "timestamp": "2026-12-27T09:32:24.900643Z",
+  "results": [
+    {
+      "depth": 1,
+      "out": "[b=0+600]",
+      "rc": 0,
+      "applied": true,
+      "stderr": ""
+    },
+    {
+      "depth": 2,
+      "out": "[b=0+600]",
+      "rc": 0,
+      "applied": true,
+      "stderr": ""
+    },
+    {
+      "depth": 4,
+      "out": "[b=0+600]",
+      "rc": 0,
+      "applied": true,
+      "stderr": ""
+    },
+    {
+      "depth": 8,
+      "out": "[b=0+600]",
+      "rc": 0,
+      "applied": true,
+      "stderr": ""
+    },
+    {
+      "depth": 16,
+      "out": "[b=0+600]",
+      "rc": 0,
+      "applied": true,
+      "stderr": ""
+    },
+    {
+      "depth": 32,
+      "out": "[b=0+600]",
+      "rc": 0,
+      "applied": true,
+      "stderr": ""
+    },
+    {
+      "depth": 48,
+      "out": "[b=0+600]",
+      "rc": 0,
+      "applied": true,
+      "stderr": ""
+    },
+    {
+      "depth": 60,
+      "out": "[b=0+600]",
+      "rc": 0,
+      "applied": true,
+      "stderr": ""
+    },
+    {
+      "depth": 62,
+      "out": "[b=0+600]",
+      "rc": 0,
+      "applied": true,
+      "stderr": ""
+    },
+    {
+      "depth": 63,
+      "out": "[b=0+600]",
+      "rc": 0,
+      "applied": true,
+      "stderr": ""
+    },
+    {
+      "depth": 64,
+      "out": "[b=0+600]",
+      "rc": 0,
+      "applied": true,
+      "stderr": ""
+    },
+    {
+      "depth": 65,
+      "out": "[a=0+600]",
+      "rc": 0,
+      "applied": false,
+      "stderr": ""
+    },
+    {
+      "depth": 66,
+      "out": "[a=0+600]",
+      "rc": 0,
+      "applied": false,
+      "stderr": ""
+    },
+    {
+      "depth": 70,
+      "out": "[a=0+600]",
+      "rc": 0,
+      "applied": false,
+      "stderr": ""
+    },
+    {
+      "depth": 80,
+      "out": "[a=0+600]",
+      "rc": 0,
+      "applied": false,
+      "stderr": ""
+    },
+    {
+      "depth": 96,
+      "out": "[a=0+600]",
+      "rc": 0,
+      "applied": false,
+      "stderr": ""
+    },
+    {
+      "depth": 128,
+      "out": "[a=0+600]",
+      "rc": 0,
+      "applied": false,
+      "stderr": ""
+    }
+  ]
+}
