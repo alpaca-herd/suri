@@ -1,15 +1,12 @@
 {
-  "experiment": "same-position top-level re-entry loop; wrapper/on/off; deep tally chain",
-  "engine": "HarfBuzz 15.2.0 hb-shape CLI (default ops budget)",
-  "program": "Q0 inc, Q1 inc, Q2 dec->halt; expected legs=3, A=2-1(dec)=1 (nonzero path), halt glyph present",
-  "timestamp": "2026-12-27T09:46:17.005875Z",
+  "engine": "15.2.0",
   "results": [
     {
       "variant": "3a_wrap_deep",
       "wrapper": true,
       "deepchain": true,
-      "n_fuel": 12,
-      "n_marks": 4,
+      "input": "Qmmmm............t",
+      "font_sha256": "3a9af69698daf0a6d770ae00defb0fc8c09a255f1bb8e5cd96774f750ebf9527",
       "glyphs": [
         "Qn",
         "A",
@@ -23,23 +20,29 @@
         "d",
         "d",
         "d",
-        "Tsrc"
+        "T3"
       ],
-      "rc": 0,
-      "stderr": "",
-      "dots_left": 6,
+      "tally": 3,
       "legs_by_fuel": 3,
-      "A_marks": 1,
       "halted": true,
-      "tally": null,
-      "tsrc_left": true
+      "trace": [
+        "[Qn|A|M|M|M|M|d|d|d|d|d|d|T3]",
+        "trace: start decompose\tbuffer: <U+0051|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+0074>",
+        "trace: end decompose\tbuffer: <U+0051|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+0074>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [Q0|M|M|M|M|d|d|d|d|d|d|d|d|d|d|d|d|T0]",
+        "trace: start lookup 57 feature 'calt'\tbuffer: [Q0|M|M|M|M|d|d|d|d|d|d|d|d|d|d|d|d|T0]",
+        "trace: end lookup 57 feature 'calt'\tbuffer: [Qn|A|M|M|M|M|d|d|d|d|d|d|T3]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [Qn|A|M|M|M|M|d|d|d|d|d|d|T3]",
+        "trace: start fallback mark\tbuffer: [Qn|A|M|M|M|M|d|d|d|d|d|d|T3]",
+        "trace: end fallback mark\tbuffer: [Qn|A|M|M|M|M|d|d|d|d|d|d|T3]"
+      ]
     },
     {
       "variant": "3b_nowrap_deep",
       "wrapper": false,
       "deepchain": true,
-      "n_fuel": 12,
-      "n_marks": 4,
+      "input": "Qmmmm............t",
+      "font_sha256": "ef5c4e8312cd7e2513a221a5b307b13bea4ea9a418980d39712e0446df4d3eb4",
       "glyphs": [
         "Q1",
         "A",
@@ -57,23 +60,29 @@
         "d",
         "d",
         "d",
-        "Tsrc"
+        "T1"
       ],
-      "rc": 0,
-      "stderr": "",
-      "dots_left": 10,
+      "tally": 1,
       "legs_by_fuel": 1,
-      "A_marks": 1,
       "halted": false,
-      "tally": null,
-      "tsrc_left": true
+      "trace": [
+        "[Q1|A|M|M|M|M|d|d|d|d|d|d|d|d|d|d|T1]",
+        "trace: start decompose\tbuffer: <U+0051|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+0074>",
+        "trace: end decompose\tbuffer: <U+0051|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+0074>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [Q0|M|M|M|M|d|d|d|d|d|d|d|d|d|d|d|d|T0]",
+        "trace: start lookup 56 feature 'calt'\tbuffer: [Q0|M|M|M|M|d|d|d|d|d|d|d|d|d|d|d|d|T0]",
+        "trace: end lookup 56 feature 'calt'\tbuffer: [Q1|A|M|M|M|M|d|d|d|d|d|d|d|d|d|d|T1]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [Q1|A|M|M|M|M|d|d|d|d|d|d|d|d|d|d|T1]",
+        "trace: start fallback mark\tbuffer: [Q1|A|M|M|M|M|d|d|d|d|d|d|d|d|d|d|T1]",
+        "trace: end fallback mark\tbuffer: [Q1|A|M|M|M|M|d|d|d|d|d|d|d|d|d|d|T1]"
+      ]
     },
     {
       "variant": "3c_wrap_nodeep",
       "wrapper": true,
       "deepchain": false,
-      "n_fuel": 12,
-      "n_marks": 4,
+      "input": "Qmmmm............t",
+      "font_sha256": "eac9536a70fa0b5ce046931de8cd2f7f11f86a2fcdf5e042e412d0efb338af9c",
       "glyphs": [
         "Qn",
         "A",
@@ -87,48 +96,60 @@
         "d",
         "d",
         "d",
-        "Tsrc"
+        "T0"
       ],
-      "rc": 0,
-      "stderr": "",
-      "dots_left": 6,
+      "tally": 0,
       "legs_by_fuel": 3,
-      "A_marks": 1,
       "halted": true,
-      "tally": null,
-      "tsrc_left": true
+      "trace": [
+        "[Qn|A|M|M|M|M|d|d|d|d|d|d|T0]",
+        "trace: start decompose\tbuffer: <U+0051|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+0074>",
+        "trace: end decompose\tbuffer: <U+0051|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+0074>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [Q0|M|M|M|M|d|d|d|d|d|d|d|d|d|d|d|d|T0]",
+        "trace: start lookup 5 feature 'calt'\tbuffer: [Q0|M|M|M|M|d|d|d|d|d|d|d|d|d|d|d|d|T0]",
+        "trace: end lookup 5 feature 'calt'\tbuffer: [Qn|A|M|M|M|M|d|d|d|d|d|d|T0]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [Qn|A|M|M|M|M|d|d|d|d|d|d|T0]",
+        "trace: start fallback mark\tbuffer: [Qn|A|M|M|M|M|d|d|d|d|d|d|T0]",
+        "trace: end fallback mark\tbuffer: [Qn|A|M|M|M|M|d|d|d|d|d|d|T0]"
+      ]
     },
     {
       "variant": "3d_fuel4",
       "wrapper": true,
       "deepchain": true,
-      "n_fuel": 4,
-      "n_marks": 4,
+      "input": "Qmmmm....t",
+      "font_sha256": "3a9af69698daf0a6d770ae00defb0fc8c09a255f1bb8e5cd96774f750ebf9527",
       "glyphs": [
-        "Qz",
+        "Q2",
         "A",
         "A",
         "M",
         "M",
         "M",
         "M",
-        "Tsrc"
+        "T2"
       ],
-      "rc": 0,
-      "stderr": "",
-      "dots_left": 0,
+      "tally": 2,
       "legs_by_fuel": 2,
-      "A_marks": 2,
-      "halted": true,
-      "tally": null,
-      "tsrc_left": true
+      "halted": false,
+      "trace": [
+        "[Q2|A|A|M|M|M|M|T2]",
+        "trace: start decompose\tbuffer: <U+0051|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+002E|U+002E|U+0074>",
+        "trace: end decompose\tbuffer: <U+0051|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+002E|U+002E|U+0074>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [Q0|M|M|M|M|d|d|d|d|T0]",
+        "trace: start lookup 57 feature 'calt'\tbuffer: [Q0|M|M|M|M|d|d|d|d|T0]",
+        "trace: end lookup 57 feature 'calt'\tbuffer: [Q2|A|A|M|M|M|M|T2]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [Q2|A|A|M|M|M|M|T2]",
+        "trace: start fallback mark\tbuffer: [Q2|A|A|M|M|M|M|T2]",
+        "trace: end fallback mark\tbuffer: [Q2|A|A|M|M|M|M|T2]"
+      ]
     },
     {
       "variant": "3e_fuel6",
       "wrapper": true,
       "deepchain": true,
-      "n_fuel": 6,
-      "n_marks": 4,
+      "input": "Qmmmm......t",
+      "font_sha256": "3a9af69698daf0a6d770ae00defb0fc8c09a255f1bb8e5cd96774f750ebf9527",
       "glyphs": [
         "Qn",
         "A",
@@ -136,16 +157,82 @@
         "M",
         "M",
         "M",
-        "Tsrc"
+        "T3"
       ],
-      "rc": 0,
-      "stderr": "",
-      "dots_left": 0,
+      "tally": 3,
       "legs_by_fuel": 3,
-      "A_marks": 1,
       "halted": true,
-      "tally": null,
-      "tsrc_left": true
+      "trace": [
+        "[Qn|A|M|M|M|M|T3]",
+        "trace: start decompose\tbuffer: <U+0051|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+0074>",
+        "trace: end decompose\tbuffer: <U+0051|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+0074>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [Q0|M|M|M|M|d|d|d|d|d|d|T0]",
+        "trace: start lookup 57 feature 'calt'\tbuffer: [Q0|M|M|M|M|d|d|d|d|d|d|T0]",
+        "trace: end lookup 57 feature 'calt'\tbuffer: [Qn|A|M|M|M|M|T3]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [Qn|A|M|M|M|M|T3]",
+        "trace: start fallback mark\tbuffer: [Qn|A|M|M|M|M|T3]",
+        "trace: end fallback mark\tbuffer: [Qn|A|M|M|M|M|T3]"
+      ]
+    },
+    {
+      "variant": "3f_empty",
+      "wrapper": true,
+      "deepchain": true,
+      "input": "Dmmmm..t",
+      "font_sha256": "3a9af69698daf0a6d770ae00defb0fc8c09a255f1bb8e5cd96774f750ebf9527",
+      "glyphs": [
+        "Qz",
+        "M",
+        "M",
+        "M",
+        "M",
+        "T1"
+      ],
+      "tally": 1,
+      "legs_by_fuel": 1,
+      "halted": true,
+      "trace": [
+        "[Qz|M|M|M|M|T1]",
+        "trace: start decompose\tbuffer: <U+0044|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+0074>",
+        "trace: end decompose\tbuffer: <U+0044|U+006D|U+006D|U+006D|U+006D|U+002E|U+002E|U+0074>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [Q2|M|M|M|M|d|d|T0]",
+        "trace: start lookup 57 feature 'calt'\tbuffer: [Q2|M|M|M|M|d|d|T0]",
+        "trace: end lookup 57 feature 'calt'\tbuffer: [Qz|M|M|M|M|T1]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [Qz|M|M|M|M|T1]",
+        "trace: start fallback mark\tbuffer: [Qz|M|M|M|M|T1]",
+        "trace: end fallback mark\tbuffer: [Qz|M|M|M|M|T1]"
+      ]
+    },
+    {
+      "variant": "3g_odd",
+      "wrapper": true,
+      "deepchain": true,
+      "input": "Dmmmm.t",
+      "font_sha256": "3a9af69698daf0a6d770ae00defb0fc8c09a255f1bb8e5cd96774f750ebf9527",
+      "glyphs": [
+        "Q2",
+        "M",
+        "M",
+        "M",
+        "M",
+        "d",
+        "T0"
+      ],
+      "tally": 0,
+      "legs_by_fuel": 0,
+      "halted": false,
+      "trace": [
+        "[Q2|M|M|M|M|d|T0]",
+        "trace: start decompose\tbuffer: <U+0044|U+006D|U+006D|U+006D|U+006D|U+002E|U+0074>",
+        "trace: end decompose\tbuffer: <U+0044|U+006D|U+006D|U+006D|U+006D|U+002E|U+0074>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [Q2|M|M|M|M|d|T0]",
+        "trace: start lookup 57 feature 'calt'\tbuffer: [Q2|M|M|M|M|d|T0]",
+        "trace: end lookup 57 feature 'calt'\tbuffer: [Q2|M|M|M|M|d|T0]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [Q2|M|M|M|M|d|T0]",
+        "trace: start fallback mark\tbuffer: [Q2|M|M|M|M|d|T0]",
+        "trace: end fallback mark\tbuffer: [Q2|M|M|M|M|d|T0]"
+      ]
     }
-  ]
+  ],
+  "correction": "Empty applies only to S2 after Burn, never to unfunded Q2. Count acts on T0..T2."
 }

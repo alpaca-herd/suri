@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Shared helpers: minimal font skeleton + feaLib-based GSUB builder + hb-shape runner."""
 import sys
-
 import os, json, subprocess, datetime, hashlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -78,4 +77,4 @@ def save_result(name, data):
 
 
 def ts():
-    return datetime.datetime.utcnow().isoformat() + "Z"
+    return datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")

@@ -1,295 +1,74 @@
-languagesystem DFLT dflt;
-languagesystem latn dflt;
-lookup LigFF {
-  lookupflag IgnoreMarks;
-  sub Q0 d d by I0;
-  sub Q1 d d by I1;
-  sub Q2 d d by S2;
-} LigFF;
-lookup LDec {
-  sub S2 A by D2;
-} LDec;
-lookup LZero {
-  lookupflag IgnoreMarks;
-  sub Q2 by Qz;
-} LZero;
-lookup LExp {
-  lookupflag IgnoreMarks;
-  sub I0 by Q1 A;
-  sub I1 by Q2 A;
-} LExp;
-lookup LFin {
-  lookupflag IgnoreMarks;
-  sub D2 by Qn;
-} LFin;
-lookup TBump {
-  lookupflag IgnoreMarks;
-  sub T00 by T01;
-  sub T01 by T02;
-  sub T02 by T03;
-  sub T03 by T04;
-  sub T04 by T05;
-  sub T05 by T06;
-  sub T06 by T07;
-  sub T07 by T08;
-  sub T08 by T09;
-  sub T09 by T10;
-  sub T10 by T11;
-  sub T11 by T12;
-  sub T12 by T13;
-  sub T13 by T14;
-  sub T14 by T15;
-  sub T15 by T16;
-  sub T16 by T17;
-  sub T17 by T18;
-  sub T18 by T19;
-  sub T19 by T20;
-  sub T20 by T21;
-  sub T21 by T22;
-  sub T22 by T23;
-  sub T23 by T24;
-  sub T24 by T25;
-  sub T25 by T26;
-  sub T26 by T27;
-  sub T27 by T28;
-  sub T28 by T29;
-  sub T29 by T30;
-  sub T30 by T31;
-  sub T31 by T32;
-  sub T32 by T33;
-  sub T33 by T34;
-  sub T34 by T35;
-  sub T35 by T36;
-  sub T36 by T37;
-  sub T37 by T38;
-  sub T38 by T39;
-  sub T39 by T40;
-  sub T40 by T41;
-  sub T41 by T42;
-  sub T42 by T43;
-  sub T43 by T44;
-  sub T44 by T45;
-  sub T45 by T46;
-  sub T46 by T47;
-  sub T47 by T48;
-  sub T48 by T49;
-  sub T49 by T50;
-  sub T50 by T51;
-  sub T51 by T52;
-  sub T52 by T53;
-  sub T53 by T54;
-  sub T54 by T55;
-  sub T55 by T56;
-  sub T56 by T57;
-  sub T57 by T58;
-  sub T58 by T59;
-  sub T59 by T60;
-  sub T60 by T61;
-  sub T61 by T62;
-  sub T62 by T63;
-  sub T63 by T64;
-} TBump;
-lookup CN49 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup TBump;
-} CN49;
-lookup CN48 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN49;
-} CN48;
-lookup CN47 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN48;
-} CN47;
-lookup CN46 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN47;
-} CN46;
-lookup CN45 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN46;
-} CN45;
-lookup CN44 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN45;
-} CN44;
-lookup CN43 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN44;
-} CN43;
-lookup CN42 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN43;
-} CN42;
-lookup CN41 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN42;
-} CN41;
-lookup CN40 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN41;
-} CN40;
-lookup CN39 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN40;
-} CN39;
-lookup CN38 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN39;
-} CN38;
-lookup CN37 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN38;
-} CN37;
-lookup CN36 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN37;
-} CN36;
-lookup CN35 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN36;
-} CN35;
-lookup CN34 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN35;
-} CN34;
-lookup CN33 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN34;
-} CN33;
-lookup CN32 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN33;
-} CN32;
-lookup CN31 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN32;
-} CN31;
-lookup CN30 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN31;
-} CN30;
-lookup CN29 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN30;
-} CN29;
-lookup CN28 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN29;
-} CN28;
-lookup CN27 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN28;
-} CN27;
-lookup CN26 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN27;
-} CN26;
-lookup CN25 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN26;
-} CN25;
-lookup CN24 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN25;
-} CN24;
-lookup CN23 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN24;
-} CN23;
-lookup CN22 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN23;
-} CN22;
-lookup CN21 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN22;
-} CN21;
-lookup CN20 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN21;
-} CN20;
-lookup CN19 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN20;
-} CN19;
-lookup CN18 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN19;
-} CN18;
-lookup CN17 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN18;
-} CN17;
-lookup CN16 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN17;
-} CN16;
-lookup CN15 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN16;
-} CN15;
-lookup CN14 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN15;
-} CN14;
-lookup CN13 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN14;
-} CN13;
-lookup CN12 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN13;
-} CN12;
-lookup CN11 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN12;
-} CN11;
-lookup CN10 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN11;
-} CN10;
-lookup CN09 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN10;
-} CN09;
-lookup CN08 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN09;
-} CN08;
-lookup CN07 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN08;
-} CN07;
-lookup CN06 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN07;
-} CN06;
-lookup CN05 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN06;
-} CN05;
-lookup CN04 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN05;
-} CN04;
-lookup CN03 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN04;
-} CN03;
-lookup CN02 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN03;
-} CN02;
-lookup CN01 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN02;
-} CN01;
-lookup CN00 {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup CN01;
-} CN00;
-feature calt {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup LigFF lookup LDec lookup LZero lookup LExp lookup LFin lookup CN00;
-} calt;
+@states = [Q0 Q1 Q2];
+@transient = [I0 I1 S2];
+@marks = [A M d];
+@fuel = [d];
+table GDEF { GlyphClassDef , , @marks, ; } GDEF;
+lookup Burn {
+    lookupflag UseMarkFilteringSet @fuel;
+    sub Q0 d d by I0;
+    sub Q1 d d by I1;
+    sub Q2 d d by S2;
+} Burn;
+lookup Pop { sub S2 A by Qn; } Pop;
+lookup Empty { sub S2 by Qz; } Empty;
+lookup Push { sub I0 by Q1 A; sub I1 by Q2 A; } Push;
+lookup Bump {
+    sub T0 by T1;
+    sub T1 by T2;
+    sub T2 by T3;
+} Bump;
+lookup Count {
+    lookupflag IgnoreMarks;
+    sub @transient' [T0 T1 T2]' lookup Bump;
+} Count;
+lookup C49 { sub @transient' lookup Count; } C49;
+lookup C48 { sub @transient' lookup C49; } C48;
+lookup C47 { sub @transient' lookup C48; } C47;
+lookup C46 { sub @transient' lookup C47; } C46;
+lookup C45 { sub @transient' lookup C46; } C45;
+lookup C44 { sub @transient' lookup C45; } C44;
+lookup C43 { sub @transient' lookup C44; } C43;
+lookup C42 { sub @transient' lookup C43; } C42;
+lookup C41 { sub @transient' lookup C42; } C41;
+lookup C40 { sub @transient' lookup C41; } C40;
+lookup C39 { sub @transient' lookup C40; } C39;
+lookup C38 { sub @transient' lookup C39; } C38;
+lookup C37 { sub @transient' lookup C38; } C37;
+lookup C36 { sub @transient' lookup C37; } C36;
+lookup C35 { sub @transient' lookup C36; } C35;
+lookup C34 { sub @transient' lookup C35; } C34;
+lookup C33 { sub @transient' lookup C34; } C33;
+lookup C32 { sub @transient' lookup C33; } C32;
+lookup C31 { sub @transient' lookup C32; } C31;
+lookup C30 { sub @transient' lookup C31; } C30;
+lookup C29 { sub @transient' lookup C30; } C29;
+lookup C28 { sub @transient' lookup C29; } C28;
+lookup C27 { sub @transient' lookup C28; } C27;
+lookup C26 { sub @transient' lookup C27; } C26;
+lookup C25 { sub @transient' lookup C26; } C25;
+lookup C24 { sub @transient' lookup C25; } C24;
+lookup C23 { sub @transient' lookup C24; } C23;
+lookup C22 { sub @transient' lookup C23; } C22;
+lookup C21 { sub @transient' lookup C22; } C21;
+lookup C20 { sub @transient' lookup C21; } C20;
+lookup C19 { sub @transient' lookup C20; } C19;
+lookup C18 { sub @transient' lookup C19; } C18;
+lookup C17 { sub @transient' lookup C18; } C17;
+lookup C16 { sub @transient' lookup C17; } C16;
+lookup C15 { sub @transient' lookup C16; } C15;
+lookup C14 { sub @transient' lookup C15; } C14;
+lookup C13 { sub @transient' lookup C14; } C13;
+lookup C12 { sub @transient' lookup C13; } C12;
+lookup C11 { sub @transient' lookup C12; } C11;
+lookup C10 { sub @transient' lookup C11; } C10;
+lookup C9 { sub @transient' lookup C10; } C9;
+lookup C8 { sub @transient' lookup C9; } C8;
+lookup C7 { sub @transient' lookup C8; } C7;
+lookup C6 { sub @transient' lookup C7; } C6;
+lookup C5 { sub @transient' lookup C6; } C5;
+lookup C4 { sub @transient' lookup C5; } C4;
+lookup C3 { sub @transient' lookup C4; } C3;
+lookup C2 { sub @transient' lookup C3; } C2;
+lookup C1 { sub @transient' lookup C2; } C1;
+lookup C0 { sub @transient' lookup C1; } C0;
+feature calt { sub @states' lookup Burn lookup C0 lookup Pop lookup Empty lookup Push; } calt;

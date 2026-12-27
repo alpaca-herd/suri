@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Low-level GSUB table builder using fontTools otTables directly."""
 import sys
-
 from fontTools.ttLib.tables import otTables as ot
 
 

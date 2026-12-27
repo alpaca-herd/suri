@@ -1,32 +1,16 @@
-languagesystem DFLT dflt;
-languagesystem latn dflt;
-lookup LigFF {
-  lookupflag IgnoreMarks;
-  sub Q0 d d by I0;
-  sub Q1 d d by I1;
-  sub Q2 d d by S2;
-} LigFF;
-lookup LDec {
-  sub S2 A by D2;
-} LDec;
-lookup LZero {
-  lookupflag IgnoreMarks;
-  sub Q2 by Qz;
-} LZero;
-lookup LExp {
-  lookupflag IgnoreMarks;
-  sub I0 by Q1 A;
-  sub I1 by Q2 A;
-} LExp;
-lookup LFin {
-  lookupflag IgnoreMarks;
-  sub D2 by Qn;
-} LFin;
-lookup W {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup LigFF lookup LDec lookup LZero lookup LExp lookup LFin;
-} W;
-feature calt {
-  lookupflag IgnoreMarks;
-  sub [Q0 Q1 Q2]' lookup W;
-} calt;
+@states = [Q0 Q1 Q2];
+@transient = [I0 I1 S2];
+@marks = [A M d];
+@fuel = [d];
+table GDEF { GlyphClassDef , , @marks, ; } GDEF;
+lookup Burn {
+    lookupflag UseMarkFilteringSet @fuel;
+    sub Q0 d d by I0;
+    sub Q1 d d by I1;
+    sub Q2 d d by S2;
+} Burn;
+lookup Pop { sub S2 A by Qn; } Pop;
+lookup Empty { sub S2 by Qz; } Empty;
+lookup Push { sub I0 by Q1 A; sub I1 by Q2 A; } Push;
+lookup W { sub @states' lookup Burn lookup Pop lookup Empty lookup Push; } W;
+feature calt { sub @states' lookup W; } calt;

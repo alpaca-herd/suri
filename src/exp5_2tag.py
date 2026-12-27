@@ -181,7 +181,6 @@ SIMPLIFIED DESIGN (testable, correct semantics):
 """
 import sys, os, re, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
 from font_helpers import save_result, sha256, ts, FONTS_DIR
 
 from fontTools.fontBuilder import FontBuilder

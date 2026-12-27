@@ -2,11 +2,7 @@
 """
 Experiment 2: Fuel/linear computation scaling.
 
-The 'restart' mechanism in Ferristype/Moonotype is NOT mutual recursion.
-It is: a lookup chain processes one 'tick' glyph at each buffer position
-independently (no cross-tick nesting). Each tick invokes a fresh subroutine
-call tree (nesting resets to outer level after each tick completes).
-
+Each input is independent. Growing the input also grows the initial budget.
 This experiment builds a "counter" font:
   - Input: string of N identical 'tick' glyphs (U+0074 't')
   - Each tick is replaced by the next glyph in a sequence: t0→t1→t2→...→tK→tK
@@ -18,11 +14,8 @@ This experiment builds a "counter" font:
 We test:
   2a. N ticks, each triggering a depth-10 chain: does processing succeed for
       N=1,10,100,500,1000,5000? This validates that nesting resets between positions.
-  2b. For depth-10 chain: how much fuel does each tick cost?
-      Fuel = 4096 * input_len (characters); we vary input length to find the
-      fuel-per-tick ratio empirically by finding the N at which processing stops.
-  2c. Scan cost: a chain that must look AHEAD over distance K before substituting.
-      Demonstrates that scan distance costs fuel even without nesting.
+  2b. Record throughput only. The 15.2.0 initial budget is source-derived.
+  2c. Validate lookahead matching. Ordinary matches are not skipped marks.
 
 Design for 2a:
   glyphs: tick (input 't') → tickX (output, distinguishable from input)
@@ -149,19 +142,16 @@ def run_2a():
 
 
 def run_2b():
-    """Find at what N (input length) the fuel budget runs out for depth-10."""
+    """Measure correctness, not per-tick costs."""
     depth = 10
     fp = os.path.join(FONTS_DIR, f"exp2b_tick_d{depth}.otf")
     build_tick_font(depth, fp)  # reuse same font
 
-    # Fuel budget = 4096 * len(text), minimum 65536
-    # If each tick costs C operations, we expect N_max = floor(fuel / C)
-    # We scan up to find partial application point
     results = []
     test_ns = [100, 500, 1000, 2000, 4000, 8000, 10000, 12000, 16000]
     for n in test_ns:
         text = "t" * n
-        expected_fuel = max(65536, 4096 * n)
+        expected_fuel = min(0x3fffffff, max(524288, 65536 * n))
         try:
             out, err, rc = hb_shape_names(fp, text, features="calt=1", timeout=60)
             x_count = out.count("x=")
@@ -180,7 +170,7 @@ def run_2b():
             print(f"2b n={n} TIMEOUT"); results.append({"n": n, "timeout": True}); break
 
     save_result("exp2b_fuel_vs_ticks", {
-        "experiment": "fuel vs tick count (depth-10 chain, finding fuel-per-tick)",
+        "experiment": "independent ticks (budget from 15.2.0 source, not measured)",
         "depth": depth,
         "engine": "HarfBuzz 15.2.0",
         "timestamp": ts(),
@@ -191,7 +181,7 @@ def run_2b():
 def run_2c():
     """Scan cost: lookahead K glyphs ahead before substituting.
     Chain matches 't' and looks ahead K 't' glyphs, then subs via SingleSubst.
-    This tests that scan distance costs fuel independent of nesting depth.
+    No cost can be inferred from the result count.
     """
     lookaheads = [0, 1, 5, 10, 20, 50, 100]
     n = 200  # fixed input length
