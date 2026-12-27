@@ -1,0 +1,67 @@
+"""Type into a terminal page in both browsers and compare the screen, read from pixels, with
+the independent reference machine. Page scripting is disabled and the network is off."""
+from concurrent.futures import ThreadPoolExecutor
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+import screen  # noqa: E402
+from engine import digest, save_json  # noqa: E402
+
+
+def drive(name, page, keys, timeout):
+    """[driver row], one per entry of keys. None means the page as shipped."""
+    env = dict(os.environ)
+    env.setdefault("PLAYWRIGHT_BROWSERS_PATH", str(ROOT / ".cache/pw"))
+    lines = "".join(json.dumps(dict(id=i, keys=k)) + "\n" for i, k in enumerate(keys))
+    run = subprocess.run(["node", "tests/terminal.mjs", name, str(page)], input=lines, cwd=ROOT, env=env,
+                         capture_output=True, text=True, timeout=timeout)
+    if run.returncode:
+        raise RuntimeError(f"{name}: {run.stderr[-800:]}")
+    version, *rows = map(json.loads, run.stdout.splitlines())
+    assert len(rows) == len(keys)
+    return version["version"], rows
+
+
+def check(page, shipped, typed, expect, rows, timeout=150):
+    """expect(keys) -> the screen of the reference machine."""
+    keys = [None, *typed]
+    out = {}
+    with ThreadPoolExecutor(2) as pool:
+        jobs = {n: pool.submit(drive, n, page, keys, timeout) for n in ("chrome", "firefox")}
+        for name, job in jobs.items():
+            version, got = job.result()
+            checks = []
+            for k, row in zip(keys, got):
+                text = shipped if k is None else k.replace("\n", "")   # Enter must be harmless
+                assert row["typed"].replace("\u00a0", " ") == text and row["fonts"] == ["loaded"] and not row["requests"], (name, row)
+                seen, want = screen.read(row["shot"], row["size"], rows), expect(text)
+                if seen != want:
+                    raise AssertionError(f"{name} {text!r}, see {row['shot']}\n{seen}\n--- expected\n{want}")
+                checks.append(dict(keys=shipped if k is None else k, typed_by_keyboard=k is not None, screen=seen, seconds=row["seconds"],
+                                   image_sha256=sha256(Path(row["shot"]).read_bytes()).hexdigest()))
+            out[name] = dict(version=version, checks=checks)
+            print(name, version, len(checks), "screens equal;", [c["seconds"] for c in checks], "s", flush=True)
+    return dict(page=page.name, page_sha256=digest(page), page_scripting=False, network=False, browsers=out)
+
+
+def cpm():
+    import cpm as guest
+    from cpm_web import SHIPPED, ROWS
+    from exp15_cpm import expected_screen
+
+    def expect(keys):
+        cpu = guest.machine(keys.replace("!", "\r").encode())
+        assert guest.run(cpu) == "waiting for a key"
+        return expected_screen(cpu.ports.screen)
+    return check(ROOT / "web/cpm.html", SHIPPED, ["DIR!", "USER 1!dir!nosuch!", "TYPE HOW.TXT!", "", "DIR   HO\nW.*!"], expect, ROWS)
+
+
+if __name__ == "__main__":
+    for name in sys.argv[1:] or ["cpm"]:
+        save_json(ROOT / f"results/terminal_{name}.json", {"cpm": cpm}[name]())
