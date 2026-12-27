@@ -52,7 +52,7 @@ def read_word(names, reg):
 
 
 class Translator:
-    def __init__(self, banks, code):
+    def __init__(self, banks, code, extra_states=()):
         self.banks = banks
         self.before_clock = set(banks[0])
         self.regs = [r for bank in banks for r in bank]
@@ -83,7 +83,8 @@ class Translator:
         self.labels.update({g:"WAIT" for g in self.pc})
         self.labels.update({g:"FAIL" for g in self.executing})
         self.define("PC",self.pc)
-        self.define("Run",self.executing)
+        self.names.extend(extra_states)
+        self.define("Run",self.executing + list(extra_states))
         self.define("Fuel",["fuel"])
 
     def define(self, name, values):
@@ -215,6 +216,21 @@ class Translator:
         equal = op in ("bge","bgeu","beq")
         return [self.tag_cmp(x,y,op in ("bge","blt")), self.lookup(body, "@R"+x),
                 self.one(src,yes if equal else no)]
+
+    def subw(self, x, y):
+        # x := sign_extend_32(x-y). An individual lookup sees (x_i,y_i)
+        # and the borrow bit recorded by the preceding digit pair.
+        def diff(borrow):
+            def subtract(v,i):
+                raw = v-i-borrow
+                return digit(x,raw&15,"c" if raw<0 else "n")
+            return self.at_pair(x,y,lambda i:self.map(x,lambda v:subtract(v,i)))
+        assert self.earlier(x,y)
+        first, borrow = diff(0), diff(1)
+        follow = self.lookup([f"@C{x} @R{y} @R{x}' lookup {borrow}",
+                              f"@R{x}' lookup {first}"],self.both(x,y))
+        return [self.pair(x,y,[first]+[follow]*7),
+                self.sequence(x,[None]*8+[self.extend(x)]*8)]
 
     def check(self, reg, val, before, after):
         matches = cat(cls(slots(reg,digits=[field(val,i)])) for i in range(16))

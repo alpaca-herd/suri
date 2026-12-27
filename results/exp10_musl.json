@@ -1,0 +1,147 @@
+{
+  "harfbuzz": "15.2.0",
+  "reference": "Unicorn 2.1.4",
+  "source_sha256": "9a467ce3d14b9ef1d47c25eace5a5cd40b10f0bbe96a17561f6b4717c1a9822e",
+  "font_sha256": "e82d190c130f7c7455c4d6dbc9fd3263a181f264275c9e2c7090528d731e3679",
+  "font_bytes": 425660,
+  "seed": 20261227,
+  "cases": {
+    "isalpha": 256,
+    "isalnum": 256,
+    "isdigit": 256,
+    "isascii": 256,
+    "isupper": 256,
+    "islower": 256,
+    "toupper": 256,
+    "tolower": 256,
+    "strcmp": 262,
+    "memcmp": 263
+  },
+  "completed": 2573,
+  "prefix_checks": 117,
+  "samples": [
+    {
+      "input": "@UA~",
+      "function": "toupper",
+      "instructions": 4,
+      "a0": "0x0000000000000041",
+      "output": "result41"
+    },
+    {
+      "input": "@Ua~",
+      "function": "toupper",
+      "instructions": 5,
+      "a0": "0x0000000000000041",
+      "output": "result41"
+    },
+    {
+      "input": "@LA~",
+      "function": "tolower",
+      "instructions": 5,
+      "a0": "0x0000000000000061",
+      "output": "result61"
+    },
+    {
+      "input": "@La~",
+      "function": "tolower",
+      "instructions": 4,
+      "a0": "0x0000000000000061",
+      "output": "result61"
+    },
+    {
+      "input": "@M0|;~",
+      "function": "memcmp",
+      "instructions": 4,
+      "a0": "0x0000000000000000",
+      "output": "result00"
+    },
+    {
+      "input": "@M2abc|abd;~",
+      "function": "memcmp",
+      "instructions": 18,
+      "a0": "0x0000000000000000",
+      "output": "result00"
+    },
+    {
+      "input": "@M3abc|abd;~",
+      "function": "memcmp",
+      "instructions": 24,
+      "a0": "0xffffffffffffffff",
+      "output": "resultff"
+    },
+    {
+      "input": "@M3a#00b|a#00c;~",
+      "function": "memcmp",
+      "instructions": 24,
+      "a0": "0xffffffffffffffff",
+      "output": "resultff"
+    },
+    {
+      "input": "@M1#00|#FF;~",
+      "function": "memcmp",
+      "instructions": 10,
+      "a0": "0xffffffffffffff01",
+      "output": "result01"
+    },
+    {
+      "input": "@M1#FF|#00;~",
+      "function": "memcmp",
+      "instructions": 10,
+      "a0": "0x00000000000000ff",
+      "output": "resultff"
+    },
+    {
+      "input": "@C|;~",
+      "function": "strcmp",
+      "instructions": 9,
+      "a0": "0x0000000000000000",
+      "output": "result00"
+    },
+    {
+      "input": "@CAlpine|Alpine;~~",
+      "function": "strcmp",
+      "instructions": 45,
+      "a0": "0x0000000000000000",
+      "output": "result00"
+    },
+    {
+      "input": "@Calpine|alps;~",
+      "function": "strcmp",
+      "instructions": 25,
+      "a0": "0xfffffffffffffff6",
+      "output": "resultf6"
+    },
+    {
+      "input": "@Cbus|busybox;~",
+      "function": "strcmp",
+      "instructions": 25,
+      "a0": "0xffffffffffffff87",
+      "output": "result87"
+    },
+    {
+      "input": "@Chello#00a|hello#00b;~~",
+      "function": "strcmp",
+      "instructions": 39,
+      "a0": "0x0000000000000000",
+      "output": "result00"
+    },
+    {
+      "input": "@CZZZZZZZZZZZZZZZ|ZZZZZZZZZZZZZZZ;~~~~",
+      "function": "strcmp",
+      "instructions": 99,
+      "a0": "0x0000000000000000",
+      "output": "result00"
+    },
+    {
+      "input": "@MFXXXXXXXXXXXXXXX|XXXXXXXXXXXXXXX;~~~~",
+      "function": "memcmp",
+      "instructions": 109,
+      "a0": "0x0000000000000000",
+      "output": "result00"
+    }
+  ],
+  "negative_control": {
+    "input": "@CXXXXXXXXXXXXXXXX|XXXXXXXXXXXXXXXX;~~~~",
+    "observed": "fault"
+  }
+}
