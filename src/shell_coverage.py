@@ -22,6 +22,8 @@ def missing(keys, limit=3_000_000):
     def access(u, kind, addr, size, value, _):
         w = addr & ~3
         store = kind == UC_MEM_WRITE
+        if addr % min(size, 4) and m.pc in code and not font.anywhere(m.pc):
+            found.setdefault(("unaligned", hex(m.pc), hex(addr)), m.steps)
         if w in words or STACK <= w < bottom or not store and w in rom:
             return
         if not store and text.inside(w) and code.get(m.pc, 0) >> 16 & 15 == 15:

@@ -15,12 +15,14 @@ from engine import ROOT, digest, save_json
 
 CACHE = ROOT / ".cache"
 FIXTURE = ROOT / "data/alpine-rv64.json"
-BASE = "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/riscv64/"
+BASE = "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/"
 PACKAGES = {
     "rootfs": ("alpine-minirootfs-3.25.1-riscv64.tar.gz",
                "a063c755016f21902d3fee36674737e9dffd2008b610eeefe59221512c93cd72"),
     "uboot": ("alpine-uboot-3.25.1-riscv64.tar.gz",
               "a519e21b9722bad6d67490806fd30421228fa4150350b437162778988d77a4a4"),
+    "armhf": ("alpine-minirootfs-3.25.1-armhf.tar.gz",
+              "f121bcc576fe79dbf215102fbf329b199cc3e82d05e21de1e09618adff80ae30"),
 }
 MUSL = "4fdd77eccfb6019bf4f36e3efb25e73b165a6648aeef66f2d890959198914123"
 IMAGE = "0b01f5da499cbd7991168cd5c49e8cadcac139ab829973d625c8b73a6ac9b355"
@@ -40,7 +42,8 @@ def archive(key):
     path = CACHE / (key+".tgz")
     if not path.exists():
         temp = path.with_suffix(".part")
-        with urllib.request.urlopen(BASE+filename, timeout=120) as response, temp.open("wb") as out:
+        arch = filename.rsplit("-", 1)[1].split(".")[0]
+        with urllib.request.urlopen(f"{BASE}{arch}/{filename}", timeout=120) as response, temp.open("wb") as out:
             shutil.copyfileobj(response, out)
         require_digest(digest(temp), sha)
         temp.replace(path)

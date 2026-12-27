@@ -115,6 +115,11 @@ def multiple(mapping):
     return 2, b.data()
 
 
+def ligature(glyphs, target):
+    """One ligature."""
+    return 4, Block().add(1).ref(coverage(glyphs[:1])).add(1).ref(Block().add(1).ref(u16([target, len(glyphs), *glyphs[1:]]))).data()
+
+
 def context(first, inputs, records):
     """Coverage-based context. inputs: glyph sets of the 2nd, 3rd... glyph."""
     b = Block().add(3, 1 + len(inputs), len(records)).ref(coverage(first))
@@ -259,11 +264,13 @@ def layout(lookups, order, feature, extension=7):
     return pack(">HHHHH", 1, 0, a, b, c) + scripts + features + listing
 
 
-def gdef(glyph_classes, mark_sets):
-    """GDEF 1.2 with glyph classes and mark filtering sets."""
+def gdef(glyph_classes, mark_sets, attachment=None):
+    """GDEF 1.2 with glyph classes, mark filtering sets and optional mark attachment classes."""
     cd = classdef(glyph_classes)
     sets = [coverage(s) for s in mark_sets]
-    head = pack(">HHHHHHH", 1, 2, 14, 0, 0, 0, 14 + len(cd))
+    if attachment:
+        at, cd = 14 + len(cd), cd + classdef(attachment)
+    head = pack(">HHHHHHH", 1, 2, 14, 0, 0, at if attachment else 0, 14 + len(cd))
     at, offsets, body = 4 + 4 * len(sets), [], b""
     for s in sets:
         offsets.append(at + len(body))

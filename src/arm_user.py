@@ -13,10 +13,16 @@ from unicorn import (Uc, UC_ARCH_ARM, UC_HOOK_CODE, UC_HOOK_INTR, UC_HOOK_MEM_RE
                      UC_HOOK_MEM_INVALID, UC_MEM_WRITE, UC_MODE_ARM)
 import unicorn.arm_const as uc
 
+from alpine import archive
 from engine import ROOT
 
 ROOTFS = ROOT / ".cache/arch/armhf"
 BUSYBOX, MUSL = ROOTFS / "bin/busybox", ROOTFS / "lib/ld-musl-armhf.so.1"
+for _file in (BUSYBOX, MUSL):
+    if not _file.exists():          # from the official release, whose checksum is in alpine.py
+        _file.parent.mkdir(parents=True, exist_ok=True)
+        with archive("armhf") as _root:
+            _file.write_bytes(_root.extractfile(f"./{_file.relative_to(ROOTFS)}").read())
 # Low, compact addresses. Any page-aligned choice is a legal position for a PIE.
 EXE_BASE, LDSO_BASE = 0x10000, 0x200000
 MMAP_BASE, STACK_TOP, STACK_SIZE = 0x300000, 0x400000, 0x20000

@@ -155,6 +155,9 @@ class Machine:
         return self.index[name]
 
     # --- font file
+    def gdef(self):
+        return otl.gdef({g: 1 if g in self.bases or g in self.resting else 3 for g in range(1, self.count)}, self.sets)
+
     def font(self, path, family, cmap, top, order, draw, gpos=None, feature="calt", em=1024):
         """top: subtables of the lookups applied in turn. order: which of them each index uses."""
         missing = [n for n, i in self.index.items() if self.tables[i - self.tops] is None]
@@ -178,8 +181,7 @@ class Machine:
         head = fb.font["head"]
         head.created = head.modified = 3850000000
         fb.font.recalcTimestamp = False
-        for tag, data in (("GDEF", otl.gdef({g: 1 if g in self.bases or g in self.resting else 3
-                                                for g in range(1, self.count)}, self.sets)),
+        for tag, data in (("GDEF", self.gdef()),
                           ("GSUB", otl.layout(lookups, full, (feature, list(range(self.tops))))),
                           ("GPOS", gpos)):
             if data:

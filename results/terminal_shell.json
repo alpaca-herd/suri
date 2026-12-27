@@ -1,0 +1,130 @@
+{
+  "page": "alpine-shell.html",
+  "page_sha256": "45d997c5d6a96ddcb16e24e04f2260911140c920848e497d28a935011b27e40b",
+  "page_scripting": false,
+  "network": false,
+  "browsers": {
+    "chrome": {
+      "version": "159.0.8154.112",
+      "checks": [
+        {
+          "keys": "x=Alpine; echo Hello from $x, $((6*7))`",
+          "typed_by_keyboard": false,
+          "screen": "sh: can't access tty; job control turned off\n/ # x=Alpine; echo Hello from $x, $((6*7))\nHello from Alpine, 42\n/ # █",
+          "seconds": 3.366,
+          "image_sha256": "a4695bf9993a70338e9b3cb4f42f0a84b2e317e11bbd512681f7aeacdf3829a6"
+        },
+        {
+          "keys": "echo typed here`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # echo typed here\ntyped here\n/ # █",
+          "seconds": 3.473,
+          "image_sha256": "7b9a87487ff537d95b63576c13cefb5660c359e829da54fe36ce04ef1034aece"
+        },
+        {
+          "keys": "f() { echo got $1; }`f 5`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # f() { echo got $1; }\n/ # f 5\ngot 5\n/ # █",
+          "seconds": 12.16,
+          "image_sha256": "e271703f19c57929de0a097978f6944703b5e7ccdd02bbd8060a402d51cf37ea"
+        },
+        {
+          "keys": "nosuch`echo $?`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # nosuch\nsh: nosuch: not found\n/ # echo $?\n127\n/ # █",
+          "seconds": 11.784,
+          "image_sha256": "10ed87c9f88dea8262579695eb3459232d0e9dd88baae7189d3012ef9e78c1d0"
+        },
+        {
+          "keys": "",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # █",
+          "seconds": 0.266,
+          "image_sha256": "424686ba6cb4ebf23b5198be7323181a0279d251dc67c7fac3ec1fdde0f44088"
+        },
+        {
+          "keys": "for i in 1 2 3; do echo $((i*i)); done`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # for i in 1 2 3; do echo $((i*i)); done\n1\n4\n9\n/ # █",
+          "seconds": 9.272,
+          "image_sha256": "0faf697e9568d229e0a7373f27fb71788d7ca14dc31dd08c69107bef562db4a9"
+        },
+        {
+          "keys": "umask 022; umask; ulimit -n`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # umask 022; umask; ulimit -n\n37777777777\n0\n/ # █",
+          "seconds": 6.023,
+          "image_sha256": "7fa2eef9dc857513dd87ecdff2b6431d336af609c1682e8f3870488939d48e38"
+        },
+        {
+          "keys": "printf '%5.2s|%-5d|%05x|%o|%c|%%\\n' abc 42 255 8 z`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # printf '%5.2s|%-5d|%05x|%o|%c|%%\\n' abc 42 255 8 z\n   ab|42   |000ff|10|z|%\n/ # █",
+          "seconds": 10.101,
+          "image_sha256": "6297da856ab806013fbb3c237524ecd8c9aa602440728c79be142cbe38adf274"
+        }
+      ]
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "checks": [
+        {
+          "keys": "x=Alpine; echo Hello from $x, $((6*7))`",
+          "typed_by_keyboard": false,
+          "screen": "sh: can't access tty; job control turned off\n/ # x=Alpine; echo Hello from $x, $((6*7))\nHello from Alpine, 42\n/ # █",
+          "seconds": 2.452,
+          "image_sha256": "6f73831aa5232ff1e3557e434214addd592af178ee23513d1bed9b653794007d"
+        },
+        {
+          "keys": "echo typed here`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # echo typed here\ntyped here\n/ # █",
+          "seconds": 2.765,
+          "image_sha256": "629dc85544ab2e5d4c590a17ab9fc643fe17e39776209bf66e659f17e89624b0"
+        },
+        {
+          "keys": "f() { echo got $1; }`f 5`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # f() { echo got $1; }\n/ # f 5\ngot 5\n/ # █",
+          "seconds": 8.2,
+          "image_sha256": "d786838a8a2d174c6f78280c4ce7f059b12de865ae2842c4cb6f2ac9f1cd570e"
+        },
+        {
+          "keys": "nosuch`echo $?`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # nosuch\nsh: nosuch: not found\n/ # echo $?\n127\n/ # █",
+          "seconds": 8.924,
+          "image_sha256": "dda5381177b3a20f4fa02d07cc8b94e4aa5e175246b7d8e96a56c89840ef5e9f"
+        },
+        {
+          "keys": "",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # █",
+          "seconds": 0.194,
+          "image_sha256": "859395bdd2a7ed9e10a10d7d1ea5cd6f1aced24fbcd7c8fead5889e9f2463bed"
+        },
+        {
+          "keys": "for i in 1 2 3; do echo $((i*i)); done`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # for i in 1 2 3; do echo $((i*i)); done\n1\n4\n9\n/ # █",
+          "seconds": 6.799,
+          "image_sha256": "0ac8b82a17045ae79683295ea9fcaccea73aa9cd117cb4855a10ea89cdf21a2b"
+        },
+        {
+          "keys": "umask 022; umask; ulimit -n`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # umask 022; umask; ulimit -n\n37777777777\n0\n/ # █",
+          "seconds": 4.678,
+          "image_sha256": "dfd30022a2d68c70f095704e53f581bdb7e095313c867398a28835f1cdd98032"
+        },
+        {
+          "keys": "printf '%5.2s|%-5d|%05x|%o|%c|%%\\n' abc 42 255 8 z`",
+          "typed_by_keyboard": true,
+          "screen": "sh: can't access tty; job control turned off\n/ # printf '%5.2s|%-5d|%05x|%o|%c|%%\\n' abc 42 255 8 z\n   ab|42   |000ff|10|z|%\n/ # █",
+          "seconds": 7.984,
+          "image_sha256": "9a745ccfe10245f9ca219820fd6e45c4a4cc24f189a489f87a39c15f0aea3a37"
+        }
+      ]
+    }
+  }
+}

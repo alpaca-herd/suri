@@ -62,6 +62,21 @@ def cpm():
     return check(ROOT / "web/cpm.html", SHIPPED, ["DIR!", "USER 1!dir!nosuch!", "TYPE HOW.TXT!", "", "DIR   HO\nW.*!"], expect, ROWS)
 
 
+def shell():
+    from arm_guest import Reference
+    from exp16_shell import expected_screen, guest
+    from shell_survey import ready
+    from shell_web import SHIPPED, ROWS
+
+    def expect(keys):
+        ref = Reference(guest(keys), ready())
+        assert ref.run() == "waiting for a key"
+        return expected_screen(ref.screen)
+    return check(ROOT / "web/alpine-shell.html", SHIPPED,
+                 ["echo typed here`", "f() { echo got $1; }`f 5`", "nosuch`echo $?`", "", "for i in 1 2 3; do echo $((i*i)); done`",
+                  "umask 022; umask; ulimit -n`", "printf '%5.2s|%-5d|%05x|%o|%c|%%\\n' abc 42 255 8 z`"], expect, ROWS)
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["cpm"]:
-        save_json(ROOT / f"results/terminal_{name}.json", {"cpm": cpm}[name]())
+    for name in sys.argv[1:] or ["cpm", "shell"]:
+        save_json(ROOT / f"results/terminal_{name}.json", {"cpm": cpm, "shell": shell}[name]())

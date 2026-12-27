@@ -18,14 +18,18 @@ import sys
 import time
 import zlib
 
+from elftools.elf.elffile import ELFFile
+import unicorn
 from unicorn import UC_HOOK_MEM_WRITE
 
 from arm_guest import Halted, Reference, Wait, after_linking
-from engine import ROOT
+from arm_user import BUSYBOX, LDSO_BASE, MUSL
+from cost import characters, measure
+from engine import RESULTS, ROOT, digest, save_json, version
 from gm import Shaper
 from gmarm import ENTER, ORDER, PAGE, PAGES, ROWS, FontArm
-from shell_font import FONT, Words, layout, machine, text_for
-from shell_survey import ready
+from shell_font import BEHIND, FONT, HEAP, Words, layout, machine, text_for
+from shell_survey import SESSIONS, ready
 
 SPAN = 4000
 ROUNDS = 2 * SPAN + 400
@@ -79,12 +83,16 @@ class Follower:
     """Runs the reference in lockstep with the single-step build of the glyph machine."""
     def __init__(self, font, ref, bottom, limit):
         self.font, self.ref, self.bottom, self.limit = font, ref, bottom, limit
-        self.steps, self.checked, self.last, self.log, self.done, self.at, self.latches = 0, 0, None, [], None, 0, ""
+        self.steps, self.checked, self.last, self.log, self.done, self.at, self.latches = 0, 0, None, [], None, 0, str
         self.inside = range(font.multiply[0], font.multiply[1] + 19 * 4)     # these routines stand for one umull or smull
         self.near = struct.Struct(f"<{len(font.near) + 3}I")
         self.where = {n: i for i, n in enumerate(font.near)}
         self.mark = {n: struct.pack("<I", getattr(font, n)) for n in ("group", "wall")}
         self.stack_word = lru_cache(None)(lambda v: self.word("K", v))
+        # A zero word may be a single glyph. Its id has no zero byte in the lower half, so that a
+        # replacement in the raw 32-bit ids can only match whole glyphs.
+        self.short = [(struct.pack("<I", g), self.word(k, 0)) for g, k in ((font.zero_k, "K"), (font.zero_m, "M"), (font.picked_m, "M"))]
+        assert all(raw[0] and raw[1] for raw, _ in self.short)
         # The expected glyphs of all other memory, page by page, kept up to date with the reference's stores.
         memory = ref.memory()
         self.pages = [bytearray(struct.pack("<I", font.page) + b"".join(
@@ -129,6 +137,8 @@ class Follower:
         if self.done or not 1 <= index <= f.rounds + 1:
             return
         raw = fetch()
+        for short, long in self.short:
+            raw = raw.replace(short, long)
         while (state := struct.unpack_from("<I", raw, 4 * self.at)[0]) not in f.run and state != f.jump and f.kind[state] not in f.stops:
             self.at += 1            # printed text grows in front of STATE
         near = self.near.unpack_from(raw, 4 * self.at)
@@ -225,6 +235,9 @@ def window(job):
     try:
         ahead.step()
         last = "limit"
+        # If the last instruction pops, the engine runs on in place, see Follower. So the font needs what comes next.
+        ahead.run(limit=ahead.steps + 8, watch=lambda m: pcs.add(m.pc))
+        pcs.add(ahead.pc)
     except (Wait, Halted) as e:
         last = "WAIT" if isinstance(e, Wait) else "HALT"
     parts, info = common()
@@ -233,7 +246,7 @@ def window(job):
     sp = state["registers"][13]
     stack = list(struct.unpack_from(f"<{(bottom - sp) // 4}I", state["memory"], sp))
     begin = dict(pc=state["pc"], registers=dict(enumerate(state["registers"])), flags=state["flags"], tls=state["tls"], klr=state["klr"],
-                 stack=stack, front=max(0, len(stack) - 230), memory=Words(state["memory"], [(0, 1 << 32)]))
+                 stack=stack, front=max(0, len(stack) - BEHIND), memory=Words(state["memory"], [(0, 1 << 32)]))
     code = {a: op for a, op in parts["code"].items() if a in pcs or a in inside or a == parts["kernel"]}
     font = template().with_code(code, [begin], parts["jumps"])
     path = ROOT / f".cache/single-{os.getpid()}.ttf"
@@ -254,6 +267,24 @@ def window(job):
     return span, follow.checked, set(follow.log)
 
 
+def searches():
+    """Windows of musl's strstr alone. It reads needles of 2, 3 and 4 bytes as halves and words at any
+    address, and no command is sure to bring every alignment."""
+    symbols = ELFFile(MUSL.open("rb")).get_section_by_name(".dynsym")
+    base, back, out = ready(), common()[0]["kernel"], []
+    for n in (2, 3, 4):
+        for shift in range(4):
+            hay, needle = HEAP[1] - 512 + shift, HEAP[1] - 256 + (3 * shift + n) % 4
+            memory, registers = bytearray(base["memory"]), list(base["registers"])
+            memory[hay:hay + 17], memory[needle:needle + n + 1] = b"ababacabcdxabcde\0", b"bcde\0"[4 - n:]
+            registers[0], registers[1], registers[14] = hay, needle, back
+            state = dict(base, memory=bytes(memory), registers=registers, pc=LDSO_BASE + symbols.get_symbol_by_name("strstr")[0]["st_value"])
+            m = Reference(b"", state)
+            assert m.run(watch=lambda m: m.pc == back) == "watch" and m.registers()[0] == hay + 16 - n
+            out.append(("", 0, pack(state), m.steps - state["steps"] - 1))
+    return out
+
+
 def session(job):
     """The shipped build, start to finish. Compare what is on the screen."""
     start, keys, padding = job
@@ -266,7 +297,11 @@ def session(job):
     finally:
         shaper.close()
     shown, want = font.screen(glyphs), expected_screen(ref.screen, why == "waiting for a key")
-    return dict(start=start, keys=keys, ok=ok, instructions=ref.steps - base, reference=why, same=shown == want, screen=shown, want=want,
+    result = "wrong"
+    if ok and why != "step limit":
+        # A session that is too long shows no cursor and no mark, but everything up to there must be right.
+        result = "equal" if shown == want else "cut short" if want.startswith(shown) else "wrong"
+    return dict(start=start, keys=keys, ok=ok, instructions=ref.steps - base, reference=why, result=result, screen=shown, want=want,
                 seconds=round(time.time() - begin, 2))
 
 
@@ -277,7 +312,160 @@ def attempt(job):
         return str(e)
 
 
+SURVEYED = [k.replace("\n", ENTER) for k in SESSIONS]      # these also decided what the font contains
+FOLLOWED = [                                                # these did not, and are followed step by step
+    "a=5; b=7; echo $((a*b+3)) $((a-b)) $((a<b))`",
+    "printf '%05d|%-6s|%c\\n' 42 abc xyz`",
+    "x=foobar; echo ${x%bar} ${x#foo} ${x/o/0} ${#x}`",
+    "case hello in h*o) echo matched;; *) echo other;; esac`",
+    "g() { local t=in; echo $t; }; t=out; g; echo $t`",
+    "unknowncmd`echo $?`",
+    "until false; do echo once; break; done`",
+    "echo $((987654321/12345)) $((1000000007%97)) $((-17/5)) $((-17%5))`",
+    "umask 022; umask; ulimit -n`",                         # once stopped at a variable that no surveyed session had used
+    "printf '%5.2s|%-5d|%05x|%o|%c|%%\\n' abc 42 255 8 z`",
+]
+UNSEEN = [*FOLLOWED,
+    "echo The quick brown fox jumps over the lazy dog`",
+    "for w in red green blue; do echo \"color: $w\"; done`",
+    "i=10; while [ $i -gt 0 ]; do i=$((i-3)); echo $i; done`",
+    "fact() { if [ $1 -le 1 ]; then r=1; else fact $(($1-1)); r=$((r*$1)); fi; }`fact 6; echo $r`",
+    "name=World; echo \"Hello, $name!\"; echo 'single $name'`",
+    "test 3 -lt 5 && echo yes; [ a = b ] || echo no`",
+    "set -- one two three; shift; echo $1 $#; echo \"$@\"`",
+    "v=1; v=$((v+1)); v=$((v+1)); echo v=$v`export V=9; echo $V`",
+    "echo $((1000000*3)) $((123456789 % 1000)) $((0xff & 0x0f)) $((1<<20))`",
+    "echo a b c | cat`",
+    "echo \"two  spaces\" ; echo end`",
+    "if [ -z \"\" ]; then echo empty; elif true; then echo t; fi`",
+    "type ls; command -v echo; type type`",
+    "printf \"%x %o %d\\n\" 255 8 -42`",
+    "i=1; s=0; while [ $i -le 9 ]; do s=$((s+i*i)); i=$((i+1)); done; echo $s`",
+    "exit`",
+]
+# The first list of commands that nobody had prepared for. On its first run 29 of 30 passed. The printf with a
+# precision stopped, because only instructions seen to need it could read a half at an odd address.
+UNSEEN += [
+    "echo $((0x1F + 010)) $((7 > 3 ? 11 : 22)) $((~5 & 0xf))`",
+    "s=ab; while [ ${#s} -lt 9 ]; do s=$s-$s; done; echo $s ${#s}`",
+    "for i in 3 1 2; do case $i in 1) echo one;; 2) echo two;; *) echo many;; esac; done`",
+    "if test -n \"$HOME\"; then echo home is $HOME; fi`",
+    "h() { return 3; }; h; echo status $?`",
+    "n=0; until [ $n -ge 4 ]; do n=$((n+1)); [ $n = 2 ] && continue; echo n=$n; done`",
+    "printf '%s=%d\\n' one 1 two 2 three 3`",
+    "x='a b'; set -- $x; echo $#; set -- \"$x\"; echo $#`",
+    "echo ${UNDEFINED:-fallback} ${HOME:+set}`",
+    "readonly R=1; echo $R; R=2`echo still here`",
+    "eval 'y=42; echo $y'`",
+    "true && false || echo both`",
+    "echo 'quoted $HOME' \"$HOME\" \\$HOME`",
+    "a=1; b=2; a=$b b=$a; echo $a $b`",
+    "kill -l 9`",
+    "test -d /; echo $?; test -f /nofile; echo $?`",
+    "echo {a,b} [x] \\* '*'`",
+    "shift 5; echo $?`",
+    "printf '%8.3s|%-8s|%+d %u\\n' abcdef left 5 6`",
+    "i=0; while :; do i=$((i+1)); [ $i -eq 5 ] && break; done; echo $i`",
+    "ulimit -a`",
+    "env`echo $?`",
+    "echo $((5/0))`echo next`",
+    "jobs; echo $0 $- $#`",
+    "cd /nonexistent; echo $?; cd; pwd`",
+    "w=one:two:three; echo ${w%%:*} ${w##*:} ${w#*:}`",
+    "f() { echo \"$# $2\"; }; f 'a b' c; f`",
+    "echo line1; echo line2 >/dev/null; echo line3`",
+    "while read l; do echo got $l; [ $l = end ] && break; done`x`y`end`",
+    "unset HOME; echo [$HOME]; HOME=/tmp; echo ~`",
+]
+# The second list, written down before any font was tried on it. If one fails, report it. Do not tune the
+# font on this list: write a new one instead.
+HELD_OUT = [
+    "echo $(( (3+4)*2 - 10/3 )) $((5%3)) $((1<2)) $((4^1))`",
+    "a=10; a=$((a/3)); echo $a; a=$((a*a)); echo $a`",
+    "for f in a b c d e; do printf '%s-' $f; done; echo`",
+    "sum() { t=0; for n in \"$@\"; do t=$((t+n)); done; echo $t; }`sum 1 2 3 4`",
+    "p=/usr/local/bin/tool.sh; echo ${p##*/} ${p%.*} ${p%/*}`",
+    "echo hello > /dev/null; echo $?`",
+    "[ 5 -gt 3 ] && [ 2 -lt 4 ] && echo ok || echo bad`",
+    "case 42 in [0-9]) echo digit;; [0-9][0-9]) echo two digits;; esac`",
+    "x=1; if [ $x = 1 ]; then x=2; else x=3; fi; echo $x`",
+    "set -- a b c; for i; do echo arg $i; done`",
+    "set -- a b c d; while [ $# -gt 0 ]; do echo $1; shift 2; done`",
+    "echo \"tab\\there\"; echo -e \"tab\\there\"; echo -n no newline; echo`",
+    "alias greet='echo hi there'`greet`",
+    "t=$HOME; HOME=/root; cd; pwd; HOME=$t`",
+    "printf '%03d %x %X %c%c\\n' 7 255 255 o k`",
+    "printf '[%s]\\n' \"a b\" c`",
+    "v=abc; v=${v}def; echo ${v} ${#v} ${v#a}`",
+    "! true; echo $?; ! false; echo $?`",
+    "(echo sub); echo main`",
+    "echo $(echo nested)`",
+    "trap 'echo leaving' EXIT; exit`",
+    "readonly K=5; echo $((K*2))`",
+    "z=; echo ${z:-empty} ${z-unset} ${z:+full}`",
+    "until [ ${n:-0} -ge 3 ]; do n=$((${n:-0}+1)); echo $n; done`",
+    "cat /etc/passwd`",
+    "type printf; type nosuch; type if`",
+    "fib() { [ $1 -lt 2 ] && r=$1 && return; local a=$1; fib $((a-1)); local x=$r; fib $((a-2)); r=$((r+x)); }`fib 5; echo $r`",
+    "echo '#not a comment' # a comment`",
+    "for x in 1 2; do for y in a b; do echo $x$y; done; done`",
+    "exit 3`",
+]
+STOPS = ["printf '%e\\n' 1.5`echo after`"]                    # needs floating point, which the font does not have
+PADDING = 32000                                             # what the web page supplies
+
+
+def main():
+    begin = time.time()
+    font = machine()
+    template()
+    keys = ["", *UNSEEN, *HELD_OUT, *SURVEYED]
+    assert len(set(keys)) == len(keys), "a session counts once, and in one group"
+    jobs = [(0, k, PADDING) for k in keys] + [(1, "", PADDING), (1, "echo started from the entry point`", PADDING)]
+    with pool() as workers:
+        whole = list(workers.map(session, jobs))
+        for r in whole:
+            if r["result"] != "equal":
+                print(r["result"].upper(), r["start"], repr(r["keys"]), r["reference"], f"{r['instructions']:,} instructions", flush=True)
+        count = lambda result, only=None: sum(r["result"] == result and (only is None or r["keys"] in only) for r in whole)
+        print(f"{len(whole)} sessions: {count('equal')} equal, {count('cut short')} cut short, {count('wrong')} wrong. "
+              f"{len(HELD_OUT)} held out: {count('equal', HELD_OUT)} equal, {count('wrong', HELD_OUT)} wrong. {time.time() - begin:.0f} s", flush=True)
+        records = list(workers.map(record, [(0, k, SPAN, 10_000_000) for k in FOLLOWED] + [(1, "", SPAN, 10_000_000)]))
+        windows = [w for r in records for w in r[0]] + searches()
+        steps, states, seen = 0, 0, set()
+        for r in workers.map(window, windows):
+            steps, states, seen = steps + r[0], states + r[1], seen | r[2]
+    assert steps == sum(w[3] for w in windows) >= sum(r[1] for r in records)
+    stopped = [session((0, k, PADDING)) for k in STOPS]
+    for r in stopped:           # a visible mark, and nothing wrong in front of it
+        assert r["ok"] and r["screen"][-1] == "\u2717" and r["want"].startswith(r["screen"][:-1]), r["screen"]
+    print(f"{steps:,} instructions followed, {states:,} states equal in every register and word, {len(seen):,} distinct, {time.time() - begin:.0f} s", flush=True)
+    rows = []
+    for (start, keys, _), r, (ok, operations, _, ms) in zip(jobs, whole, measure(FONT, [text_for(k, 500000, s) for s, k, _ in jobs])):
+        assert ok
+        rows.append(dict(keys=keys, start=("prompt", "entry point of busybox")[start], surveyed=keys in SURVEYED, held_out=keys in HELD_OUT, followed=start == 1 and not keys or keys in FOLLOWED,
+                         instructions=r["instructions"], operations=operations, characters=characters(operations), fits_firefox=characters(operations) <= PADDING,
+                         milliseconds=ms, ends=r["reference"], result=r["result"], screen=r["screen"]))
+    done = [r for r in rows if r["result"] == "equal" and r["fits_firefox"]]
+    held_out_done = sum(r["held_out"] for r in done)
+    print(f"{len(done)} of {len(rows)} also fit into the work budget of the page, {held_out_done} of {len(HELD_OUT)} held out, {time.time() - begin:.0f} s", flush=True)
+    parts, info = common()
+    save_json(RESULTS / "exp16_shell.json", dict(
+        font_sha256=digest(FONT), font_bytes=FONT.stat().st_size, guest={f.name: digest(f) for f in (BUSYBOX, MUSL)}, library=version,
+        reference=f"Unicorn {unicorn.__version__}", translated_instructions=len(parts["code"]) - len(font.trapped),
+        instructions_that_stop_the_machine=len(font.trapped), unresolved_jumps=len(info["unresolved"]),
+        instructions_followed=steps, states_compared=states, distinct_instructions=len(seen),
+        screens=len(rows), equal=count("equal"), cut_short=count("cut short"), wrong=count("wrong"), equal_within_page_budget=len(done),
+        held_out=dict(screens=len(HELD_OUT), equal=count("equal", HELD_OUT), cut_short=count("cut short", HELD_OUT), wrong=count("wrong", HELD_OUT),
+                      equal_within_page_budget=held_out_done),
+        visible_stops=[dict(keys=r["keys"], screen=r["screen"]) for r in stopped], sessions=rows))
+    assert not count("wrong")
+
+
 if __name__ == "__main__":
+    if not sys.argv[1:]:
+        main()
+        sys.exit()
     # Exploration: exp16_shell.py KEYS [first window [number of windows]]
     begin = time.time()
     first, count = (int(x) for x in [*sys.argv[2:], "0", "1000"][:2]) if len(sys.argv) != 3 else (int(sys.argv[2]), 1000)
