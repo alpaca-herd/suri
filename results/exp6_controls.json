@@ -1,0 +1,318 @@
+{
+  "harfbuzz": "15.2.0",
+  "calls": [
+    {
+      "font": "exp1a_depth064.otf",
+      "sha256": "35fe69b3a9ef99d8927dae42b2a0091e6fb7513efcf75810fba7214286490b13",
+      "input": "a",
+      "shape_return": true,
+      "buffer_ok": true,
+      "diagnostic_glyphs": [
+        "b"
+      ],
+      "cli": [
+        "[b]",
+        "trace: start decompose\tbuffer: <U+0061>",
+        "trace: end decompose\tbuffer: <U+0061>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [a]",
+        "trace: start lookup 0 feature 'calt'\tbuffer: [a]",
+        "trace: end lookup 0 feature 'calt'\tbuffer: [b]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [b]",
+        "trace: start fallback mark\tbuffer: [b]",
+        "trace: end fallback mark\tbuffer: [b]"
+      ]
+    },
+    {
+      "font": "exp1a_depth065.otf",
+      "sha256": "98cd723b6053090b9560743e001738610cc756ad160630489acf00c944635c44",
+      "input": "a",
+      "shape_return": true,
+      "buffer_ok": false,
+      "diagnostic_glyphs": [
+        "a"
+      ],
+      "cli": [
+        "[a]",
+        "trace: start decompose\tbuffer: <U+0061>",
+        "trace: end decompose\tbuffer: <U+0061>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [a]",
+        "trace: start lookup 0 feature 'calt'\tbuffer: [a]",
+        "trace: end lookup 0 feature 'calt'\tbuffer: [a]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [a]",
+        "trace: start fallback mark\tbuffer: [a]",
+        "trace: end fallback mark\tbuffer: [a]"
+      ]
+    },
+    {
+      "font": "exp1b_restart_cycle2.otf",
+      "sha256": "e499141110bb21070a09bbbdadc3c31f9ca9a844889f90d75843aa937fb2baf4",
+      "input": "a",
+      "shape_return": true,
+      "buffer_ok": false,
+      "diagnostic_glyphs": [
+        "a"
+      ],
+      "cli": [
+        "[a]",
+        "trace: start decompose\tbuffer: <U+0061>",
+        "trace: end decompose\tbuffer: <U+0061>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [a]",
+        "trace: start lookup 0 feature 'calt'\tbuffer: [a]",
+        "trace: end lookup 0 feature 'calt'\tbuffer: [a]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [a]",
+        "trace: start fallback mark\tbuffer: [a]",
+        "trace: end fallback mark\tbuffer: [a]"
+      ]
+    },
+    {
+      "font": "exp6_recurse.ttf",
+      "sha256": "4d909e3067ad3ab9e3492280cdfc1fabc00f8bc07b8ca03a05ac6cb09460e7cf",
+      "input": "as",
+      "shape_return": true,
+      "buffer_ok": true,
+      "diagnostic_glyphs": [
+        "c",
+        "endmark"
+      ],
+      "cli": [
+        "[c|endmark]",
+        "trace: start decompose\tbuffer: <U+0061|U+0073>",
+        "trace: end decompose\tbuffer: <U+0061|U+0073>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [a|s]",
+        "trace: start lookup 0 feature 'calt'\tbuffer: [a|s]",
+        "trace: end lookup 0 feature 'calt'\tbuffer: [c|s]",
+        "trace: start lookup 4 feature 'calt'\tbuffer: [c|s]",
+        "trace: end lookup 4 feature 'calt'\tbuffer: [c|endmark]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [c|endmark]",
+        "trace: start fallback mark\tbuffer: [c|endmark]",
+        "trace: end fallback mark\tbuffer: [c|endmark]"
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "font": "exp6_pair.ttf",
+      "sha256": "28e5513efb6d0e4d55d8d0386976ac0c5c0ae0c744f438744d5ae56e7d3dde17",
+      "input": "AABB",
+      "shape_return": true,
+      "buffer_ok": true,
+      "diagnostic_glyphs": [
+        "x",
+        "x",
+        "p",
+        "p"
+      ],
+      "cli": [
+        "[x|x|p|p]",
+        "trace: start decompose\tbuffer: <U+0041|U+0041|U+0042|U+0042>",
+        "trace: end decompose\tbuffer: <U+0041|U+0041|U+0042|U+0042>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [A|A|B|B]",
+        "trace: start lookup 4 feature 'calt'\tbuffer: [A|A|B|B]",
+        "trace: end lookup 4 feature 'calt'\tbuffer: [x|x|p|p]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [x|x|p|p]",
+        "trace: start fallback mark\tbuffer: [x|x|p|p]",
+        "trace: end fallback mark\tbuffer: [x|x|p|p]"
+      ]
+    },
+    {
+      "font": "exp6_pair.ttf",
+      "sha256": "28e5513efb6d0e4d55d8d0386976ac0c5c0ae0c744f438744d5ae56e7d3dde17",
+      "input": "AAABB",
+      "shape_return": true,
+      "buffer_ok": true,
+      "diagnostic_glyphs": [
+        "x",
+        "x",
+        "H",
+        "p",
+        "p"
+      ],
+      "cli": [
+        "[x|x|H|p|p]",
+        "trace: start decompose\tbuffer: <U+0041|U+0041|U+0041|U+0042|U+0042>",
+        "trace: end decompose\tbuffer: <U+0041|U+0041|U+0041|U+0042|U+0042>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [A|A|A|B|B]",
+        "trace: start lookup 4 feature 'calt'\tbuffer: [A|A|A|B|B]",
+        "trace: end lookup 4 feature 'calt'\tbuffer: [x|x|H|p|p]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [x|x|H|p|p]",
+        "trace: start fallback mark\tbuffer: [x|x|H|p|p]",
+        "trace: end fallback mark\tbuffer: [x|x|H|p|p]"
+      ]
+    },
+    {
+      "font": "exp6_pair.ttf",
+      "sha256": "28e5513efb6d0e4d55d8d0386976ac0c5c0ae0c744f438744d5ae56e7d3dde17",
+      "input": "AABBB",
+      "shape_return": true,
+      "buffer_ok": true,
+      "diagnostic_glyphs": [
+        "x",
+        "x",
+        "p",
+        "p",
+        "B"
+      ],
+      "cli": [
+        "[x|x|p|p|B]",
+        "trace: start decompose\tbuffer: <U+0041|U+0041|U+0042|U+0042|U+0042>",
+        "trace: end decompose\tbuffer: <U+0041|U+0041|U+0042|U+0042|U+0042>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [A|A|B|B|B]",
+        "trace: start lookup 4 feature 'calt'\tbuffer: [A|A|B|B|B]",
+        "trace: end lookup 4 feature 'calt'\tbuffer: [x|x|p|p|B]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [x|x|p|p|B]",
+        "trace: start fallback mark\tbuffer: [x|x|p|p|B]",
+        "trace: end fallback mark\tbuffer: [x|x|p|p|B]"
+      ]
+    },
+    {
+      "font": "exp6_pair.ttf",
+      "sha256": "28e5513efb6d0e4d55d8d0386976ac0c5c0ae0c744f438744d5ae56e7d3dde17",
+      "input": "ApppppB",
+      "shape_return": true,
+      "buffer_ok": true,
+      "diagnostic_glyphs": [
+        "x",
+        "p",
+        "p",
+        "p",
+        "p",
+        "p",
+        "p"
+      ],
+      "cli": [
+        "[x|p|p|p|p|p|p]",
+        "trace: start decompose\tbuffer: <U+0041|U+0070|U+0070|U+0070|U+0070|U+0070|U+0042>",
+        "trace: end decompose\tbuffer: <U+0041|U+0070|U+0070|U+0070|U+0070|U+0070|U+0042>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [A|p|p|p|p|p|B]",
+        "trace: start lookup 4 feature 'calt'\tbuffer: [A|p|p|p|p|p|B]",
+        "trace: end lookup 4 feature 'calt'\tbuffer: [x|p|p|p|p|p|p]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [x|p|p|p|p|p|p]",
+        "trace: start fallback mark\tbuffer: [x|p|p|p|p|p|p]",
+        "trace: end fallback mark\tbuffer: [x|p|p|p|p|p|p]"
+      ]
+    },
+    {
+      "font": "exp6_pair.ttf",
+      "sha256": "28e5513efb6d0e4d55d8d0386976ac0c5c0ae0c744f438744d5ae56e7d3dde17",
+      "input": "BABA",
+      "shape_return": true,
+      "buffer_ok": true,
+      "diagnostic_glyphs": [
+        "B",
+        "x",
+        "p",
+        "H"
+      ],
+      "cli": [
+        "[B|x|p|H]",
+        "trace: start decompose\tbuffer: <U+0042|U+0041|U+0042|U+0041>",
+        "trace: end decompose\tbuffer: <U+0042|U+0041|U+0042|U+0041>",
+        "trace: start table GSUB script tag 'latn'\tbuffer: [B|A|B|A]",
+        "trace: start lookup 4 feature 'calt'\tbuffer: [B|A|B|A]",
+        "trace: end lookup 4 feature 'calt'\tbuffer: [B|x|p|H]",
+        "trace: end table GSUB script tag 'latn'\tbuffer: [B|x|p|H]",
+        "trace: start fallback mark\tbuffer: [B|x|p|H]",
+        "trace: end fallback mark\tbuffer: [B|x|p|H]"
+      ]
+    }
+  ],
+  "queue": {
+    "rules": {
+      "A": "BC",
+      "B": "AAA",
+      "C": ""
+    },
+    "font_sha256": "a8f92bb86d17abbc39197c3a6b78841533eec89b9441329a58d24da3ff6c61be",
+    "cases": 840,
+    "samples": {
+      "ABA": {
+        "observed": "ABA",
+        "glyphs": [
+          "A",
+          "B",
+          "A"
+        ],
+        "spent": 0
+      },
+      "ABA.": {
+        "observed": "ABC",
+        "glyphs": [
+          "gap",
+          "gap",
+          "A",
+          "B",
+          "C",
+          "gap"
+        ],
+        "spent": 1
+      },
+      "ABA..": {
+        "observed": "CBC",
+        "glyphs": [
+          "gap",
+          "gap",
+          "gap",
+          "gap",
+          "C",
+          "gap",
+          "B",
+          "C",
+          "gap"
+        ],
+        "spent": 2
+      },
+      "ABA...": {
+        "observed": "C",
+        "glyphs": [
+          "gap",
+          "gap",
+          "gap",
+          "gap",
+          "gap",
+          "gap",
+          "gap",
+          "C",
+          "gap",
+          "gap",
+          "gap",
+          "gap"
+        ],
+        "spent": 3
+      },
+      "ABA....": {
+        "observed": "C",
+        "glyphs": [
+          "gap",
+          "gap",
+          "gap",
+          "gap",
+          "gap",
+          "gap",
+          "gap",
+          "C",
+          "gap",
+          "gap",
+          "gap",
+          "gap",
+          "W",
+          "W",
+          "W"
+        ],
+        "spent": 3
+      }
+    },
+    "cli": [
+      "[gap|gap|gap|gap|gap|gap|gap|C|gap|gap|gap|gap]",
+      "trace: start decompose\tbuffer: <U+0041|U+0042|U+0041|U+002E|U+002E|U+002E>",
+      "trace: end decompose\tbuffer: <U+0041|U+0042|U+0041|U+002E|U+002E|U+002E>",
+      "trace: start table GSUB script tag 'latn'\tbuffer: [A|B|A|tick|tick|tick]",
+      "trace: start lookup 0 feature 'calt'\tbuffer: [A|B|A|tick|tick|tick]",
+      "trace: end lookup 0 feature 'calt'\tbuffer: [A|B|A|W|W|W|W|W|W|W|W|W]",
+      "trace: start lookup 14 feature 'calt'\tbuffer: [A|B|A|W|W|W|W|W|W|W|W|W]",
+      "trace: end lookup 14 feature 'calt'\tbuffer: [gap|gap|gap|gap|gap|gap|gap|C|gap|gap|gap|gap]",
+      "trace: end table GSUB script tag 'latn'\tbuffer: [gap|gap|gap|gap|gap|gap|gap|C|gap|gap|gap|gap]",
+      "trace: start fallback mark\tbuffer: [gap|gap|gap|gap|gap|gap|gap|C|gap|gap|gap|gap]",
+      "trace: end fallback mark\tbuffer: [gap|gap|gap|gap|gap|gap|gap|C|gap|gap|gap|gap]"
+    ]
+  }
+}
