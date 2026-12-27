@@ -1,0 +1,82 @@
+{
+  "image_sha256": "0b01f5da499cbd7991168cd5c49e8cadcac139ab829973d625c8b73a6ac9b355",
+  "devices": {
+    "starfive/jh7110-starfive-visionfive-2-v1.3b": {
+      "path": "./boot/dtbs-lts/starfive/jh7110-starfive-visionfive-2-v1.3b.dtb",
+      "sha256": "1246657f309c7c3e92716e444b7e3656e53a724c28f76d4f190c7089df0af76a",
+      "bytes": 39521,
+      "header": "d00dfeed00009a610000003800008c600000002800000011000000100000000000000e0100008c28"
+    },
+    "spacemit/k1-milkv-jupiter": {
+      "path": "./boot/dtbs-lts/spacemit/k1-milkv-jupiter.dtb",
+      "sha256": "6dbf2da573a3a290fcc06a5e9cac283dde25da6a86d1831612809817f7fc1f8c",
+      "bytes": 35142,
+      "header": "d00dfeed0000894600000038000080e40000002800000011000000100000000000000862000080ac"
+    },
+    "starfive/jh7100-beaglev-starlight": {
+      "path": "./boot/dtbs-lts/starfive/jh7100-beaglev-starlight.dtb",
+      "sha256": "1ae203ab56d0a2a7dcf82b8b69278ddbb4cdeb887735209a8449107fda7bdcb8",
+      "bytes": 15531,
+      "header": "d00dfeed00003cab000000380000358c000000280000001100000010000000000000071f00003554"
+    }
+  },
+  "code": [
+    {
+      "name": "setup_vm",
+      "offset": 12614136,
+      "bytes": "5d71a2e026fc4ef486e44af852f056ec978470009384042680089c643706008097863fff9386865eb29717d72c011307e75d3386d740158f94e898ec90f89ce0aa8997000000e780a0b9"
+    },
+    {
+      "name": "set_satp_mode",
+      "offset": 12613076,
+      "bytes": "397122f826f44af006fc4eec52e856e45ae08000aa8497c02200e78020ff"
+    },
+    {
+      "name": "__pi_set_satp_mode_from_cmdline",
+      "offset": 14890460,
+      "bytes": "011122e826e406ec0010eff03ff8"
+    },
+    {
+      "name": "__pi_get_early_cmdline",
+      "offset": 14890344,
+      "bytes": "011122e826e406ec0010971500009385658daa84ef200065"
+    },
+    {
+      "name": "__pi_fdt_path_offset",
+      "offset": 14900172,
+      "bytes": "797106f422f026ec0018aa842e85233cb4fc97b0c6ffe780a002833584fd1b0605002685eff0bff1"
+    },
+    {
+      "name": "__pi_strlen",
+      "offset": 11144200,
+      "bytes": "130000001303f5ff050383420300e39d02fe3305a3408280"
+    },
+    {
+      "name": "__pi_fdt_path_offset_namelen",
+      "offset": 14899978,
+      "bytes": "5d71a2e026fc4af85ae8800886e44ef452f056ec2a8bae84233cc4faeff0ef87"
+    },
+    {
+      "name": "__pi_fdt_ro_probe_",
+      "offset": 14896036,
+      "bytes": "93777500bdef011122e826e406ec0010aa84eff0bffbb7070ed09387d7ee6314f50413854401eff07ffa0547d9576376a70213858401eff07ff94547d957636ea70013854400eff07ff8370700801347e7ffaa876373a700e157e2604264a2643e85056182803707f22f13072711dd57e315e5fe13854402eff05ff5e55771f1e9bfb5573e858280"
+    },
+    {
+      "name": "__pi_fdt32_ld",
+      "offset": 14895984,
+      "bytes": "411122e006e400088347050003471500a2609b9787011b170701d98f03473500034525000264d98f1b1585005d8d012541018280"
+    }
+  ],
+  "data": [
+    {
+      "name": "kernel_map",
+      "offset": 19987560,
+      "bytes": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "chosen",
+      "offset": 14892616,
+      "bytes": "2f63686f73656e00"
+    }
+  ]
+}

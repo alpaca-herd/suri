@@ -51,9 +51,17 @@ def decode(pc, v, size):
         r = REGS[8 + f(7,3)]
         t = REGS[8 + f(2,3)]
         k = sx(f(12)<<5 | f(2,5), 6)
+        if q == 0 and funct == 0:
+            u = f(7,4)<<6 | f(11,2)<<4 | f(5)<<3 | f(6)<<2
+            if u:
+                return inst("addi", t, "sp", imm=u)
+        if q == 0 and funct == 3:
+            return inst("ld", t, r, imm=f(5,2)<<6 | f(10,3)<<3)
         if q == 1:
             if funct == 0:
                 return inst("addi", rd, rd, imm=k)
+            if funct == 1 and rd != "zero":
+                return inst("addiw", rd, rd, imm=k)
             if funct == 2:
                 return inst("addi", rd, imm=k)
             if funct == 3 and rd == "sp":
@@ -63,6 +71,8 @@ def decode(pc, v, size):
                 return inst("lui", rd, imm=k << 12)
             if funct == 4 and f(5,2) == 0 and f(10,3) == 7:
                 return inst("subw", r, r, t)
+            if funct == 4 and f(5,2) in (0,2) and f(10,3) == 3:
+                return inst("sub" if f(5,2)==0 else "or", r, r, t)
             if funct == 5:
                 z = (f(12)<<11 | f(8)<<10 | f(9,2)<<8 | f(6)<<7 | f(7)<<6 |
                      f(2)<<5 | f(11)<<4 | f(3,3)<<1)
@@ -74,6 +84,12 @@ def decode(pc, v, size):
             if f(2,5):
                 return inst("addi", rd, REGS[f(2,5)])
             return inst("jalr", rs=rd)
+        if q == 2 and funct == 3 and rd != "zero":
+            return inst("ld", rd, "sp", imm=f(2,3)<<6 | f(12)<<5 | f(5,2)<<3)
+        if q == 2 and funct == 7:
+            return inst("sd", rs="sp", rt=REGS[f(2,5)], imm=f(7,3)<<6 | f(10,3)<<3)
+        if q == 2 and f(12,4)==9 and f(2,5) and rd!="zero":
+            return inst("add", rd, rd, REGS[f(2,5)])
         if q == 0 and funct == 7:
             return inst("sd", rs=r, rt=t, imm=f(5,2)<<6 | f(10,3)<<3)
     elif size == 4:
@@ -96,8 +112,13 @@ def decode(pc, v, size):
             return inst("csrw" if funct==1 else "csrc", CSR[f(20,12)], rs)
         if op == 0x3b and f(25,7) == 32 and funct == 0:
             return inst("subw", rd, rs, rt)
+        if op == 0x33 and f(25,7) in (0,32) and funct==0:
+            return inst("sub" if f(25,7) else "add",rd,rs,rt)
+        if op == 0x1b and funct==1 and f(25,7)==0:
+            return inst("slliw",rd,rs,imm=f(20,5))
         op_i = {(0x13,0):"addi", (0x1b,0):"addiw", (0x67,0):"jalr",
-                (0x13,3):"sltiu", (0x13,6):"ori", (0x13,7):"andi", (3,4):"lbu"}
+                (0x13,3):"sltiu", (0x13,6):"ori", (0x13,7):"andi", (3,4):"lbu",
+                (0x13,4):"xori", (3,3):"ld"}
         if (op,funct) in op_i:
             return inst(op_i[(op,funct)], rd, rs, imm=imm)
     raise ValueError(f"Unsupported encoding {pc:#x}: {v:#x}")
