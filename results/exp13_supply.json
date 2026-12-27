@@ -1,0 +1,201 @@
+{
+  "fonts": {
+    "Meter.ttf": "2067a12f51bfc242dc3d2436daf0204eb234ea4180041655aa23bc78b2c6ea97",
+    "Span.ttf": "2c2a4246cc592e14f0e0430fbcd91c50f16c1ccf81e0962a849fd5bb267f7ca8",
+    "EarlyBoot.ttf": "63a125b2c4b8443e1299574f2b132806e23c0b2587368119c17438dd16165e09"
+  },
+  "library": {
+    "version": "15.2.0",
+    "ceiling": 1073741823,
+    "rows": [
+      {
+        "steps": 32511,
+        "tail": 0,
+        "characters": 65023,
+        "ok": true
+      },
+      {
+        "steps": 32512,
+        "tail": 0,
+        "characters": 65025,
+        "ok": false
+      },
+      {
+        "steps": 32510,
+        "tail": 100000,
+        "characters": 165021,
+        "ok": true
+      },
+      {
+        "steps": 32511,
+        "tail": 100000,
+        "characters": 165023,
+        "ok": false
+      }
+    ]
+  },
+  "browsers": {
+    "chrome": {
+      "version": "159.0.8154.112",
+      "loop": [
+        {
+          "steps": 8183,
+          "characters": 16367,
+          "ok": true,
+          "width": 64.0,
+          "seconds": 13.339
+        },
+        {
+          "steps": 8184,
+          "characters": 16369,
+          "ok": true,
+          "width": 64.0,
+          "seconds": 11.789
+        },
+        {
+          "steps": 8185,
+          "characters": 16371,
+          "ok": false,
+          "width": 48.0,
+          "seconds": 5.837
+        }
+      ],
+      "span": [
+        {
+          "characters": 1000,
+          "joined": true
+        },
+        {
+          "characters": 32760,
+          "joined": true
+        },
+        {
+          "characters": 32761,
+          "joined": true
+        },
+        {
+          "characters": 100000,
+          "joined": true
+        },
+        {
+          "characters": 524287,
+          "joined": true
+        },
+        {
+          "characters": 524296,
+          "joined": false
+        },
+        {
+          "characters": 800000,
+          "joined": false
+        },
+        {
+          "characters": 1048575,
+          "joined": false
+        },
+        {
+          "characters": 1048576,
+          "joined": true
+        }
+      ],
+      "exp11_every_instruction": {
+        "steps": 207245,
+        "characters": 26817,
+        "operations": [
+          109838336,
+          109842432
+        ]
+      },
+      "exp11_bss_as_range": {
+        "steps": 252,
+        "characters": 307,
+        "operations": [
+          1253376,
+          1257472
+        ]
+      },
+      "screen": "FDT 00009A61",
+      "largest_budget": [
+        {
+          "steps": 46336,
+          "characters": 524287,
+          "ok": true,
+          "width": 64.0,
+          "seconds": 138.724
+        },
+        {
+          "steps": 46337,
+          "characters": 524287,
+          "ok": false,
+          "width": 16.0,
+          "seconds": 129.72
+        }
+      ]
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "loop": [
+        {
+          "steps": 8183,
+          "characters": 16367,
+          "ok": true,
+          "width": 64,
+          "seconds": 13.784
+        },
+        {
+          "steps": 8184,
+          "characters": 16369,
+          "ok": true,
+          "width": 64,
+          "seconds": 9.025
+        },
+        {
+          "steps": 8185,
+          "characters": 16371,
+          "ok": false,
+          "width": 48,
+          "seconds": 4.247
+        }
+      ],
+      "span": [
+        {
+          "characters": 1000,
+          "joined": true
+        },
+        {
+          "characters": 32760,
+          "joined": true
+        },
+        {
+          "characters": 32761,
+          "joined": false
+        },
+        {
+          "characters": 100000,
+          "joined": false
+        },
+        {
+          "characters": 524287,
+          "joined": false
+        }
+      ],
+      "exp11_every_instruction": {
+        "steps": 207245,
+        "characters": 26817,
+        "operations": [
+          109838336,
+          109842432
+        ]
+      },
+      "exp11_bss_as_range": {
+        "steps": 252,
+        "characters": 307,
+        "operations": [
+          1253376,
+          1257472
+        ]
+      },
+      "screen": "FDT 00009A61"
+    }
+  }
+}
