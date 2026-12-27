@@ -1,0 +1,213 @@
+{
+  "harfbuzz": "15.2.0",
+  "font": "Counters.ttf",
+  "sha256": "bfbaed387b739604de3227a63798d0c649c55e65575c5e16d73b2bac7c4a2424",
+  "bytes": 20556,
+  "seed": 12627,
+  "prefix_checks": 867,
+  "guest_checks": 506,
+  "examples": [
+    {
+      "source": "@!",
+      "clocks": 384,
+      "used": 2,
+      "state": "ok",
+      "a": 0,
+      "b": 0,
+      "input": "",
+      "file": "",
+      "output": ""
+    },
+    {
+      "source": "@xS|LW!",
+      "clocks": 384,
+      "used": 11,
+      "state": "ok",
+      "a": 0,
+      "b": 0,
+      "input": "",
+      "file": "",
+      "output": "1"
+    },
+    {
+      "source": "@0110RSRS|LWLW!",
+      "clocks": 384,
+      "used": 22,
+      "state": "ok",
+      "a": 0,
+      "b": 0,
+      "input": "10",
+      "file": "",
+      "output": "10"
+    },
+    {
+      "source": "@R!",
+      "clocks": 384,
+      "used": 2,
+      "state": "eof",
+      "a": 0,
+      "b": 0,
+      "input": "",
+      "file": "",
+      "output": ""
+    },
+    {
+      "source": "@L!",
+      "clocks": 384,
+      "used": 2,
+      "state": "eof",
+      "a": 0,
+      "b": 0,
+      "input": "",
+      "file": "",
+      "output": ""
+    },
+    {
+      "source": "@01RWRW!",
+      "clocks": 384,
+      "used": 12,
+      "state": "ok",
+      "a": 0,
+      "b": 0,
+      "input": "",
+      "file": "",
+      "output": "01"
+    },
+    {
+      "source": "@xxxBa;!",
+      "clocks": 384,
+      "used": 37,
+      "state": "ok",
+      "a": 0,
+      "b": 4,
+      "input": "",
+      "file": "",
+      "output": ""
+    },
+    {
+      "source": "@yyyyAb;!",
+      "clocks": 384,
+      "used": 47,
+      "state": "ok",
+      "a": 5,
+      "b": 0,
+      "input": "",
+      "file": "",
+      "output": ""
+    },
+    {
+      "source": "@xxAa::;J:::;WW!",
+      "clocks": 384,
+      "used": 64,
+      "state": "ok",
+      "a": 0,
+      "b": 0,
+      "input": "",
+      "file": "",
+      "output": "11"
+    },
+    {
+      "source": "@J::;AWW!",
+      "clocks": 384,
+      "used": 27,
+      "state": "ok",
+      "a": 0,
+      "b": 0,
+      "input": "",
+      "file": "",
+      "output": "00"
+    },
+    {
+      "source": "@xxxxABa:;!",
+      "clocks": 384,
+      "used": 90,
+      "state": "ok",
+      "a": 0,
+      "b": 6,
+      "input": "",
+      "file": "",
+      "output": ""
+    },
+    {
+      "source": "@yxb:;a;!",
+      "clocks": 384,
+      "used": 33,
+      "state": "ok",
+      "a": 0,
+      "b": 0,
+      "input": "",
+      "file": "",
+      "output": ""
+    },
+    {
+      "source": "@xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxBa;!",
+      "clocks": 1760,
+      "used": 647,
+      "state": "ok",
+      "a": 0,
+      "b": 65,
+      "input": "",
+      "file": "",
+      "output": ""
+    },
+    {
+      "source": "@yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyAb;!",
+      "clocks": 1760,
+      "used": 647,
+      "state": "ok",
+      "a": 65,
+      "b": 0,
+      "input": "",
+      "file": "",
+      "output": ""
+    },
+    {
+      "source": "@xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxBa;!",
+      "clocks": 1760,
+      "used": 1007,
+      "state": "ok",
+      "a": 0,
+      "b": 101,
+      "input": "",
+      "file": "",
+      "output": ""
+    },
+    {
+      "source": "@yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyAb;!",
+      "clocks": 1760,
+      "used": 1007,
+      "state": "ok",
+      "a": 101,
+      "b": 0,
+      "input": "",
+      "file": "",
+      "output": ""
+    }
+  ],
+  "rejects": {
+    "@a": "bad",
+    "@:": "bad",
+    "@J:::;!": "bad",
+    "@A": "bad",
+    "@R!": "eof",
+    "@L!": "eof"
+  },
+  "trace_input": "@xS|LW!...........",
+  "cli": [
+    "[ok|bit1|lHalt|lWrite|lLoad|lSep|lStore]",
+    "trace: start decompose\tbuffer: <U+0040|U+0078|U+0053|U+007C|U+004C|U+0057|U+0021|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E>",
+    "trace: end decompose\tbuffer: <U+0040|U+0078|U+0053|U+007C|U+004C|U+0057|U+0021|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E|U+002E>",
+    "trace: start table GSUB script tag 'latn'\tbuffer: [qFetch|unitA|rStore|rSep|rLoad|rWrite|rHalt|tick|tick|tick|tick|tick|tick|tick|tick|tick|tick|tick]",
+    "trace: start lookup 0 feature 'calt'\tbuffer: [qFetch|unitA|rStore|rSep|rLoad|rWrite|rHalt|tick|tick|tick|tick|tick|tick|tick|tick|tick|tick|tick]",
+    "trace: end lookup 0 feature 'calt'\tbuffer: [qFetch|unitA|rStore|rSep|rLoad|rWrite|rHalt|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f]",
+    "trace: start lookup 13 feature 'calt'\tbuffer: [qFetch|unitA|rStore|rSep|rLoad|rWrite|rHalt|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f|f]",
+    "trace: end lookup 13 feature 'calt'\tbuffer: [qStop|screen1|lHalt|lWrite|lLoad|lSep|lStore]",
+    "trace: start lookup 14 feature 'calt'\tbuffer: [qStop|screen1|lHalt|lWrite|lLoad|lSep|lStore]",
+    "trace: end lookup 14 feature 'calt'\tbuffer: [qStop|bit1|lHalt|lWrite|lLoad|lSep|lStore]",
+    "trace: start lookup 15 feature 'calt'\tbuffer: [qStop|bit1|lHalt|lWrite|lLoad|lSep|lStore]",
+    "trace: end lookup 15 feature 'calt'\tbuffer: [ok|bit1|lHalt|lWrite|lLoad|lSep|lStore]",
+    "trace: end table GSUB script tag 'latn'\tbuffer: [ok|bit1|lHalt|lWrite|lLoad|lSep|lStore]",
+    "trace: start fallback mark\tbuffer: [ok|bit1|lHalt|lWrite|lLoad|lSep|lStore]",
+    "trace: end fallback mark\tbuffer: [ok|bit1|lHalt|lWrite|lLoad|lSep|lStore]"
+  ]
+}
