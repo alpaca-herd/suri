@@ -51,7 +51,8 @@ def layout():
     table = [whole(BUILTINS[0] + 8 * i + 4) for i in range(BUILTINS[1])]
     routines = names["multiply"], names["multiply_signed"]
     entries = seen | targets | set(routines) | {a for a in table if text.inside(a)}
-    code, returns, tables = closure(text.__getitem__, entries, text.inside)
+    code, returns, tables, unresolved = closure(text.__getitem__, entries, text.inside,
+                                                lambda a, size=1: int.from_bytes(memory[a:a + size], "little"))
     bottom = linked["registers"][13]        # everything above belongs to the kernel's initial stack block
     heat, writes, reads = Counter(), set(), set()
     for r in runs:
@@ -72,7 +73,7 @@ def layout():
     data = [a for a, _ in span(exe, ".data.rel.ro", ".got")]
     # Whole 256-byte pages: neighbours of what the survey touched may be needed by other commands.
     pages = {w >> 8 for w in writes if w < STACK}
-    ram = {a for p in pages for a in range(p << 8, (p << 8) + 256, 4) if not text.inside(a)}
+    ram = {a for p in pages for a in range(p << 8, (p << 8) + 256, 4) if a in writes or not text.inside(a)}
     limits = [(s[0], s[0] + s[2]) for image in (exe, libc) for s in image.segments]
     constant = {q for w in reads if w < STACK for q in ((w >> 8) - 1, w >> 8, (w >> 8) + 1)}
     constant |= {p for lo, hi in span(exe, ".data.rel.ro", ".got") for p in range(lo >> 8, (hi >> 8) + 1)}
@@ -89,7 +90,7 @@ def layout():
         starts.append(dict(pc=s["pc"], registers=dict(enumerate(s["registers"])), flags=s["flags"], tls=s["tls"], klr=s["klr"],
                            screen=s["screen"], stack=stack, front=front, memory=Words(s["memory"], [(0, 1 << 32)])))
     return dict(code=code, starts=starts, rom=rom, words=words, jumps=targets | returns | tables | pointers, kernel=KERNEL,
-                multiply=routines, constants=text, unaligned=odd), bottom
+                multiply=routines, constants=text, unaligned=odd), dict(bottom=bottom, unresolved=unresolved)
 
 
 @lru_cache(None)
@@ -105,9 +106,9 @@ def text_for(keys, padding, start=0):
 if __name__ == "__main__":
     import time
     t = time.time()
-    parts, bottom = layout()
+    parts, info = layout()
     print(f"instructions {len(parts['code']):,}, constants {len(parts['rom']):,} words, memory {len(parts['words']):,} words, "
-          f"indirect targets {len(parts['jumps']):,}, stack below {bottom:#x} ({time.time() - t:.1f} s)")
+          f"indirect targets {len(parts['jumps']):,}, unresolved jumps {sorted(map(hex, info['unresolved']))} ({time.time() - t:.1f} s)")
     f = machine()
     why = Counter(f.trapped.values())
     print(f"blocks {len(f.lead):,}, states {len(f.labels):,}, glyphs {f.count:,}, sites {len(f.sites)}; "

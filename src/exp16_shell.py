@@ -38,8 +38,9 @@ def pool():
     return ProcessPoolExecutor(WORKERS, mp_context=multiprocessing.get_context("fork"))
 
 
-def expected_screen(raw):
-    """The same terminal rules as the font: newline moves down, the rest prints."""
+def expected_screen(raw, waiting=True):
+    """The same terminal rules as the font: newline moves down, the rest prints. The cursor
+    shows only while the shell waits for a key."""
     grid, row, col = {}, 0, 0
     for c in raw:
         if c == 10:
@@ -47,7 +48,8 @@ def expected_screen(raw):
         elif 32 <= c < 127:
             grid[row, col] = chr(c)
             col += 1
-    grid[row, col] = "\u2588"
+    if waiting:
+        grid[row, col] = "\u2588"
     rows = 1 + max(r for r, _ in grid)
     return "\n".join("".join(grid.get((r, c), " ") for c in range(1 + max((c for q, c in grid if q == r), default=-1)))
                      for r in range(rows))
@@ -225,7 +227,8 @@ def window(job):
         last = "limit"
     except (Wait, Halted) as e:
         last = "WAIT" if isinstance(e, Wait) else "HALT"
-    parts, bottom = common()
+    parts, info = common()
+    bottom = info["bottom"]
     inside = range(parts["multiply"][0], parts["multiply"][1] + 19 * 4)
     sp = state["registers"][13]
     stack = list(struct.unpack_from(f"<{(bottom - sp) // 4}I", state["memory"], sp))
@@ -262,7 +265,7 @@ def session(job):
         ok, glyphs, _ = shaper.shape(text_for(keys, padding, start))
     finally:
         shaper.close()
-    shown, want = font.screen(glyphs), expected_screen(ref.screen)
+    shown, want = font.screen(glyphs), expected_screen(ref.screen, why == "waiting for a key")
     return dict(start=start, keys=keys, ok=ok, instructions=ref.steps - base, reference=why, same=shown == want, screen=shown, want=want,
                 seconds=round(time.time() - begin, 2))
 
