@@ -1,0 +1,58 @@
+{
+  "experiment": "2-tag system simulation: sequential lookup chaining and one-step tag rule",
+  "note": "5a proves later lookups read earlier substitutions (baseline). 5b proves tag-rule production can be applied in a single shaping pass.",
+  "engine": "HarfBuzz 15.2.0 hb-shape --features=calt=1",
+  "timestamp": "2026-12-27T09:52:22.392312Z",
+  "results_5a": {
+    "A": {
+      "glyphs": [
+        "C"
+      ]
+    },
+    "B": {
+      "glyphs": [
+        "C"
+      ]
+    },
+    "AB": {
+      "glyphs": [
+        "C",
+        "C"
+      ]
+    },
+    "AA": {
+      "glyphs": [
+        "C",
+        "C"
+      ]
+    }
+  },
+  "results_5b": {
+    "ABA": {
+      "glyphs": [
+        "B",
+        "A",
+        "B"
+      ]
+    },
+    "ABC": {
+      "glyphs": [
+        "B",
+        "A",
+        "p"
+      ]
+    },
+    "CBC": {
+      "glyphs": [
+        "p",
+        "A",
+        "p"
+      ]
+    },
+    "C": {
+      "glyphs": [
+        "p"
+      ]
+    }
+  }
+}
