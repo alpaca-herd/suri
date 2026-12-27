@@ -1,0 +1,397 @@
+{
+  "font": "KernelEntry.ttf",
+  "sha256": "376b288cc1ea869c3602b373c1e067a691c16fc9c01e21496ff84306393d9339",
+  "bytes": 125256,
+  "harfbuzz": "15.2.0",
+  "unicorn": "2.1.4",
+  "source_sha256": "9a467ce3d14b9ef1d47c25eace5a5cd40b10f0bbe96a17561f6b4717c1a9822e",
+  "guest": "7.3.9-0-lts",
+  "boundary": "PC at setup_vm before its first instruction",
+  "initial_sstatus": {
+    "sstatus": 8192
+  },
+  "dtb_pointer_only": "0x84000000",
+  "start": "0x80200000",
+  "calls": 207024,
+  "static": 33,
+  "zero_stores": 68998,
+  "span": [
+    "0x8204e000",
+    "0x820d4c30"
+  ],
+  "overlay_at": "0x8204e0e0",
+  "tested_harts": [
+    7,
+    0
+  ],
+  "sample_checks": 37,
+  "checks": [
+    {
+      "steps": 0,
+      "hart": 7,
+      "chars": 2,
+      "pc": "0x80200000",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p80200000"
+    },
+    {
+      "steps": 1,
+      "hart": 7,
+      "chars": 3,
+      "pc": "0x80200002",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p80200002"
+    },
+    {
+      "steps": 2,
+      "hart": 7,
+      "chars": 4,
+      "pc": "0x802010f8",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p802010f8"
+    },
+    {
+      "steps": 3,
+      "hart": 7,
+      "chars": 5,
+      "pc": "0x802010fc",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p802010fc"
+    },
+    {
+      "steps": 4,
+      "hart": 7,
+      "chars": 3,
+      "pc": "0x80201100",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p80201100"
+    },
+    {
+      "steps": 5,
+      "hart": 7,
+      "chars": 4,
+      "pc": "0x80201102",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p80201102"
+    },
+    {
+      "steps": 6,
+      "hart": 7,
+      "chars": 5,
+      "pc": "0x80201106",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p80201106"
+    },
+    {
+      "steps": 7,
+      "hart": 7,
+      "chars": 6,
+      "pc": "0x8020110a",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p8020110a"
+    },
+    {
+      "steps": 8,
+      "hart": 7,
+      "chars": 3,
+      "pc": "0x8020110e",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p8020110e"
+    },
+    {
+      "steps": 9,
+      "hart": 7,
+      "chars": 4,
+      "pc": "0x80201110",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p80201110"
+    },
+    {
+      "steps": 10,
+      "hart": 7,
+      "chars": 5,
+      "pc": "0x80201114",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p80201114"
+    },
+    {
+      "steps": 11,
+      "hart": 7,
+      "chars": 6,
+      "pc": "0x80201118",
+      "a3": "0x0",
+      "cleared_bytes": 0,
+      "state": "p80201118"
+    },
+    {
+      "steps": 12,
+      "hart": 7,
+      "chars": 4,
+      "pc": "0x8020111c",
+      "a3": "0x8204e118",
+      "cleared_bytes": 0,
+      "state": "p8020111c"
+    },
+    {
+      "steps": 13,
+      "hart": 7,
+      "chars": 5,
+      "pc": "0x80201120",
+      "a3": "0x8204e000",
+      "cleared_bytes": 0,
+      "state": "p80201120"
+    },
+    {
+      "steps": 14,
+      "hart": 7,
+      "chars": 6,
+      "pc": "0x80201124",
+      "a3": "0x8204e000",
+      "cleared_bytes": 0,
+      "state": "p80201124"
+    },
+    {
+      "steps": 15,
+      "hart": 7,
+      "chars": 7,
+      "pc": "0x80201128",
+      "a3": "0x8204e000",
+      "cleared_bytes": 0,
+      "state": "p80201128"
+    },
+    {
+      "steps": 16,
+      "hart": 7,
+      "chars": 4,
+      "pc": "0x8020112c",
+      "a3": "0x8204e000",
+      "cleared_bytes": 0,
+      "state": "p8020112c"
+    },
+    {
+      "steps": 17,
+      "hart": 7,
+      "chars": 5,
+      "pc": "0x80201130",
+      "a3": "0x8204e000",
+      "cleared_bytes": 8,
+      "state": "p80201130"
+    },
+    {
+      "steps": 18,
+      "hart": 7,
+      "chars": 6,
+      "pc": "0x80201132",
+      "a3": "0x8204e008",
+      "cleared_bytes": 8,
+      "state": "p80201132"
+    },
+    {
+      "steps": 19,
+      "hart": 7,
+      "chars": 7,
+      "pc": "0x8020112c",
+      "a3": "0x8204e008",
+      "cleared_bytes": 8,
+      "state": "p8020112c"
+    },
+    {
+      "steps": 20,
+      "hart": 7,
+      "chars": 5,
+      "pc": "0x80201130",
+      "a3": "0x8204e008",
+      "cleared_bytes": 16,
+      "state": "p80201130"
+    },
+    {
+      "steps": 21,
+      "hart": 7,
+      "chars": 6,
+      "pc": "0x80201132",
+      "a3": "0x8204e010",
+      "cleared_bytes": 16,
+      "state": "p80201132"
+    },
+    {
+      "steps": 22,
+      "hart": 7,
+      "chars": 7,
+      "pc": "0x8020112c",
+      "a3": "0x8204e010",
+      "cleared_bytes": 16,
+      "state": "p8020112c"
+    },
+    {
+      "steps": 31,
+      "hart": 7,
+      "chars": 9,
+      "pc": "0x8020112c",
+      "a3": "0x8204e028",
+      "cleared_bytes": 40,
+      "state": "p8020112c"
+    },
+    {
+      "steps": 32,
+      "hart": 7,
+      "chars": 6,
+      "pc": "0x80201130",
+      "a3": "0x8204e028",
+      "cleared_bytes": 48,
+      "state": "p80201130"
+    },
+    {
+      "steps": 33,
+      "hart": 7,
+      "chars": 7,
+      "pc": "0x80201132",
+      "a3": "0x8204e030",
+      "cleared_bytes": 48,
+      "state": "p80201132"
+    },
+    {
+      "steps": 112,
+      "hart": 7,
+      "chars": 16,
+      "pc": "0x8020112c",
+      "a3": "0x8204e100",
+      "cleared_bytes": 256,
+      "state": "p8020112c"
+    },
+    {
+      "steps": 1552,
+      "hart": 7,
+      "chars": 196,
+      "pc": "0x8020112c",
+      "a3": "0x8204f000",
+      "cleared_bytes": 4096,
+      "state": "p8020112c"
+    },
+    {
+      "steps": 24592,
+      "hart": 7,
+      "chars": 3076,
+      "pc": "0x8020112c",
+      "a3": "0x8205e000",
+      "cleared_bytes": 65536,
+      "state": "p8020112c"
+    },
+    {
+      "steps": 207007,
+      "hart": 7,
+      "chars": 25881,
+      "pc": "0x8020112c",
+      "a3": "0x820d4c28",
+      "cleared_bytes": 551976,
+      "state": "p8020112c"
+    },
+    {
+      "steps": 207008,
+      "hart": 7,
+      "chars": 25878,
+      "pc": "0x80201130",
+      "a3": "0x820d4c28",
+      "cleared_bytes": 551984,
+      "state": "p80201130"
+    },
+    {
+      "steps": 207009,
+      "hart": 7,
+      "chars": 25879,
+      "pc": "0x80201132",
+      "a3": "0x820d4c30",
+      "cleared_bytes": 551984,
+      "state": "p80201132"
+    },
+    {
+      "steps": 207010,
+      "hart": 7,
+      "chars": 25880,
+      "pc": "0x80201136",
+      "a3": "0x820d4c30",
+      "cleared_bytes": 551984,
+      "state": "p80201136"
+    },
+    {
+      "steps": 207013,
+      "hart": 7,
+      "chars": 25880,
+      "pc": "0x80201140",
+      "a3": "0x820d4c30",
+      "cleared_bytes": 551984,
+      "state": "p80201140"
+    },
+    {
+      "steps": 207023,
+      "hart": 7,
+      "chars": 25883,
+      "pc": "0x80201164",
+      "a3": "0x802010dc",
+      "cleared_bytes": 551984,
+      "state": "p80201164"
+    },
+    {
+      "steps": 207024,
+      "hart": 7,
+      "chars": 25880,
+      "pc": "0x80e079f8",
+      "a3": "0x802010dc",
+      "cleared_bytes": 551984,
+      "state": "finish"
+    },
+    {
+      "steps": 207024,
+      "hart": 0,
+      "chars": 25880,
+      "pc": "0x80e079f8",
+      "a3": "0x802010dc",
+      "cleared_bytes": 551984,
+      "state": "finish"
+    }
+  ],
+  "final_hart7": {
+    "a3": "0x802010dc",
+    "a4": "0x820d4c30",
+    "stvec": "0x802010dc",
+    "a0": "0x84000000",
+    "a1": "0x84000000",
+    "a2": "0x8204e0e0",
+    "ra": "0x80201168",
+    "gp": "0x8204b4b0",
+    "s4": "0xfffffffffffffff3",
+    "tp": "0x81e12440",
+    "sp": "0x81e03ee0",
+    "t0": "0x6600",
+    "scounteren": "0x2",
+    "sie": "0x0",
+    "sip": "0x0",
+    "sstatus": "0x0",
+    "limit": "0x820d4c30",
+    "storeAddr": "0x8204e0e0",
+    "storeData": "0x7",
+    "jump": "0x80e079f8",
+    "remaining": "0x0",
+    "pc": "0x80e079f8",
+    "head": "finish"
+  },
+  "negative_controls": {
+    "broken_store_stride": "fault",
+    "computed_jump_plus_4": "fault",
+    "different_loop_bound": {
+      "stores": 2,
+      "steps": 36,
+      "reference": "Unicorn"
+    }
+  }
+}
