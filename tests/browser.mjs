@@ -16,7 +16,11 @@ const source = readFileSync(pagePath,'utf-8')
 assert(!/<script\b|\son[a-z]+=[^>]|WebAssembly/i.test(source))
 const fonts = [...source.matchAll(/url\(data:font\/ttf;base64,([a-zA-Z0-9+/=]+)\)/g)]
 const digests = fonts.map(m => hash(Buffer.from(m[1],'base64')))
-const filenames = ['Counters.ttf','MuslRV.ttf','KernelEntry.ttf']
+const filenames = ['Counters.ttf','MuslRV.ttf','KernelEntry.ttf','EarlyBoot.ttf']
+// Total sizes of the three official device trees, which the guest code returns in a0.
+const trees = Object.values(JSON.parse(readFileSync('data/alpine-fdt.json','utf8')).devices)
+  .map(d=>'FDT '+d.bytes.toString(16).toUpperCase().padStart(8,'0'))
+assert.equal(trees.length,3)
 assert.deepEqual(digests, filenames.map(f=>hash(readFileSync('fonts/'+f))))
 
 // Dedicated negative/segmentation controls, never loaded by the deliverable.
@@ -103,8 +107,21 @@ async function run(type,name,options) {
     await page.screenshot({path:join(dir,name+'-kernel.png'),fullPage:true})
     await click('hart0')
     await capture('k0','CALL 0','kernel0')
+    // The same font and the same number of clock ticks. Only the 40 input bytes differ.
+    await page.locator('#run-fdt summary').click()
+    for (const [i,value] of trees.entries()) {
+      await click('board'+i)
+      await capture('f'+i,value,'fdt'+i)
+    }
+    await page.screenshot({path:join(dir,name+'-fdt.png'),fullPage:true})
+    await page.setViewportSize({width:390,height:844})
+    await page.locator('#f2').scrollIntoViewIfNeeded()
+    await page.screenshot({path:join(dir,name+'-fdt-mobile.png')})
+    assert(await page.evaluate(()=>innerWidth>=document.documentElement.scrollWidth))
+    await page.setViewportSize({width:1350,height:970})
     const visibleFonts=await page.evaluate(()=>Array.from(document.fonts,f=>[f.family,f.status]))
-    assert(visibleFonts.some(([f,state])=>f==='Entry' && state==='loaded'))
+    for (const family of ['Entry','Early'])
+      assert(visibleFonts.some(([f,state])=>f===family && state==='loaded'),family)
     const images=JSON.parse(execFileSync(python,['tests/verify_pixels.py'],{
       input:JSON.stringify(snapshots),encoding:'utf8',timeout:30000}))
     await page.goto(pathToFileURL(controlPath).href)
@@ -125,9 +142,8 @@ async function run(type,name,options) {
   }
 }
 
-const runs=[]
-for(const [type,name,opt] of [[chromium,'Chrome',{channel:'chrome'}],[firefox,'Firefox',{}]]){
-  runs.push(await run(type,name,opt))
-}
+// Two separate browsers share nothing, so they can run side by side.
+const runs=await Promise.all([[chromium,'Chrome',{channel:'chrome'}],[firefox,'Firefox',{}]]
+  .map(([type,name,opt])=>run(type,name,opt)))
 writeFileSync('results/browser.json',JSON.stringify({document:hash(source),fonts:Object.fromEntries(
   filenames.map((f,i)=>[f,digests[i]])),runs},null,2)+'\n')

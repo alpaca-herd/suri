@@ -66,6 +66,7 @@ code { word-break:break-word }
 .lib {font-family:Musl,monospace}
 .cpu {font-family:Counters,monospace;font-size:clamp(32px,5.6vw,60px)}
 .bootcase { font-family:Entry,monospace }
+.fdt { font-family:Early,monospace; font-size:clamp(20px,4.4vw,44px); padding:0 14px }
 .cover {display:block;position:absolute;inset:0;cursor:text}
 .actions { gap:12px; flex-wrap:wrap }
 .action, .reset { border:0; border-radius:8px; font-weight:600; font-size:14px; line-height:1.35; padding:11px 18px; min-height:42px }
@@ -150,6 +151,7 @@ footer .mono {font-size:12px; min-width:max-content}
   .choose b,.choose small {font-size:12px}
   .choose:before {display:none}
   .program,.bootcase { height:110px;line-height:110px;font-size:clamp(32px,10vw,48px) }
+  .fdt { font-size:clamp(20px,6.4vw,36px) }
   .cpu {font-size:clamp(26px,7.8vw,42px)}
   .phases,.flow {font-size:10px}
   .phases {margin:0 12px}

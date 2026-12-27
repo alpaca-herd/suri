@@ -4,11 +4,15 @@ from html import escape
 from pathlib import Path
 from engine import ROOT, FONTS
 from linux_entry import text_for
+import boot_fdt
 
 WEB = ROOT / "web"
 LAB = WEB / "alpine.html"
-FACES = {"Counters":"Counters.ttf","Musl":"MuslRV.ttf","Entry":"KernelEntry.ttf"}
+FACES = {"Counters":"Counters.ttf","Musl":"MuslRV.ttf","Entry":"KernelEntry.ttf","Early":"EarlyBoot.ttf"}
 HARTS = [7,0,3]
+# The three official device trees, exactly the inputs of exp11. Every instruction runs.
+FDT_STEPS = 207245
+BOARD_LABELS = ["VisionFive 2","Jupiter","BeagleV"]
 # (operation, short caption, initial text, suggested experiment)
 LIB = [
     ("strcmp", "比较两个字符串", "@CAlpine|Alps;~~",
@@ -43,6 +47,8 @@ def sample_modes(group, samples):
         yield f"#pl-{group}:has(#s-{group}{i}:checked) #e-{group}{i}{{display:block}}"
     for h in HARTS:
         yield f"#pl-boot:has(#hart{h}:checked) #k{h}{{display:block}}"
+    for i in range(len(BOARD_LABELS)):
+        yield f"#pl-boot:has(#board{i}:checked) #f{i}{{display:block}}"
 
 
 def panel(group, samples, help_title, help_body):
@@ -78,6 +84,26 @@ def panel(group, samples, help_title, help_body):
 </section>"""
 
 
+def fdt_block():
+    selectors, cases = [], []
+    for i,label in enumerate(BOARD_LABELS):
+        selectors.append(f"""<input class="switch" type="radio" name="board" id="board{i}" {'checked' if i==0 else ''}>
+<label for="board{i}">{label}</label>""")
+        text = boot_fdt.text_for(boot_fdt.HEADERS[i],FDT_STEPS,HARTS[i],block=7)
+        cases.append(f'<div class="bootcase fdt" id="f{i}" dir="ltr">{text}</div>')
+    return f"""<details class="detail start" id="run-fdt">
+      <summary>执行 207,245 条指令，读取设备树头</summary>
+      <div class="readout-box">
+        <div class="spread phases"><span class="signal">字形输出</span><span>RV64 · FDT</span></div>
+        {''.join(cases)}
+        <div class="flow">探测函数返回值 / 十六进制</div>
+      </div>
+      <div class="bootSelect"><strong>开发板</strong>{''.join(selectors)}</div>
+      <p>从同一入口继续，执行 <code>setup_vm</code> 的开头，再进入设备树头检查函数。检查通过后返回设备树的总字节数。三块板子只换了末尾 40 字节的输入，字体相同。</p>
+      <p>看到 <code>FDT</code> 和八位数字才算完成。此处只检查了文件头，还没有遍历设备树。</p>
+    </details>"""
+
+
 def kernel_panel():
     selectors, cases = [], []
     for h in HARTS:
@@ -101,17 +127,20 @@ def kernel_panel():
       <p>看到 <code>CALL</code> 和所选编号，表示字体已计算出目标地址，并显示了存储指令写入的编号。每次切换会重新整形。</p>
       <p>看到 WAIT、FAIL、其他字符或空白，都不算完成。不同浏览器可能限制单次排版的长度或工作量。</p>
     </details>
+    {fdt_block()}
     <p class="tip"><strong>输入格式　</strong>起始符 K，随后是 25,878 个相同的下划线和一位编号。每个下划线提供 8 个时钟，输入不含中间配置。当前内存模型只覆盖顺序清零和一次独立写入。</p>
   </div>
   <aside class="examples"><h3>核对位置</h3>
   <ol class="steps"><li>内核镜像入口<small>0x80200000</small></li>
   <li>进入清零循环<small>0x8020112C</small></li>
   <li>写入硬件线程编号<small>0x8204E0E0</small></li>
-  <li>调用 setup_vm<small>0x80E079F8</small></li></ol></aside>
+  <li>调用 setup_vm<small>0x80E079F8</small></li>
+  <li>设备树头检查返回<small>0x81035B2A</small></li></ol></aside>
 </div>
 <details class="notes"><summary>如何判断运行到了哪一步</summary>
-<p>从官方镜像提取 33 条静态指令，构建时翻译为 OpenType 字形替换。运行时，字体完成 68,998 次连续的八字节清零、更新寄存器并判断分支。尾部间接跳转必须命中预期地址。未执行 setup_vm 的函数体，设备树只提供指针。</p>
-<p>页面只显示完成状态和一位存储内容。独立测试会把中间寄存器、写入范围和控制流位置与原始 RISC-V 机器码的执行结果比较。</p></details>
+<p>从官方镜像提取 33 条静态指令，构建时翻译为 OpenType 字形替换。运行时，字体完成 68,998 次连续的八字节清零、更新寄存器并判断分支。尾部间接跳转必须命中预期地址。第一项在 setup_vm 之前停下。</p>
+<p>第二项沿用同一入口，共翻译 189 条静态指令，把 44 个八字节内存字保存为字形。内存地址与预期不符时停机报错。</p>
+<p>页面只显示完成状态和一位存储内容，或函数返回值。独立测试会把中间寄存器、写入范围和控制流位置与原始 RISC-V 机器码的执行结果比较。</p></details>
 </section>"""
 
 
@@ -154,7 +183,7 @@ def main():
 {cpu}
 <section id="about"><details class="detail">
 <summary>运行说明与当前边界</summary>
-<p>实验页内嵌三份 TrueType 字体，可断网打开。选中一个示例，点击“编辑输入”，修改文本后点“执行”。复制单元格得到的是原文。看不到点阵字、只有原文或出现异常重复字形，说明当前环境没有正确执行整形。</p>
+<p>实验页内嵌四份 TrueType 字体，可断网打开。选中一个示例，点击“编辑输入”，修改文本后点“执行”。复制单元格得到的是原文。看不到点阵字、只有原文或出现异常重复字形，说明当前环境没有正确执行整形。</p>
 <p>库函数和内核片段分别来自 Alpine 3.25.1 的 riscv64 最小根文件系统与 U-Boot 镜像。构建期先把指令翻译为字体规则。内核和库函数分别运行，尚未启动整套 Alpine。可编程机使用独立的双计数器指令集。</p>
 <p>不加载脚本、Wasm 或服务器代码。使用桌面浏览器的标准字体设置。文本分段、字体替换、字距变化或浏览器工作量上限都可能影响结果。</p>
 <details class="detail"><summary>客体代码许可</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px">{escape(notices)}</pre></details>

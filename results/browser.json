@@ -1,9 +1,10 @@
 {
-  "document": "d7b9b59d2d9552053f1c2cb7e64ef16d8f3f2991da975bdec2de14e6f6c0ea8c",
+  "document": "d86c4ba329356865cb4ea1c6e38925d799e3669b3af7f5e5dd6ae7f7b0c39174",
   "fonts": {
     "Counters.ttf": "8f47366e4d46a65c32ebbc89dd5f87508c061a9330029f5c268c49219bf75750",
     "MuslRV.ttf": "e82d190c130f7c7455c4d6dbc9fd3263a181f264275c9e2c7090528d731e3679",
-    "KernelEntry.ttf": "376b288cc1ea869c3602b373c1e067a691c16fc9c01e21496ff84306393d9339"
+    "KernelEntry.ttf": "376b288cc1ea869c3602b373c1e067a691c16fc9c01e21496ff84306393d9339",
+    "EarlyBoot.ttf": "63a125b2c4b8443e1299574f2b132806e23c0b2587368119c17438dd16165e09"
   },
   "runs": [
     {
@@ -168,6 +169,27 @@
           "input": "K + _ × 25878 + 0",
           "observed": "CALL 0",
           "image_sha256": "14596bb981664f393ac124a55eb0565e01bfacc5d9e43d896a466131224f7207"
+        },
+        {
+          "label": "fdt0",
+          "size": 44,
+          "input": "@ + _ × 29690 + 8",
+          "observed": "FDT 00009A61",
+          "image_sha256": "18560bcb8902adafb2cd7bd5519f33d7223ba2553770697f5d142840787e0344"
+        },
+        {
+          "label": "fdt1",
+          "size": 44,
+          "input": "@ + _ × 29690 + C",
+          "observed": "FDT 00008946",
+          "image_sha256": "7dc926b37bf9eff4a1bb6cd7f1511abc24d1a2b9ba85f463f2870f61ea4a4353"
+        },
+        {
+          "label": "fdt2",
+          "size": 44,
+          "input": "@ + _ × 29690 + 4",
+          "observed": "FDT 00003CAB",
+          "image_sha256": "7ccb706af512a18bdb9f3a5abd775cc7bd8fccd4cd26d6023a069917dd8b7a0a"
         }
       ],
       "controlWidths": {
@@ -342,6 +364,27 @@
           "input": "K + _ × 25878 + 0",
           "observed": "CALL 0",
           "image_sha256": "a1ca49e0fc2f0097708ae494e866101d75687fca272aeb08a5198e2b9b31637d"
+        },
+        {
+          "label": "fdt0",
+          "size": 44,
+          "input": "@ + _ × 29690 + 8",
+          "observed": "FDT 00009A61",
+          "image_sha256": "f78890fc7bcbf087d6b11589cb1f7e401add1f50eddc9788ab8ef951fabb1a6e"
+        },
+        {
+          "label": "fdt1",
+          "size": 44,
+          "input": "@ + _ × 29690 + C",
+          "observed": "FDT 00008946",
+          "image_sha256": "446b94f9ea89d8cacf6c16348706a198d62505ea6bbfd6eb62e24606a5c0c43b"
+        },
+        {
+          "label": "fdt2",
+          "size": 44,
+          "input": "@ + _ × 29690 + 4",
+          "observed": "FDT 00003CAB",
+          "image_sha256": "6e4f91f82bbda71dd5c15e7542f9f2f1efd7a0be679c03be7d8b38215a5b72c8"
         }
       ],
       "controlWidths": {
