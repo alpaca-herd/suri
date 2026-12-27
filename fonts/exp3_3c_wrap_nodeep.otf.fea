@@ -1,0 +1,32 @@
+languagesystem DFLT dflt;
+languagesystem latn dflt;
+lookup LigFF {
+  lookupflag IgnoreMarks;
+  sub Q0 d d by I0;
+  sub Q1 d d by I1;
+  sub Q2 d d by S2;
+} LigFF;
+lookup LDec {
+  sub S2 A by D2;
+} LDec;
+lookup LZero {
+  lookupflag IgnoreMarks;
+  sub Q2 by Qz;
+} LZero;
+lookup LExp {
+  lookupflag IgnoreMarks;
+  sub I0 by Q1 A;
+  sub I1 by Q2 A;
+} LExp;
+lookup LFin {
+  lookupflag IgnoreMarks;
+  sub D2 by Qn;
+} LFin;
+lookup W {
+  lookupflag IgnoreMarks;
+  sub [Q0 Q1 Q2]' lookup LigFF lookup LDec lookup LZero lookup LExp lookup LFin;
+} W;
+feature calt {
+  lookupflag IgnoreMarks;
+  sub [Q0 Q1 Q2]' lookup W;
+} calt;

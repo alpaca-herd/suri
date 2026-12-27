@@ -1,0 +1,89 @@
+{
+  "experiment": "fuel vs tick count (depth-10 chain, finding fuel-per-tick)",
+  "depth": 10,
+  "engine": "HarfBuzz 15.2.0",
+  "timestamp": "2026-12-27T09:33:46.192505Z",
+  "results": [
+    {
+      "n": 100,
+      "expected_fuel": 409600,
+      "x_count": 100,
+      "t_count": 0,
+      "all_applied": true,
+      "partial": false,
+      "stderr": ""
+    },
+    {
+      "n": 500,
+      "expected_fuel": 2048000,
+      "x_count": 500,
+      "t_count": 0,
+      "all_applied": true,
+      "partial": false,
+      "stderr": ""
+    },
+    {
+      "n": 1000,
+      "expected_fuel": 4096000,
+      "x_count": 1000,
+      "t_count": 0,
+      "all_applied": true,
+      "partial": false,
+      "stderr": ""
+    },
+    {
+      "n": 2000,
+      "expected_fuel": 8192000,
+      "x_count": 2000,
+      "t_count": 0,
+      "all_applied": true,
+      "partial": false,
+      "stderr": ""
+    },
+    {
+      "n": 4000,
+      "expected_fuel": 16384000,
+      "x_count": 4000,
+      "t_count": 0,
+      "all_applied": true,
+      "partial": false,
+      "stderr": ""
+    },
+    {
+      "n": 8000,
+      "expected_fuel": 32768000,
+      "x_count": 8000,
+      "t_count": 0,
+      "all_applied": true,
+      "partial": false,
+      "stderr": ""
+    },
+    {
+      "n": 10000,
+      "expected_fuel": 40960000,
+      "x_count": 10000,
+      "t_count": 0,
+      "all_applied": true,
+      "partial": false,
+      "stderr": ""
+    },
+    {
+      "n": 12000,
+      "expected_fuel": 49152000,
+      "x_count": 12000,
+      "t_count": 0,
+      "all_applied": true,
+      "partial": false,
+      "stderr": ""
+    },
+    {
+      "n": 16000,
+      "expected_fuel": 65536000,
+      "x_count": 16000,
+      "t_count": 0,
+      "all_applied": true,
+      "partial": false,
+      "stderr": ""
+    }
+  ]
+}

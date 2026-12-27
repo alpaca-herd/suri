@@ -1,0 +1,70 @@
+{
+  "experiment": "scan cost: lookahead K, input N=200 't' glyphs, check x_count==n-k",
+  "engine": "HarfBuzz 15.2.0",
+  "timestamp": "2026-12-27T09:33:46.486902Z",
+  "results": [
+    {
+      "lookahead_k": 0,
+      "n": 200,
+      "x_count": 200,
+      "t_count": 0,
+      "expected": 200,
+      "correct": true,
+      "err": ""
+    },
+    {
+      "lookahead_k": 1,
+      "n": 200,
+      "x_count": 199,
+      "t_count": 1,
+      "expected": 199,
+      "correct": true,
+      "err": ""
+    },
+    {
+      "lookahead_k": 5,
+      "n": 200,
+      "x_count": 195,
+      "t_count": 5,
+      "expected": 195,
+      "correct": true,
+      "err": ""
+    },
+    {
+      "lookahead_k": 10,
+      "n": 200,
+      "x_count": 190,
+      "t_count": 10,
+      "expected": 190,
+      "correct": true,
+      "err": ""
+    },
+    {
+      "lookahead_k": 20,
+      "n": 200,
+      "x_count": 180,
+      "t_count": 20,
+      "expected": 180,
+      "correct": true,
+      "err": ""
+    },
+    {
+      "lookahead_k": 50,
+      "n": 200,
+      "x_count": 150,
+      "t_count": 50,
+      "expected": 150,
+      "correct": true,
+      "err": ""
+    },
+    {
+      "lookahead_k": 100,
+      "n": 200,
+      "x_count": 100,
+      "t_count": 100,
+      "expected": 100,
+      "correct": true,
+      "err": ""
+    }
+  ]
+}
