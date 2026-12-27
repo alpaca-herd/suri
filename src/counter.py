@@ -121,7 +121,9 @@ def generate():
     lookup("D", ["sub @running' lookup W;"])
     for state, glyph in TERMINAL.items():
         commit.append(f"sub q{state} by {glyph};")
-    lookup("Print", ["sub screen0 by bit0;", "sub screen1 by bit1;"])
+    # A partial flush is internal state. Reveal the screen only after qStop.
+    lookup("ShowBit", ["sub screen0 by bit0;", "sub screen1 by bit1;"])
+    lookup("Print", ["sub [qStop bit0 bit1] [screen0 screen1]' lookup ShowBit;"])
     lookup("Commit", commit)
     lines.append("feature calt { lookup Expand; lookup D; lookup Print; lookup Commit; } calt;")
     return names, "\n".join(lines)+"\n"

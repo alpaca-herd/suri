@@ -91,6 +91,7 @@ def check_prefix(font, text, limit):
         # Start over for every k, and supply no intermediate answers.
         names = font.shape(text+"."*k).require()
         assert names[0] == q, (text, k, q, names[:10])
+        assert q == "ok" or not {"bit0","bit1"}.intersection(names)
         body = [g.replace("bit","screen") for g in names[1:]]
         assert len(body) == sum(map(len, stacks.values()))
         for name, letters in STACK.items():
