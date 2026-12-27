@@ -1,0 +1,134 @@
+{
+  "experiment": "cross-range sub-lookup access via seqIdx beyond parent InputCount",
+  "question": "Can child lookup modify glyphs beyond parent's InputGlyphCount boundary?",
+  "engine": "HarfBuzz 15.2.0 hb-shape --features=calt=1",
+  "timestamp": "2026-12-27T09:50:27.569415Z",
+  "results": {
+    "4b_control": {
+      "AB": {
+        "glyphs": [
+          "H",
+          "x"
+        ],
+        "raw": "[H=0+600|x=1+600]"
+      },
+      "AAB": {
+        "glyphs": [
+          "A",
+          "H",
+          "x"
+        ],
+        "raw": "[A=0+600|H=1+600|x=2+600]"
+      },
+      "ABB": {
+        "glyphs": [
+          "H",
+          "x",
+          "B"
+        ],
+        "raw": "[H=0+600|x=1+600|B=2+600]"
+      }
+    },
+    "4a_seqidx_beyond": {
+      "AB plain": {
+        "glyphs": [
+          "H",
+          "B"
+        ],
+        "raw": "[H=0+600|B=1+600]",
+        "err": ""
+      },
+      "ApB with mark": {
+        "glyphs": [
+          "H",
+          "p",
+          "B"
+        ],
+        "raw": "[H=0+600|p=1@-600,0+0|B=2+600]",
+        "err": ""
+      }
+    },
+    "4c_child_extends": {
+      "AB": {
+        "glyphs": [
+          "H",
+          "x"
+        ],
+        "raw": "[H=0+600|x=1+600]"
+      },
+      "AAB": {
+        "glyphs": [
+          "H",
+          "H",
+          "x"
+        ],
+        "raw": "[H=0+600|H=1+600|x=2+600]"
+      },
+      "ABB": {
+        "glyphs": [
+          "H",
+          "x",
+          "B"
+        ],
+        "raw": "[H=0+600|x=1+600|B=2+600]"
+      },
+      "AABB": {
+        "glyphs": [
+          "H",
+          "H",
+          "x",
+          "B"
+        ],
+        "raw": "[H=0+600|H=1+600|x=2+600|B=3+600]"
+      },
+      "AAABB": {
+        "glyphs": [
+          "H",
+          "H",
+          "H",
+          "x",
+          "B"
+        ],
+        "raw": "[H=0+600|H=1+600|H=2+600|x=3+600|B=4+600]"
+      }
+    },
+    "4d_multi": {
+      "AB": {
+        "glyphs": [
+          "H",
+          "B"
+        ],
+        "raw": "[H=0+600|B=1+600]"
+      },
+      "AABB": {
+        "glyphs": [
+          "H",
+          "H",
+          "B",
+          "B"
+        ],
+        "raw": "[H=0+600|H=1+600|B=2+600|B=3+600]"
+      },
+      "AAABB": {
+        "glyphs": [
+          "H",
+          "H",
+          "H",
+          "B",
+          "B"
+        ],
+        "raw": "[H=0+600|H=1+600|H=2+600|B=3+600|B=4+600]"
+      },
+      "AABBB": {
+        "glyphs": [
+          "H",
+          "H",
+          "B",
+          "B",
+          "B"
+        ],
+        "raw": "[H=0+600|H=1+600|B=2+600|B=3+600|B=4+600]"
+      }
+    }
+  }
+}
