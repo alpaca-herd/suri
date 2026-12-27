@@ -1,0 +1,352 @@
+{
+  "harfbuzz": "15.2.0",
+  "unicorn": "2.1.4",
+  "font": "EarlyBoot.ttf",
+  "sha256": "63a125b2c4b8443e1299574f2b132806e23c0b2587368119c17438dd16165e09",
+  "bytes": 733840,
+  "fixtures": [
+    "9a467ce3d14b9ef1d47c25eace5a5cd40b10f0bbe96a17561f6b4717c1a9822e",
+    "8ab0ba42fabcdff5c3500ecf4638373f82d6d7d87ea1aec4a518fc3a2f605bc7"
+  ],
+  "guest": "7.3.9-0-lts",
+  "endpoint": "return from __pi_fdt_ro_probe_ to __pi_fdt_path_offset_namelen",
+  "pc": "0x81035b2a",
+  "static": 189,
+  "bss_stores": 68998,
+  "guarded_words": 44,
+  "compared_registers": [
+    "a3",
+    "a4",
+    "s4",
+    "sp",
+    "ra",
+    "s0",
+    "s1",
+    "s2",
+    "s3",
+    "s5",
+    "s6",
+    "a0",
+    "a1",
+    "a2",
+    "a5",
+    "tp",
+    "t1",
+    "stvec",
+    "t0",
+    "sie",
+    "sip",
+    "scounteren",
+    "gp",
+    "sstatus"
+  ],
+  "prefix_checks": 259,
+  "full_prefix_minus_one": true,
+  "samples": [
+    {
+      "board": "starfive/jh7110-starfive-visionfive-2-v1.3b",
+      "hart": 7,
+      "raw_guest_instructions": 207245,
+      "distinct_pcs": 176,
+      "font_steps_with_range_clear": 252,
+      "dtb_byte_offsets": [
+        0,
+        1,
+        3,
+        2,
+        20,
+        21,
+        23,
+        22,
+        24,
+        25,
+        27,
+        26,
+        4,
+        5,
+        7,
+        6
+      ],
+      "post_bss_writes": 50,
+      "doubleword_reads": 13,
+      "stack_high_water": 384,
+      "touched_words": 44,
+      "exact": {
+        "chars": 29692,
+        "input_sha256": "70701b1b80770f2204e6bab81960e40bbf938f3953177dbb2ba78279fed5a785",
+        "screen": "00009A61",
+        "steps": 207245,
+        "remaining": 0,
+        "bulk": false
+      },
+      "uniform_clock": {
+        "chars": 29690,
+        "input_sha256": "fb2a3906ffbf5e80b7da9961832ceeab79db34ab3ab36436c3adc1a3c9fa3940",
+        "screen": "00009A61",
+        "steps": 207245,
+        "remaining": 4,
+        "bulk": false
+      },
+      "final_pc": "0x81035b2a",
+      "probe_return": 39521,
+      "saved_ra": "0x81035b2a",
+      "saved_sp": "0x81e03d90"
+    },
+    {
+      "board": "spacemit/k1-milkv-jupiter",
+      "hart": 0,
+      "raw_guest_instructions": 207245,
+      "distinct_pcs": 176,
+      "font_steps_with_range_clear": 252,
+      "dtb_byte_offsets": [
+        0,
+        1,
+        3,
+        2,
+        20,
+        21,
+        23,
+        22,
+        24,
+        25,
+        27,
+        26,
+        4,
+        5,
+        7,
+        6
+      ],
+      "post_bss_writes": 50,
+      "doubleword_reads": 13,
+      "stack_high_water": 384,
+      "touched_words": 44,
+      "exact": {
+        "chars": 29692,
+        "input_sha256": "5c1ea29bb05a12d49db365c477abc4ab65a235fde2d9a188da302686d4286506",
+        "screen": "00008946",
+        "steps": 207245,
+        "remaining": 0,
+        "bulk": false
+      },
+      "uniform_clock": null,
+      "final_pc": "0x81035b2a",
+      "probe_return": 35142,
+      "saved_ra": "0x81035b2a",
+      "saved_sp": "0x81e03d90"
+    },
+    {
+      "board": "starfive/jh7100-beaglev-starlight",
+      "hart": 3,
+      "raw_guest_instructions": 207245,
+      "distinct_pcs": 176,
+      "font_steps_with_range_clear": 252,
+      "dtb_byte_offsets": [
+        0,
+        1,
+        3,
+        2,
+        20,
+        21,
+        23,
+        22,
+        24,
+        25,
+        27,
+        26,
+        4,
+        5,
+        7,
+        6
+      ],
+      "post_bss_writes": 50,
+      "doubleword_reads": 13,
+      "stack_high_water": 384,
+      "touched_words": 44,
+      "exact": {
+        "chars": 29692,
+        "input_sha256": "854f9e69a725759d983bae9afe4dbe0669d1963904b81063ac94683e48196ea9",
+        "screen": "00003CAB",
+        "steps": 207245,
+        "remaining": 0,
+        "bulk": false
+      },
+      "uniform_clock": null,
+      "final_pc": "0x81035b2a",
+      "probe_return": 15531,
+      "saved_ra": "0x81035b2a",
+      "saved_sp": "0x81e03d90"
+    }
+  ],
+  "mutated_header_checks": [
+    {
+      "offset": 0,
+      "word": "00000000",
+      "result": -9,
+      "observed": "FFFFFFF7",
+      "count": 183
+    },
+    {
+      "offset": 20,
+      "word": "00000001",
+      "result": -10,
+      "observed": "FFFFFFF6",
+      "count": 203
+    },
+    {
+      "offset": 24,
+      "word": "00000012",
+      "result": -10,
+      "observed": "FFFFFFF6",
+      "count": 227
+    },
+    {
+      "offset": 4,
+      "word": "7fffffff",
+      "result": -8,
+      "observed": "FFFFFFF8",
+      "count": 253
+    },
+    {
+      "offset": 4,
+      "word": "80000000",
+      "result": -8,
+      "observed": "FFFFFFF8",
+      "count": 253
+    },
+    {
+      "offset": 4,
+      "word": "01234567",
+      "result": 19088743,
+      "observed": "01234567",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "00000000",
+      "result": 0,
+      "observed": "00000000",
+      "count": 252
+    },
+    {
+      "offset": 0,
+      "word": "2ff20112",
+      "result": 39521,
+      "observed": "00009A61",
+      "count": 231
+    },
+    {
+      "offset": 4,
+      "word": "7cd96ba5",
+      "result": 2094623653,
+      "observed": "7CD96BA5",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "6615b87e",
+      "result": 1712699518,
+      "observed": "6615B87E",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "74643eb2",
+      "result": 1952726706,
+      "observed": "74643EB2",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "7c727731",
+      "result": 2087876401,
+      "observed": "7C727731",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "685cebd4",
+      "result": 1750920148,
+      "observed": "685CEBD4",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "7c8e7c23",
+      "result": 2089712675,
+      "observed": "7C8E7C23",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "5a452adf",
+      "result": 1514482399,
+      "observed": "5A452ADF",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "7190486d",
+      "result": 1905281133,
+      "observed": "7190486D",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "0fef0415",
+      "result": 267322389,
+      "observed": "0FEF0415",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "08d8fa06",
+      "result": 148437510,
+      "observed": "08D8FA06",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "4a3cf88f",
+      "result": 1245509775,
+      "observed": "4A3CF88F",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "2f0a832f",
+      "result": 789218095,
+      "observed": "2F0A832F",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "0f4d8510",
+      "result": 256738576,
+      "observed": "0F4D8510",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "6c2c49ec",
+      "result": 1814841836,
+      "observed": "6C2C49EC",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "68c8520b",
+      "result": 1757958667,
+      "observed": "68C8520B",
+      "count": 252
+    },
+    {
+      "offset": 4,
+      "word": "1c9b1d49",
+      "result": 479927625,
+      "observed": "1C9B1D49",
+      "count": 252
+    }
+  ],
+  "calt_off": "fast",
+  "bad_lengths": 3
+}
