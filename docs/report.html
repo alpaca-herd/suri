@@ -1,0 +1,853 @@
+<!doctype html>
+<title>字体引擎图灵完备性实验</title>
+<meta name="claude:search" content="字体引擎图灵完备性实验报告。用 OpenType GSUB 字体排版规则在浏览器中做通用计算的可行性研究，包含 HarfBuzz 实测数据、同位重入机制证明、嵌套深度测试、跨区间子查找访问测试、2-tag 系统验证，以及理论上界分析。技术报告，含实验结果表格和证伪标准。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Serif:wght@400;600&display=swap">
+<style>
+/* ── Design tokens ──────────────────────────────────────────────
+   Layout: single wide column, dense reference-document rhythm.
+   Palette: dark-first technical document with amber accent —
+   referencing the warm amber of typesetting and old terminals.
+   Type: IBM Plex family throughout — the technical serif + sans
+   pairing evokes both typesetting history and engineering docs.
+─────────────────────────────────────────────────────────────── */
+
+:root {
+  /* color tokens — light */
+  --bg:        #f7f5f0;
+  --bg2:       #eeebe3;
+  --bg3:       #e3dfd5;
+  --surface:   #ffffff;
+  --border:    #c9c4b8;
+  --border2:   #b0aa9e;
+  --text:      #1e1c18;
+  --text2:     #4a4740;
+  --text3:     #7a7569;
+  --accent:    #c97b1a;
+  --accent2:   #8a4f00;
+  --good:      #2a7a3b;
+  --warn:      #b05a00;
+  --bad:       #9b1c1c;
+  --code-bg:   #f0ece3;
+
+  /* type tokens */
+  --font-serif: 'IBM Plex Serif', Georgia, serif;
+  --font-sans:  'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:  'IBM Plex Mono', 'Cascadia Code', monospace;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:        #131210;
+    --bg2:       #1c1a17;
+    --bg3:       #252320;
+    --surface:   #1f1d1a;
+    --border:    #3a3730;
+    --border2:   #4f4c44;
+    --text:      #e8e4da;
+    --text2:     #b0ab9f;
+    --text3:     #7a7569;
+    --accent:    #e8961e;
+    --accent2:   #f5b84a;
+    --good:      #4aab5e;
+    --warn:      #e8961e;
+    --bad:       #d95f5f;
+    --code-bg:   #252320;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:        #131210;
+  --bg2:       #1c1a17;
+  --bg3:       #252320;
+  --surface:   #1f1d1a;
+  --border:    #3a3730;
+  --border2:   #4f4c44;
+  --text:      #e8e4da;
+  --text2:     #b0ab9f;
+  --text3:     #7a7569;
+  --accent:    #e8961e;
+  --accent2:   #f5b84a;
+  --good:      #4aab5e;
+  --warn:      #e8961e;
+  --bad:       #d95f5f;
+  --code-bg:   #252320;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+
+html { font-size: 15px; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4rem);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ── Layout ─────────────────────────────────────────────────── */
+
+.page-wrap {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* ── Header ──────────────────────────────────────────────────── */
+
+header {
+  border-bottom: 2px solid var(--accent);
+  padding: 2.5rem 0 1.25rem;
+  margin-bottom: 2.5rem;
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+
+h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+  color: var(--text);
+  margin-bottom: 0.5rem;
+}
+
+.subtitle {
+  font-size: 0.95rem;
+  color: var(--text2);
+  max-width: 60ch;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin-top: 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text3);
+  letter-spacing: 0.04em;
+}
+
+.meta-row span { display: flex; gap: 0.4em; }
+.meta-row strong { color: var(--text2); font-weight: 600; }
+
+/* ── Navigation ─────────────────────────────────────────────── */
+
+nav {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 2.5rem;
+  font-size: 0.82rem;
+}
+
+nav p {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.6rem;
+}
+
+nav ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.25rem 1.5rem;
+  padding-left: 1.2em;
+}
+
+nav li a {
+  color: var(--accent);
+  text-decoration: none;
+}
+nav li a:hover { text-decoration: underline; }
+
+/* ── Sections ───────────────────────────────────────────────── */
+
+section {
+  margin-bottom: 3rem;
+  scroll-margin-top: 1rem;
+}
+
+h2 {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text);
+  text-wrap: balance;
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+h3 {
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 1.5rem 0 0.6rem;
+}
+
+p { max-width: 72ch; margin-bottom: 0.8rem; color: var(--text2); font-size: 0.93rem; }
+p strong { color: var(--text); font-weight: 600; }
+p:last-child { margin-bottom: 0; }
+
+/* ── Verdict banner ──────────────────────────────────────────── */
+
+.verdict {
+  background: var(--bg3);
+  border-left: 3px solid var(--accent);
+  padding: 1rem 1.25rem;
+  border-radius: 0 4px 4px 0;
+  margin-bottom: 1.5rem;
+}
+
+.verdict p { max-width: none; font-size: 0.88rem; }
+.verdict strong { color: var(--accent); }
+
+/* ── Result matrix ───────────────────────────────────────────── */
+
+.matrix {
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+thead tr {
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border2);
+}
+
+th {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+td {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--text2);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+tr:last-child td { border-bottom: none; }
+
+tbody tr:hover { background: var(--bg2); }
+
+.chip {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.chip-pass  { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.chip-fail  { background: color-mix(in srgb, var(--bad)  15%, transparent); color: var(--bad); }
+.chip-info  { background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.chip-warn  { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+.chip-na    { background: var(--bg3); color: var(--text3); }
+
+/* ── Code blocks ──────────────────────────────────────────────── */
+
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--text);
+  margin-bottom: 1rem;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  background: var(--code-bg);
+  padding: 0.1em 0.3em;
+  border-radius: 2px;
+  color: var(--text);
+}
+
+pre code { background: none; padding: 0; font-size: 1em; }
+
+/* ── Claim blocks ────────────────────────────────────────────── */
+
+.claim {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+}
+
+.claim-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.4rem;
+}
+
+.claim.confirmed  { border-color: var(--good); }
+.claim.confirmed .claim-label { color: var(--good); }
+.claim.refuted    { border-color: var(--bad); }
+.claim.refuted .claim-label  { color: var(--bad); }
+.claim.partial    { border-color: var(--warn); }
+.claim.partial .claim-label  { color: var(--warn); }
+
+.claim p { font-size: 0.85rem; max-width: none; }
+
+/* ── Footnotes / sources ────────────────────────────────────── */
+
+.sources {
+  font-size: 0.78rem;
+  color: var(--text3);
+  border-top: 1px solid var(--border);
+  padding-top: 0.8rem;
+  margin-top: 1.5rem;
+}
+
+.sources a { color: var(--accent); text-decoration: none; }
+.sources a:hover { text-decoration: underline; }
+
+/* ── Experiment cards ────────────────────────────────────────── */
+
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.exp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.9rem 1rem;
+}
+
+.exp-id {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+
+.exp-title {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--text);
+  margin-bottom: 0.4rem;
+}
+
+.exp-result {
+  font-size: 0.8rem;
+  color: var(--text2);
+  line-height: 1.45;
+}
+
+/* ── Quote / highlight ────────────────────────────────────────── */
+
+blockquote {
+  border-left: 3px solid var(--border2);
+  margin: 0.8rem 0;
+  padding: 0.5rem 1rem;
+  font-style: italic;
+  color: var(--text2);
+  font-size: 0.88rem;
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+
+@media (max-width: 520px) {
+  h1 { font-size: 1.4rem; }
+  .meta-row { gap: 0.5rem 1rem; font-size: 0.65rem; }
+  nav ol { grid-template-columns: 1fr; }
+  .exp-grid { grid-template-columns: 1fr; }
+}
+</style>
+
+<div class="page-wrap">
+
+<header>
+  <p class="eyebrow">实验报告 · 2026-12-27</p>
+  <h1>字体引擎图灵完备性实验</h1>
+  <p class="subtitle">在未修改的浏览器字体引擎（OpenType GSUB + HarfBuzz）下，能否实现可交互的通用计算？</p>
+  <div class="meta-row">
+    <span><strong>引擎</strong> HarfBuzz 15.2.0 (hb-shape CLI)</span>
+    <span><strong>目标引擎</strong> Chrome/Linux (HarfBuzz 内置)</span>
+    <span><strong>工具</strong> fontTools 4.63 · Python 3.14</span>
+    <span><strong>提交</strong> 4 个里程碑 (e150647 → 8eea260)</span>
+  </div>
+</header>
+
+<nav>
+  <p>目录</p>
+  <ol>
+    <li><a href="#overview">结论总览</a></li>
+    <li><a href="#abcd">四个模型的边界</a></li>
+    <li><a href="#exp-matrix">实验矩阵</a></li>
+    <li><a href="#exp-detail">关键实验详解</a></li>
+    <li><a href="#theory">理论边界与反例</a></li>
+    <li><a href="#discussions">三方审查整合</a></li>
+    <li><a href="#os-route">OS 路线分析</a></li>
+    <li><a href="#next">后续工作与证伪标准</a></li>
+  </ol>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="overview">
+<h2>结论总览</h2>
+
+<div class="verdict">
+<p><strong>核心发现：</strong>在 HarfBuzz 15.2.0 实测中，以下机制均已实验确认：同位重入循环（单次整形执行任意多腿、嵌套深度恒为 2–3）、子 lookup 越过父匹配边界改写远端字形（等长）、顺序 lookup 读取上一个 lookup 的输出。这三个机制合在一起，原则上支持在单次整形内构建一台双栈 2CM 解释器。</p>
+<p><strong>但是：</strong>在真实浏览器环境（Chromium 内置 HarfBuzz <code>c8f3caa9</code>）的操作预算约束下，每步的 <code>move_to</code> 代价随队列长度线性增长，连续 t 步累积代价为 Θ(t²)，而预算仅随输入线性增长，导致可执行步数上限为 O(√n)，不是 O(n)。这是一个严重障碍——不是不可计算，而是实际步数受预算约束。</p>
+</div>
+
+<div class="claim confirmed">
+  <p class="claim-label">已实验确认</p>
+  <p><strong>固定嵌套深度（64）不限制单次整形的执行步数。</strong>用 W 包装使每腿净长 −1，同位重入机制令外层 D lookup 在同一位置连续触发，100 腿全部正确执行，嵌套深度始终 ≤3。</p>
+</div>
+
+<div class="claim confirmed">
+  <p class="claim-label">已实验确认</p>
+  <p><strong>子 lookup 可以匹配并等长改写父匹配边界之外的字形。</strong>父 InputCount=1，子 InputCount=2 [H,B]，AABB→HHxB，AAB→HHx，AAABB→HHHxB，均符合预期（exp4c）。</p>
+</div>
+
+<div class="claim refuted">
+  <p class="claim-label">已实验证伪</p>
+  <p><strong><code>SubstLookupRecord</code> 的 seqIdx 不可超过父 InputCount。</strong>直接设置 seqIdx=1 在父 InputCount=1 的情况下被引擎静默拒绝（exp4a），符合 OpenType 规范。</p>
+</div>
+
+<div class="claim partial">
+  <p class="claim-label">理论上成立，但受预算约束</p>
+  <p><strong>GSUB 单次整形可模拟通用计算。</strong>在去掉操作预算（<code>max_ops = 0x3FFFFFFF</code>，即 <code>hb-shape</code> CLI 默认）时，同位重入 + 子范围写入可实现任意步数的双栈机。在 Chromium 实际预算下（<code>65536N</code>，N≥16384 饱和），Θ(t²) 的 move_to 代价意味着可执行步数上限约为 O(√N)，不是 O(N)。</p>
+</div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="abcd">
+<h2>四个模型的边界</h2>
+
+<div class="matrix">
+<table>
+  <thead>
+    <tr>
+      <th>模型</th>
+      <th>约束</th>
+      <th>能力上限</th>
+      <th>能否通用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>A — 单次纯 GSUB</strong><br>hb-shape 默认无限预算</td>
+      <td>嵌套深度 64；无 ops 限制</td>
+      <td>同位重入 × 任意步数；双栈 2CM 构造可行</td>
+      <td><span class="chip chip-warn">理论成立</span></td>
+    </tr>
+    <tr>
+      <td><strong>A′ — 单次 GSUB</strong><br>Chromium 实际 ops 预算</td>
+      <td>budget = clamp(65536·N, 524288, 2³⁰−1)；move_to 按距离扣费</td>
+      <td>步数 ≤ O(√N)（Θ(t²) 代价）；有限计算</td>
+      <td><span class="chip chip-fail">受限</span></td>
+    </tr>
+    <tr>
+      <td><strong>B — 浏览器原生</strong><br>HTML/CSS，不用 JS</td>
+      <td>约束同 A′；无 JS；浏览器整形分段不可控</td>
+      <td>有界解释器（Moonotype/Ferristype 20k 步级别）；有输入历史重放交互</td>
+      <td><span class="chip chip-na">有界</span></td>
+    </tr>
+    <tr>
+      <td><strong>C — 宿主跨次调度</strong><br>宿主读取 glyph 输出、重新输入</td>
+      <td>宿主负责时钟/存储；字体负责状态转移</td>
+      <td>理论上无界；需明确归属：转移在字体，调度在宿主</td>
+      <td><span class="chip chip-pass">可实现</span></td>
+    </tr>
+    <tr>
+      <td><strong>D — 自定义整形器</strong><br>修改 HarfBuzz 或嵌入 Wasm</td>
+      name="普通浏览器"不适用</td>
+      <td>无限制；与本研究目标无关</td>
+      <td><span class="chip chip-na">超出范围</span></td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>Chromium DEPS 固定 HarfBuzz <code>c8f3caa9</code>，该版本 ops 参数为 4096/65536（比 HB 15.2.0 默认 65536/524288 低 16×）。浏览器与 CLI 实测结果不可直接互用。</p>
+
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="exp-matrix">
+<h2>实验矩阵</h2>
+
+<div class="matrix">
+<table>
+  <thead>
+    <tr>
+      <th>实验</th>
+      <th>问题</th>
+      <th>结果</th>
+      <th>意义</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>exp1a</code></td>
+      <td>HarfBuzz 15.2.0 嵌套深度边界</td>
+      <td><span class="chip chip-pass">depth 1–64 通过，65+ 静默失败</span></td>
+      <td>确认 HB_MAX_NESTING_LEVEL=64；返回码始终 0 不可用于判断成功</td>
+    </tr>
+    <tr>
+      <td><code>exp1b</code></td>
+      <td>L0↔L1 互调循环</td>
+      <td><span class="chip chip-info">静默无效，不挂死</span></td>
+      <td>循环互调被静默拦截；与 dep-graph 中的 A→B→A 检测不同（整形路径无此检测，每层均增加深度）</td>
+    </tr>
+    <tr>
+      <td><code>exp2a</code></td>
+      <td>N 个独立 tick，每个 depth-10 链</td>
+      <td><span class="chip chip-pass">N=5000 全部通过</span></td>
+      <td>各位置嵌套独立重置；"固定深度→固定总步数"已证伪</td>
+    </tr>
+    <tr>
+      <td><code>exp2b</code></td>
+      <td>fuel 油耗边界</td>
+      <td><span class="chip chip-info">16000 tick 全部通过</span></td>
+      <td>CLI 默认 max_ops=0x3FFFFFFF（无限）；浏览器才有实际限制</td>
+    </tr>
+    <tr>
+      <td><code>exp3-selfloop</code></td>
+      <td>INC-self 重入循环（决定性实验）</td>
+      <td><span class="chip chip-pass">n=1..100 全部正确，嵌套≤3</span></td>
+      <td><strong>核心正向结论：同位重入在 HB 15.2.0 实验确认</strong></td>
+    </tr>
+    <tr>
+      <td><code>exp3a</code></td>
+      <td>完整三步程序 inc/inc/dec</td>
+      <td><span class="chip chip-pass">3 腿，halt=Qn，A=1，dots_left=6（全正确）</span></td>
+      <td>实际程序执行验证；W 包装机制完整运作</td>
+    </tr>
+    <tr>
+      <td><code>exp3b</code></td>
+      <td>无 W 包装对照</td>
+      <td><span class="chip chip-fail">仅 1 腿</span></td>
+      <td>W 包装（净收缩钳位）是重入的<strong>必要条件</strong></td>
+    </tr>
+    <tr>
+      <td><code>exp4a</code></td>
+      <td>seqIdx 越界（父 InputCount=1，记录 seqIdx=1）</td>
+      <td><span class="chip chip-fail">被拒绝</span></td>
+      <td>确认 seqIdx 必须 < InputGlyphCount；规范一致</td>
+    </tr>
+    <tr>
+      <td><code>exp4b</code></td>
+      <td>InputCount=2 对照</td>
+      <td><span class="chip chip-pass">AB→Hx，AAB→AHx，ABB→HxB</span></td>
+      <td>标准控制组；范围内双记录正常工作</td>
+    </tr>
+    <tr>
+      <td><code>exp4c</code></td>
+      <td>子 lookup InputCount=2 由父 InputCount=1 调用</td>
+      <td><span class="chip chip-pass">AAB→HHx，AABB→HHxB，AAABB→HHHxB</span></td>
+      <td><strong>子匹配延伸超越父范围已确认；2-tag 远端写入机制成立</strong></td>
+    </tr>
+    <tr>
+      <td><code>exp5a</code></td>
+      <td>顺序 lookup 链 A→B→C</td>
+      <td><span class="chip chip-pass">A→C，B→C，AA→CC</span></td>
+      <td>后续 lookup 读取前一 lookup 输出；共享可变 glyph 流确认</td>
+    </tr>
+    <tr>
+      <td><code>exp5b</code></td>
+      <td>标记-执行两遍模拟 tag 规则</td>
+      <td><span class="chip chip-pass">ABA→BAB，ABA 两遍正确</span></td>
+      <td>生产规则可在单次整形内应用；两轮相互可见</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="exp-detail">
+<h2>关键实验详解</h2>
+
+<h3>Exp3-selfloop：同位重入机制（决定性）</h3>
+
+<p>字体包含：<code>INC A; goto Q0</code> 一条指令。输入 <code>Q + 2n</code> 个燃料点。期望输出 <code>Q0 + n 个 A 标记</code>。</p>
+
+<pre>
+# FEA 核心结构
+lookup LigFF { lookupflag IgnoreMarks; sub Q0 d d by I0; } LigFF;  # 消耗 2 燃料
+lookup LExp  { lookupflag IgnoreMarks; sub I0 by Q0 A;   } LExp;   # 扩展 +1
+lookup W     { lookupflag IgnoreMarks;                              # 包装器（净 -1）
+  sub [Q0]' lookup LigFF lookup LExp; } W;
+feature calt { lookupflag IgnoreMarks;
+  sub [Q0]' lookup W;                                               # 外层 D
+} calt;
+</pre>
+
+<p>外层 D（InputCount=1 匹配 Q0）调用 W。W 内 LigFF 消耗 2 燃料（净 −2），LExp 添加 1 个 A（净 +1），W 合计净 −1。<code>apply_lookup</code> 的 <code>end = max(start, start+1+Δ) = start</code>，外层 D 的游标不前进，下一次扫描仍命中 Q0 → 重入。</p>
+
+<div class="matrix">
+<table>
+  <thead><tr><th>n</th><th>输入</th><th>期望输出</th><th>实测</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Q + 2 点</td><td>Q0 A</td><td><span class="chip chip-pass">正确</span></td></tr>
+    <tr><td>10</td><td>Q + 20 点</td><td>Q0 × 10 A</td><td><span class="chip chip-pass">正确</span></td></tr>
+    <tr><td>50</td><td>Q + 100 点</td><td>Q0 × 50 A</td><td><span class="chip chip-pass">正确</span></td></tr>
+    <tr><td>100</td><td>Q + 200 点</td><td>Q0 × 100 A</td><td><span class="chip chip-pass">正确</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Exp4c：子 lookup 匹配延伸（跨区间访问）</h3>
+
+<p>父 InputCount=1 匹配 A，调用子 lookup（InputCount=2 [H,B]）。子 lookup 在父仅匹配 A 的范围外，额外匹配并改写紧跟的 B（等长）。</p>
+
+<div class="matrix">
+<table>
+  <thead><tr><th>输入</th><th>期望</th><th>实测</th></tr></thead>
+  <tbody>
+    <tr><td>AB</td><td>H x</td><td>H x <span class="chip chip-pass">✓</span></td></tr>
+    <tr><td>AABB</td><td>H H x B</td><td>H H x B <span class="chip chip-pass">✓</span></td></tr>
+    <tr><td>AAABB</td><td>H H H x B</td><td>H H H x B <span class="chip chip-pass">✓</span></td></tr>
+  </tbody>
+</table>
+</div>
+<p>OT Spec 问题 <a href="https://github.com/MicrosoftDocs/typography-issues/issues/184">#184</a> 记录此行为跨引擎不一致；HarfBuzz 在 <code>c8f3caa9</code> 允许子匹配延伸，DirectWrite 历史上要求子匹配包含在父范围内。</p>
+
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="theory">
+<h2>理论边界与反例</h2>
+
+<h3>Θ(t²) move_to 代价（最强反例）</h3>
+
+<p>反方审查提出并经构造者确认：在标记位置型编码中（计数器 mR = i + 1 + cR），连续 INC 操作使标记位置单调增大。第 k 步需要 move_to 距离约 k，累积代价 Σk = Θ(t²)。而预算 B(N) = clamp(65536N, 524288, 2³⁰−1) 随输入线性增长，故可执行步数上限 t 满足 t² = O(N)，即 t = O(√N)。</p>
+
+<pre>
+# 预算边界估算（Chromium c8f3caa9，ops/char = 4096）
+N = 1000 chars → budget ≈ 4096000
+若每步代价 ≈ k（平均 t/2），则 t*(t/2) ≈ budget → t ≈ √(2*4096000) ≈ 2863 步
+
+# HB 15.2.0（ops/char = 65536，仅 hb-shape CLI 默认无限）
+Chromium 内置仍用 c8f3caa9 的参数（Chromium DEPS 锁版本）
+</pre>
+
+<p>这个障碍不是"不可能"，而是"不能线性"。对任意停机实例，存在足够大的输入 N 使其运行完毕；但 N 相对于 TM 步数不是线性的，而是二次的（甚至更高，取决于具体编码）。</p>
+
+<h3>正则语言有理转导上界（Hennie 条件）</h3>
+
+<p>对以下受限模型（构造者指出不覆盖变长插删情形）：等长替换、固定嵌套深度、总寻址距离 O(L)、不以预算耗尽作为分支——可用单带单头图灵机在线性时间内模拟 GSUB，由 Hennie 定理知该模型只识别正则语言。</p>
+
+<p>这个上界<strong>不覆盖</strong>有变长插删（Type 2 MultipleSubst / Type 4 Ligature 改变缓冲区长度）的完整 GSUB，更不覆盖允许子范围延伸的 HarfBuzz 实际行为。</p>
+
+<h3>正则右商反证</h3>
+
+<p>若字体 F 对所有停机程序均可在足够大填充 n 下正确输出 HALT，且满足有理转导上界，则 H = {x | ∃t, F(x#τᵗ) ∋ HALT} 为正则语言（有理转导对正则的逆像封闭 + 对 #τ* 取右商），与 H 是通用停机集矛盾。</p>
+
+<p>该反证前提（有理转导上界适用）在允许子范围延伸的完整 HarfBuzz 中尚未被证明，是开放问题。</p>
+
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="discussions">
+<h2>三方审查整合</h2>
+
+<p>本研究委托了三位独立审查者（DKBYCodex/gpt-6.3-astra，thinking=max），分别承担对抗审查、反方审查、构造者正向证明，以及由项目方提供的第四份独立研究。以下是各方的核心分歧与共识。</p>
+
+<h3>已确认的共识</h3>
+
+<div class="exp-grid">
+  <div class="exp-card">
+    <div class="exp-id">共识 1</div>
+    <div class="exp-title">A→B→A 不清栈</div>
+    <div class="exp-result">整形路径（hb-ot-layout-gsubgpos.hh:1234–1254）每次递归都消耗嵌套深度，不会在新的 lookup 入栈时重置。<code>dep-graph</code> 中的 A→B→A 检测在整形中不存在。</div>
+  </div>
+  <div class="exp-card">
+    <div class="exp-id">共识 2</div>
+    <div class="exp-title">1296 是固定展开，非清栈</div>
+    <div class="exp-result">Ferristype 的 1296 = 6⁴ 是静态调用树展开（TURNS=6, DRIVES=3），每腿完全返回后才开始下一腿，不是通过互调清栈实现的无限循环。</div>
+  </div>
+  <div class="exp-card">
+    <div class="exp-id">共识 3</div>
+    <div class="exp-title">Chromium 不走 DirectWrite 整形</div>
+    <div class="exp-result">Blink ShapeRange → hb_shim::shape → hb_shape，DirectWrite 仅提供字体表数据。HarfRust 分支在所查快照中标 "test"，非默认路径。</div>
+  </div>
+  <div class="exp-card">
+    <div class="exp-id">共识 4</div>
+    <div class="exp-title">Moonotype 20224 是设计上限</div>
+    <div class="exp-result">lua.ts:69 中的 RUN_PASSES 总和，不是引擎统一上限。字体主动调用 steps 停机，即使预算有余。</div>
+  </div>
+  <div class="exp-card">
+    <div class="exp-id">共识 5</div>
+    <div class="exp-title">无 JS 交互已有先例</div>
+    <div class="exp-result">Moonotype 交互版（贪吃蛇/迷宫）使用 contenteditable，用户编辑触发重整形。页面无 JS 声明在源码注释中明确。</div>
+  </div>
+  <div class="exp-card">
+    <div class="exp-id">共识 6</div>
+    <div class="exp-title">ops 参数版本差异</div>
+    <div class="exp-result">HB 15.2.0 默认 65536/524288；Chromium 内置版本 4096/65536；hb-shape CLI 默认 0x3FFFFFFF（无限）。三者不可混用。</div>
+  </div>
+</div>
+
+<h3>主要争议点</h3>
+
+<div class="claim partial">
+  <p class="claim-label">待实验解决</p>
+  <p><strong>子匹配延伸跨引擎可移植性。</strong>HarfBuzz 允许（已实测），历史上 DirectWrite 要求包含，CoreText 允许延伸。OT Spec #184 仍为 Open。在 Chrome/Windows 上需要独立实测才能确认 Ferristype/Moonotype 类字体的可用性。</p>
+</div>
+
+<div class="claim partial">
+  <p class="claim-label">理论开放</p>
+  <p><strong>有理转导上界是否适用于变长 GSUB。</strong>若允许 Type2/Type4 变长操作，Hennie 上界的前提（O(L) 总寻址距离）不自动成立。需要对具体构造证明寻址代价，或举反例打破该界。</p>
+</div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="os-route">
+<h2>OS 路线分析</h2>
+
+<p>"运行操作系统"需要分层定义：</p>
+
+<div class="matrix">
+<table>
+  <thead>
+    <tr><th>层次</th><th>要求</th><th>当前可行性</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>玩具 shell（B 模型）</td>
+      <td>用户输入命令、字体解析并显示结果</td>
+      <td><span class="chip chip-pass">已有先例</span> Shellvetica 实际运行；历史重放架构可行</td>
+    </tr>
+    <tr>
+      <td>有界解释器（B 模型）</td>
+      <td>可运行任意（有限子集）程序</td>
+      <td><span class="chip chip-pass">已有先例</span> Moonotype（Lua 子集 20k 步）、Ferristype（Rust 子集）</td>
+    </tr>
+    <tr>
+      <td>图灵完备机器（A 模型）</td>
+      <td>固定字体 + n 个无信息时钟 → 任意停机程序结果</td>
+      <td><span class="chip chip-warn">原则上成立</span> 同位重入 + 子范围写入已实测；2CM 构造路径清晰；受 ops 预算约束</td>
+    </tr>
+    <tr>
+      <td>类 POSIX OS（B/C 模型）</td>
+      <td>进程、文件系统、持久化、系统调用语义</td>
+      <td><span class="chip chip-fail">不可行</span> 超出字体引擎能力范围；即使 C 模型也仅提供单步转移函数</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>Shellvetica 是"OS 路线"的最高已知先例：它有虚拟文件系统、编辑器、命令历史——但计算归属是"字体作为有界解释器，历史文本作为状态载体"，而非持久化进程在运行。</p>
+
+</section>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<section id="next">
+<h2>后续工作与证伪标准</h2>
+
+<h3>最高优先级实验</h3>
+
+<div class="exp-grid">
+  <div class="exp-card">
+    <div class="exp-id">下一步 1</div>
+    <div class="exp-title">ops 预算精确量化</div>
+    <div class="exp-result">用 uharfbuzz 手动设 max_ops = 65536N（Chromium 参数），测量 INC-self-loop 在不同 N 下的实际步数，验证 O(√N) 或 O(N) 关系。</div>
+  </div>
+  <div class="exp-card">
+    <div class="exp-id">下一步 2</div>
+    <div class="exp-title">浏览器端验证</div>
+    <div class="exp-result">在 Chrome/Linux 中加载 exp3-selfloop.otf，测试 n=10,50,100 是否输出正确。记录整形器版本、feature pipeline、分段方式。</div>
+  </div>
+  <div class="exp-card">
+    <div class="exp-id">下一步 3</div>
+    <div class="exp-title">DECJZ + 双计数器</div>
+    <div class="exp-result">在 exp3 机器基础上加入 DECJZ 和第二个计数器 B，验证 2CM 完整指令集在 HarfBuzz 中可用。</div>
+  </div>
+  <div class="exp-card">
+    <div class="exp-id">下一步 4</div>
+    <div class="exp-title">Chrome/Windows 子范围延伸</div>
+    <div class="exp-result">在 Windows Chrome（非 HarfRust 路径）运行 exp4c 字体，验证 AABB→HHxB 是否成立，确认跨平台可用性。</div>
+  </div>
+</div>
+
+<h3>证伪标准</h3>
+
+<p>以下任一实测结果将需要修正本报告结论：</p>
+<ul style="font-size:0.85rem; color:var(--text2); margin-left:1.5rem; line-height:1.8;">
+  <li>HarfBuzz 15.2.0 上，uharfbuzz 手动设 max_ops 后 INC-self-loop n=100 失败（将证明操作预算比 Θ(t²) 更紧张）</li>
+  <li>Chrome/Linux 浏览器中 exp3-selfloop n=10 不正确（将证明浏览器整形链路有额外限制）</li>
+  <li>exp4c 在 Chrome/Windows 下 AABB→HHxB 失败（将证明子范围延伸不可移植，2-tag 路线在 Windows 失效）</li>
+</ul>
+
+<div class="sources">
+  <strong>主要源码/文献引用</strong>：
+  <a href="https://github.com/harfbuzz/harfbuzz/blob/15.2.0/src/hb-limits.hh">hb-limits.hh 15.2.0</a> ·
+  <a href="https://github.com/harfbuzz/harfbuzz/blob/c8f3caa93552614c7f2dac71d506671fbe07dacf/src/hb-ot-layout-gsubgpos.hh#L1269-L1289">HB nesting/recurse (c8f3)</a> ·
+  <a href="https://github.com/harfbuzz/harfbuzz/blob/15.2.0/src/hb-ot-layout-gsubgpos.hh#L2845-L2995">apply_lookup end-clamping</a> ·
+  <a href="https://github.com/MicrosoftDocs/typography-issues/issues/184">OT spec #184 (sub-match range)</a> ·
+  <a href="https://github.com/WalshyDev/ferristype">Ferristype</a> ·
+  <a href="https://github.com/Cherry/moonotype">Moonotype</a> ·
+  <a href="https://eieio.games/shellvetica/">Shellvetica</a> ·
+  <a href="https://arxiv.org/abs/2110.08511">Neary-Woods 6-state UTM</a> ·
+  <a href="https://dl.acm.org/doi/10.1145/321203.321206">Cocke &amp; Minsky 2-tag 1964</a> ·
+  <a href="https://arxiv.org/abs/cs/0310046">Hennie 单带上界</a>
+</div>
+
+</section>
+</div>
