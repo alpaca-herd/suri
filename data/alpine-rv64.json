@@ -1,0 +1,87 @@
+{
+  "alpine": "3.25.1",
+  "arch": "riscv64",
+  "archives": {
+    "rootfs": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/riscv64/alpine-minirootfs-3.25.1-riscv64.tar.gz",
+      "sha256": "a063c755016f21902d3fee36674737e9dffd2008b610eeefe59221512c93cd72"
+    },
+    "uboot": {
+      "url": "https://dl-cdn.alpinelinux.org/alpine/v3.25/releases/riscv64/alpine-uboot-3.25.1-riscv64.tar.gz",
+      "sha256": "a519e21b9722bad6d67490806fd30421228fa4150350b437162778988d77a4a4"
+    }
+  },
+  "musl": {
+    "version": "1.2.6-r7",
+    "path": "/lib/ld-musl-riscv64.so.1",
+    "sha256": "4fdd77eccfb6019bf4f36e3efb25e73b165a6648aeef66f2d890959198914123",
+    "functions": {
+      "isalpha": {
+        "address": 106696,
+        "bytes": "136505021b05f5f91335a5018280"
+      },
+      "isalnum": {
+        "address": 106664,
+        "bytes": "936705029b87f7f965476377f7001b0505fd1335a500828005458280"
+      },
+      "isdigit": {
+        "address": 106762,
+        "bytes": "1b0505fd1335a5008280"
+      },
+      "isascii": {
+        "address": 106714,
+        "bytes": "133505088280"
+      },
+      "isupper": {
+        "address": 106876,
+        "bytes": "1b05f5fb1335a5018280"
+      },
+      "islower": {
+        "address": 106790,
+        "bytes": "1b05f5f91335a5018280"
+      },
+      "toupper": {
+        "address": 107626,
+        "bytes": "1b07f5f9e54763f3e70082801375f5058280"
+      },
+      "tolower": {
+        "address": 107604,
+        "bytes": "1b07f5fbe54763f3e7008280136505028280"
+      },
+      "strcmp": {
+        "address": 320946,
+        "bytes": "0347050083c70500050585056314f700e5fb01473b05f7408280"
+      },
+      "memcmp": {
+        "address": 317956,
+        "bytes": "19a00505850511ce0347050083c705007d16e308f7fe0345050083c705001d9d828001458280"
+      }
+    }
+  },
+  "linux": {
+    "version": "7.3.9-0-lts",
+    "path": "/boot/vmlinuz-lts",
+    "image_sha256": "0b01f5da499cbd7991168cd5c49e8cadcac139ab829973d625c8b73a6ac9b355",
+    "image_size": 31775232,
+    "offsets": {
+      "_start": 0,
+      "_start_kernel": 4344,
+      "__bss_start": 31776768,
+      "__bss_stop": 32328752,
+      "boot_cpu_hartid": 31776992,
+      "setup_vm": 12614136,
+      "relocate_enable_mmu": 4096,
+      "start_kernel": 12585014
+    },
+    "ranges": [
+      {
+        "offset": 0,
+        "bytes": "4d5a6f10600f"
+      },
+      {
+        "offset": 4344,
+        "bytes": "731040107310401489427390621097a1e4019381a13a99629b82026073b0021097d6e401938686ee1747ed01130707b163d7e60023b00600a106e3cde6fe17d6e4011306a6fa08e21712c101130202301731c001130181eb2d712e8597060000938686f8739056109770c000e7808089"
+      }
+    ]
+  }
+}
