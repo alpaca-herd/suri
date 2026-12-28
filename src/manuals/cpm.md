@@ -78,4 +78,6 @@ HELLO
 
 ## 许可证
 
-CP/M 的权利人 DRDOS, Inc. 于 2022 年 7 月 7 日授权任何人使用、分发和修改，[原文在此](http://www.cpm.z80.de/license.html)。其余部分使用 MIT 许可证。
+CP/M 的权利人 DRDOS, Inc. 于 2022 年 7 月 7 日授权任何人使用、分发和修改，[原文在此](licenses/LicenseRef-CPM.txt)。自写的 BIOS 使用 MIT 许可证。
+
+本页还用到 IBM Plex 字体（[OFL-1.1](licenses/IBM-Plex-OFL-1.1.txt)）和一些[开源程序库](licenses/packages.md)。页面自身的代码使用 MIT 许可证。

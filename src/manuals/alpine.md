@@ -128,4 +128,6 @@ ls
 
 ## 许可证
 
-BusyBox 以 GPL-2.0-only 发布，所以这个字体整体也是。源码见 [busybox-1.38.0.tar.bz2](https://busybox.net/downloads/busybox-1.38.0.tar.bz2) 和 Alpine 的[构建配方](https://gitlab.alpinelinux.org/alpine/aports/-/tree/670c4c332e98ff2e88db95867c088c82161d1cf5/main/busybox)。musl 使用 MIT 许可证。
+BusyBox 以 [GPL-2.0-only](licenses/GPL-2.0-only.txt) 发布，并且不允许改用更新的版本，所以这个字体整体也是，不提供任何担保。源码见 [busybox-1.38.0.tar.bz2](https://busybox.net/downloads/busybox-1.38.0.tar.bz2) 和 Alpine 的[构建配方](https://gitlab.alpinelinux.org/alpine/aports/-/tree/670c4c332e98ff2e88db95867c088c82161d1cf5/main/busybox)。musl 使用 [MIT 许可证](licenses/musl-COPYRIGHT.txt)。
+
+本页还用到 IBM Plex 字体（[OFL-1.1](licenses/IBM-Plex-OFL-1.1.txt)）和一些[开源程序库](licenses/packages.md)。页面自身的代码使用 MIT 许可证。

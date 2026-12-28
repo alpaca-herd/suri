@@ -15,7 +15,7 @@ export const SYSTEMS = [
     program: 'ash（BusyBox 1.38.0）',
     summary: '官方 armhf 版 BusyBox 与 musl 的原始机器码，配一个自写的内核替身。',
     file: 'Alpine.ttf',
-    license: 'GPL-2.0-only（含 BusyBox）',
+    license: { name: 'GPL-2.0-only', file: 'GPL-2.0-only.txt' },
     enter: '`',
     enterNote: '反引号在这个字体里代表回车，不能输入。命令替换请写成 $(…)。',
     rows: 50,
@@ -28,7 +28,7 @@ export const SYSTEMS = [
     program: 'CCP + BDOS（1979）',
     summary: 'Digital Research 的原版命令处理器与文件系统，从冷启动开始运行。',
     file: 'CPM.ttf',
-    license: 'DRDOS, Inc. 2022 年授权',
+    license: { name: 'DRDOS, Inc. 授权', file: 'LicenseRef-CPM.txt' },
     enter: '!',
     enterNote: '感叹号在这个字体里代表回车，不能输入。',
     rows: 40,
@@ -38,3 +38,4 @@ export const SYSTEMS = [
 ]
 
 export const fontUrl = (system) => `${import.meta.env.BASE_URL}fonts/${system.file}`
+export const licenseUrl = (system) => `${import.meta.env.BASE_URL}licenses/${system.license.file}`

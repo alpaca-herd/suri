@@ -1,7 +1,7 @@
 <script setup>
 import { NButton, NProgress, NTooltip, NUpload } from 'naive-ui'
 import { megabytes } from '../engine/fontInfo.js'
-import { SYSTEMS } from '../systems.js'
+import { SYSTEMS, licenseUrl } from '../systems.js'
 
 defineProps({
   selected: { type: String, required: true },
@@ -61,6 +61,10 @@ function takeFile({ file }) {
       <div v-if="info.sha256" class="hash">
         <dt>SHA-256</dt>
         <dd :title="info.sha256">{{ info.sha256.slice(0, 16) }}…</dd>
+      </div>
+      <div v-for="s in local ? [] : SYSTEMS.filter((s) => s.id === selected)" :key="s.id">
+        <dt>许可证</dt>
+        <dd><a :href="licenseUrl(s)" target="_blank" rel="noopener">{{ s.license.name }}</a></dd>
       </div>
     </dl>
   </section>
@@ -159,5 +163,8 @@ dt {
 dd {
   margin: 0;
   color: var(--text2);
+}
+dd a {
+  color: var(--accent2);
 }
 </style>

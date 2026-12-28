@@ -39,9 +39,11 @@ npm run preview    # 预览构建结果
 
 ## 许可证
 
-代码与文档使用 [MIT 许可证](LICENSE)，作者白鞋油。两个字体例外：
+代码与文档使用 [MIT 许可证](LICENSE)，作者白鞋油。下列文件例外，许可证全文在 `public/licenses/`，会随页面一起部署：
 
 | 文件 | 许可证 |
 |---|---|
-| `public/fonts/Alpine.ttf` | [GPL-2.0-only](LICENSES/GPL-2.0-only.txt)，因为含有 BusyBox。另含 [musl](LICENSES/musl-COPYRIGHT.txt)（MIT）。源码见主分支的 `third_party/busybox/` |
-| `public/fonts/CPM.ttf` | [DRDOS, Inc. 的授权](LICENSES/LicenseRef-CPM.txt)，自写部分为 MIT |
+| `public/fonts/Alpine.ttf` | [GPL-2.0-only](public/licenses/GPL-2.0-only.txt)，因为含有 BusyBox，而它只允许这一个版本。另含 [musl](public/licenses/musl-COPYRIGHT.txt)（MIT）。源码见主分支的 `third_party/busybox/` |
+| `public/fonts/CPM.ttf` | [DRDOS, Inc. 的授权](public/licenses/LicenseRef-CPM.txt)，自写部分为 MIT |
+| 构建结果里的 IBM Plex 字体 | [OFL-1.1](public/licenses/IBM-Plex-OFL-1.1.txt) |
+| 构建结果里的程序库 | 构建时汇总到 `dist/licenses/packages.md` |
