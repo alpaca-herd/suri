@@ -1,7 +1,7 @@
 {
   "instrument": "tests/observe.cc + unmodified 15.2.0 harfbuzz.cc, lookup boundaries only",
   "stock_library": "15.2.0",
-  "sha256": "82a7bbbee308620c1282cb2c547e38fd0b5e3c7a3c1a6e4ce4017e7722861640",
+  "sha256": "52af67468cd1ea523d95eb2c3a248679c3be8fe4aa4901ec028b082b38f6565d",
   "input": "Q + 2n dots",
   "cases": 134,
   "stock_output_cross_check": true,

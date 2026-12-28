@@ -2,7 +2,7 @@
   "experiment": "independent ticks (budget from 15.2.0 source, not measured)",
   "depth": 10,
   "engine": "HarfBuzz 15.2.0",
-  "timestamp": "2026-12-27T09:33:46.192505Z",
+  "timestamp": "2026-12-28T03:17:27.811753Z",
   "results": [
     {
       "n": 100,

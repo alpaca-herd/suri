@@ -2,7 +2,7 @@
   "experiment": "cross-range sub-lookup access via seqIdx beyond parent InputCount",
   "question": "Can child lookup modify glyphs beyond parent's InputGlyphCount boundary?",
   "engine": "HarfBuzz 15.2.0 hb-shape --features=calt=1",
-  "timestamp": "2026-12-27T09:50:27.569415Z",
+  "timestamp": "2026-12-28T03:17:28.980562Z",
   "results": {
     "4b_control": {
       "AB": {

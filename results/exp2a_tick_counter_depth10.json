@@ -2,8 +2,8 @@
   "experiment": "N ticks each processed by depth-10 chain (independent positions)",
   "depth": 10,
   "engine": "HarfBuzz 15.2.0",
-  "timestamp": "2026-12-27T09:33:45.551568Z",
-  "font_sha256": "299b9f9fa4968eb43183d05f8185d8a5adf147409a34cc5e4f27b682f4ea9005",
+  "timestamp": "2026-12-28T03:17:27.658220Z",
+  "font_sha256": "f1ee74738b944c06ce36a71b363cad877062b84cc06fc4bf4b58988473b53acf",
   "results": [
     {
       "n": 1,

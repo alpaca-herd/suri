@@ -3,7 +3,7 @@
   "calls": [
     {
       "font": "exp1a_depth064.otf",
-      "sha256": "35fe69b3a9ef99d8927dae42b2a0091e6fb7513efcf75810fba7214286490b13",
+      "sha256": "06a1f4bff74d318dbbb3221da280e602506f2ce3400f9b1ed33f321e0cde258e",
       "input": "a",
       "shape_return": true,
       "buffer_ok": true,
@@ -24,7 +24,7 @@
     },
     {
       "font": "exp1a_depth065.otf",
-      "sha256": "98cd723b6053090b9560743e001738610cc756ad160630489acf00c944635c44",
+      "sha256": "fe23e38c82bdda60de3b593b3d9223b7260b8289a4fe7d9c23053ae2128dffe3",
       "input": "a",
       "shape_return": true,
       "buffer_ok": false,
@@ -45,7 +45,7 @@
     },
     {
       "font": "exp1b_restart_cycle2.otf",
-      "sha256": "e499141110bb21070a09bbbdadc3c31f9ca9a844889f90d75843aa937fb2baf4",
+      "sha256": "430ba736b3ee9eade9b904c0a97d622957bfe90117a2c2c2875cc2ca627d0230",
       "input": "a",
       "shape_return": true,
       "buffer_ok": false,
@@ -66,7 +66,7 @@
     },
     {
       "font": "exp6_recurse.ttf",
-      "sha256": "4d909e3067ad3ab9e3492280cdfc1fabc00f8bc07b8ca03a05ac6cb09460e7cf",
+      "sha256": "aa1210d32a19cf1e0de1f9701dc291779930ea98cd38299af27478d69116c4e4",
       "input": "as",
       "shape_return": true,
       "buffer_ok": true,
@@ -92,7 +92,7 @@
   "pairs": [
     {
       "font": "exp6_pair.ttf",
-      "sha256": "28e5513efb6d0e4d55d8d0386976ac0c5c0ae0c744f438744d5ae56e7d3dde17",
+      "sha256": "43107e2b02fb38373ee2f13053f9e6437c52c73c4b7fea90818e902b85c85d36",
       "input": "AABB",
       "shape_return": true,
       "buffer_ok": true,
@@ -116,7 +116,7 @@
     },
     {
       "font": "exp6_pair.ttf",
-      "sha256": "28e5513efb6d0e4d55d8d0386976ac0c5c0ae0c744f438744d5ae56e7d3dde17",
+      "sha256": "43107e2b02fb38373ee2f13053f9e6437c52c73c4b7fea90818e902b85c85d36",
       "input": "AAABB",
       "shape_return": true,
       "buffer_ok": true,
@@ -141,7 +141,7 @@
     },
     {
       "font": "exp6_pair.ttf",
-      "sha256": "28e5513efb6d0e4d55d8d0386976ac0c5c0ae0c744f438744d5ae56e7d3dde17",
+      "sha256": "43107e2b02fb38373ee2f13053f9e6437c52c73c4b7fea90818e902b85c85d36",
       "input": "AABBB",
       "shape_return": true,
       "buffer_ok": true,
@@ -166,7 +166,7 @@
     },
     {
       "font": "exp6_pair.ttf",
-      "sha256": "28e5513efb6d0e4d55d8d0386976ac0c5c0ae0c744f438744d5ae56e7d3dde17",
+      "sha256": "43107e2b02fb38373ee2f13053f9e6437c52c73c4b7fea90818e902b85c85d36",
       "input": "ApppppB",
       "shape_return": true,
       "buffer_ok": true,
@@ -193,7 +193,7 @@
     },
     {
       "font": "exp6_pair.ttf",
-      "sha256": "28e5513efb6d0e4d55d8d0386976ac0c5c0ae0c744f438744d5ae56e7d3dde17",
+      "sha256": "43107e2b02fb38373ee2f13053f9e6437c52c73c4b7fea90818e902b85c85d36",
       "input": "BABA",
       "shape_return": true,
       "buffer_ok": true,
@@ -222,7 +222,7 @@
       "B": "AAA",
       "C": ""
     },
-    "font_sha256": "a8f92bb86d17abbc39197c3a6b78841533eec89b9441329a58d24da3ff6c61be",
+    "font_sha256": "ce4a867fc34934a8a75a5013aa6a9535b8c16ffb542e5181b2cab8505049bc53",
     "cases": 840,
     "samples": {
       "ABA": {

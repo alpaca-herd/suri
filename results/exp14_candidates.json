@@ -1,0 +1,61 @@
+{
+  "instrument": [
+    "e80158de4cfae597a88b841b7a71c5692ae990a6f70d90b8e27580b7380cfc30",
+    "d814f3e183c268ea0396a4d3255afc1b161b9e8f9defd27ed5422085be3f3345"
+  ],
+  "systems": {
+    "minimal Linux 7.3.9": {
+      "boot": {
+        "firmware": 10496870,
+        "early": 164722,
+        "kernel": 25965532,
+        "user": 717345,
+        "loads": 11177656,
+        "stores": 8934200,
+        "words_written": 690228,
+        "lines_touched": 88261,
+        "cold": 88261,
+        "within_8": 18621587,
+        "within_64": 279451,
+        "within_512": 1032818,
+        "within_4096": 32435,
+        "within_32768": 32267,
+        "within_262144": 18669,
+        "beyond": 0
+      },
+      "outside_firmware": 26847599,
+      "commands": {
+        "cat /etc/alpine-release": 1024599,
+        "echo $((6*7))": 222693
+      },
+      "image_bytes": 1817600,
+      "image_sha256": "b8249b0d2f60fba84492000b51d9f90e6aabb2dda1c525ee63cacb206957388a"
+    },
+    "ELKS 0.9.2": {
+      "boot": {
+        "firmware": 27885180,
+        "early": 95171697,
+        "kernel": 0,
+        "user": 0,
+        "loads": 30766717,
+        "stores": 13778301,
+        "words_written": 105447,
+        "lines_touched": 13344,
+        "cold": 13344,
+        "within_8": 44217141,
+        "within_64": 78782,
+        "within_512": 15526,
+        "within_4096": 20031,
+        "within_32768": 4344,
+        "within_262144": 0,
+        "beyond": 0
+      },
+      "outside_bios": {
+        "login:": 95171697,
+        "# ": 97080195,
+        "hi ": 97097991
+      },
+      "image_sha256": "36e7cb1e6d8619a766ffadaf840a917ebf6e6237ae124ff2ac4b949580701e04"
+    }
+  }
+}

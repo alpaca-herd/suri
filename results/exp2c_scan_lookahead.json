@@ -1,7 +1,7 @@
 {
   "experiment": "scan cost: lookahead K, input N=200 't' glyphs, check x_count==n-k",
   "engine": "HarfBuzz 15.2.0",
-  "timestamp": "2026-12-27T09:33:46.486902Z",
+  "timestamp": "2026-12-28T03:17:27.872766Z",
   "results": [
     {
       "lookahead_k": 0,

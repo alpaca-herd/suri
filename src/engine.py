@@ -12,6 +12,7 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = ROOT / "fonts"
+SMALL = FONTS / "experiments"          # fonts that only an experiment needs
 RESULTS = ROOT / "results"
 
 

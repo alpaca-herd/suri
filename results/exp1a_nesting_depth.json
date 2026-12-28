@@ -1,7 +1,7 @@
 {
   "experiment": "chain-of-N ChainContextSubst each calling next; final SingleSubst a->b; input 'a'",
   "engine": "HarfBuzz 15.2.0 hb-shape CLI, Linux",
-  "timestamp": "2026-12-27T09:32:24.900643Z",
+  "timestamp": "2026-12-28T03:17:27.348675Z",
   "results": [
     {
       "depth": 1,
