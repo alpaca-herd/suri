@@ -72,15 +72,15 @@ const MESSAGES = {
     'error.silent': '这个字体启动后什么也没有显示，它不是当前选中的系统。',
     'error.worker': '绘制线程无法启动',
 
-    'system.alpine.program': 'ash（BusyBox 1.38.0）',
-    'system.alpine.summary': '官方 armhf 版 BusyBox 与 musl 的原始机器码，配一个自写的内核替身。',
-    'system.alpine.license': 'GPL-2.0-only',
     'system.linux.program': 'Linux 7.3.9 + ash',
-    'system.linux.summary': '真正的 Linux 内核，有文件和 /proc，上面运行同一个 Alpine shell。每条命令要多等几秒。',
+    'system.linux.summary': '真正的 Linux 内核，有文件和 /proc，运行 Alpine 官方的 shell。每条命令约需几秒。',
     'system.linux.license': 'GPL-2.0-only',
     'system.cpm.program': 'CCP + BDOS（1979）',
     'system.cpm.summary': 'Digital Research 的原版命令处理器与文件系统，从冷启动开始运行。',
-    'system.cpm.license': 'DRDOS, Inc. 授权'
+    'system.cpm.license': 'DRDOS, Inc. 授权',
+    'system.alpine.program': 'ash（BusyBox 1.38.0）',
+    'system.alpine.summary': '同一个 Alpine shell，用自写的替身代替内核。没有文件，但反应更快。',
+    'system.alpine.license': 'GPL-2.0-only'
   },
   en: {
     'page.title': 'SURI Console',
@@ -153,15 +153,15 @@ const MESSAGES = {
     'error.silent': 'This font shows nothing after its start. It is not the selected system.',
     'error.worker': 'The drawing thread could not start',
 
-    'system.alpine.program': 'ash (BusyBox 1.38.0)',
-    'system.alpine.summary': 'The original machine code of the official armhf BusyBox and musl, on a small stand-in for the kernel.',
-    'system.alpine.license': 'GPL-2.0-only',
     'system.linux.program': 'Linux 7.3.9 + ash',
-    'system.linux.summary': 'A real Linux kernel with files and /proc, below the same Alpine shell. Each command takes a few seconds longer.',
+    'system.linux.summary': 'A real Linux kernel with files and /proc, running the official shell of Alpine Linux. A command takes a few seconds.',
     'system.linux.license': 'GPL-2.0-only',
     'system.cpm.program': 'CCP + BDOS (1979)',
     'system.cpm.summary': 'The original command processor and file system by Digital Research, running from a cold start.',
-    'system.cpm.license': 'Grant by DRDOS, Inc.'
+    'system.cpm.license': 'Grant by DRDOS, Inc.',
+    'system.alpine.program': 'ash (BusyBox 1.38.0)',
+    'system.alpine.summary': 'The same Alpine shell on a small stand-in for the kernel. It has no files, but it answers faster.',
+    'system.alpine.license': 'GPL-2.0-only'
   }
 }
 

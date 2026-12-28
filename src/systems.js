@@ -12,21 +12,11 @@ export const PAD = '·'
 // Two letters of two scripts, drawn as nothing. They keep Chrome from reusing an older result.
 export const TAIL = 'Αあ'
 
-// What a system is called and what it is made of, in both languages: see system.* in i18n.js.
+// The first one starts by default. What a system is made of is told in both languages: see system.* in i18n.js.
 export const SYSTEMS = [
   {
-    id: 'alpine',
-    name: 'Alpine Linux 3.25.1',
-    file: 'Alpine.ttf',
-    license: 'GPL-2.0-only.txt',
-    enter: '`',
-    rows: 50,
-    padding: 32000,
-    manual: { zh: alpineZh, en: alpineEn }
-  },
-  {
     id: 'linux',
-    name: 'Linux 7.3.9',
+    name: 'Linux 7.3.9 + Alpine Shell',
     file: 'Linux.ttf',
     license: 'GPL-2.0-only.txt',
     enter: '`',
@@ -43,6 +33,16 @@ export const SYSTEMS = [
     rows: 40,
     padding: 16000,
     manual: { zh: cpmZh, en: cpmEn }
+  },
+  {
+    id: 'alpine',
+    name: 'Alpine Shell (No Kernel)',
+    file: 'Alpine.ttf',
+    license: 'GPL-2.0-only.txt',
+    enter: '`',
+    rows: 50,
+    padding: 32000,
+    manual: { zh: alpineZh, en: alpineEn }
   }
 ]
 
