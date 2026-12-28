@@ -811,6 +811,12 @@ class FontArm(Machine):
         page, i = divmod(n, PAGE)
         return *divmod(page, self.pages), i
 
+    @classmethod
+    def reach(cls):
+        """How many words of memory the rules can get to. The engine matches at most 64 glyphs in one go. A rule for an address
+        begins with T0, WAY and the latch cells, and then it counts the groups."""
+        return (64 - 6 - len(cls.latches)) * PAGE * cls.pages
+
     def groups(self):
         return self.place(len(self.words) - 1)[0] + 1 if self.words else 0
 
@@ -821,6 +827,8 @@ class FontArm(Machine):
                 [(1, self["WAY.M"]), (at + big, self[f"STORE.{k}.{i}"]), (1, self[f"PENDING.{big}"])])
 
     def dispatch(self):
+        if len(self.words) > self.reach():
+            raise OverflowError(f"{len(self.words)} words of memory, but the rules reach only {self.reach()}")
         t, value, heads, ways, share = self.t_digits, self.lane, self.heads, list(self.way.values()), self.share
         word = {g: 1 + (value(g, 0) >> 2) for g in t[0]}
         # Address dispatch. At T1, byte 1 picks the rule set and byte 2 the 256-byte page. At T0, the word.
@@ -1016,7 +1024,7 @@ class FontArm(Machine):
                 self.go[s] = self.state(self.next)
                 go = ("STATE", self["GO"])
                 # An insertion may end the rule, so the state has to change before it.
-                return [*out[:-1], go, out[-1]] if out and self.inflation(self.code[a]) > self.room and not tag else [*out, go]
+                return [*out[:-1], go, out[-1]] if out and self.inflation(self.code[a]) > self.room and tag in (None, "then") else [*out, go]
             a += 4
 
     def one(self, a, op, tag, s):
@@ -1333,6 +1341,9 @@ class FontArm(Machine):
             raise Untranslatable("base written twice")
         address = self.effective(rn, k, index) if pre else self.get(rn)
         step = self.effective(rn, k, index) + self.put_t(rn) if writeback else []
+        if step and is_load and index and index[0][1] == rd:
+            # The offset is what the register held before the load. So the base changes first, and T goes back to the address.
+            address, step = step + ([] if pre else self.effective(rn, None, (index[0], 1 - index[1]))), []
         if size in ("h", "sh") and self.anywhere(a) and rd != PC:               # perhaps across two words: one byte at a time
             again = [("T", self.fetch("U", True))] + self.addk(1) if is_load else self.effective(rn, (k if pre else 0) + 1, None)
             again += self.t("CHECK", "LOAD")
