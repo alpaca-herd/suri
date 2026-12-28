@@ -1,0 +1,27 @@
+{
+  "name": "suri-console",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A console for the operating systems that run inside SURI's fonts",
+  "license": "MIT",
+  "author": "白鞋油 (https://github.com/professor-lee)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/ibm-plex-sans": "^6.0.1",
+    "@fontsource/ibm-plex-serif": "^6.0.1",
+    "markdown-it": "^15.2.2",
+    "markdown-it-anchor": "^10.1.1",
+    "naive-ui": "^2.45.3",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vite": "^8.4.6"
+  }
+}

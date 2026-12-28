@@ -1,0 +1,90 @@
+/* The palette and the type of docs/report.html: warm paper, amber accent, IBM Plex. */
+:root {
+  --bg: #f7f5f0;
+  --bg2: #eeebe3;
+  --bg3: #e3dfd5;
+  --surface: #ffffff;
+  --border: #c9c4b8;
+  --border2: #b0aa9e;
+  --text: #1e1c18;
+  --text2: #4a4740;
+  --text3: #6f6a5f;
+  --accent: #c97b1a;
+  --accent2: #8a4f00;
+  --good: #2a7a3b;
+  --warn: #b05a00;
+  --bad: #9b1c1c;
+  --code-bg: #f0ece3;
+  --font-serif: 'IBM Plex Serif', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Cascadia Code', 'Noto Sans SC', ui-monospace, monospace;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #131210;
+  --bg2: #1c1a17;
+  --bg3: #252320;
+  --surface: #1f1d1a;
+  --border: #3a3730;
+  --border2: #4f4c44;
+  --text: #e8e4da;
+  --text2: #b0ab9f;
+  --text3: #8d8778;
+  --accent: #e8961e;
+  --accent2: #f5b84a;
+  --good: #4aab5e;
+  --warn: #e8961e;
+  --bad: #e07171;
+  --code-bg: #252320;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.65 var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.eyebrow {
+  margin: 0;
+  font: 600 11px/1.5 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text3);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: pre;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
