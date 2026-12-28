@@ -1,0 +1,44 @@
+version = 1
+SPDX-PackageName = "SURI"
+
+[[annotations]]
+path = "**"
+SPDX-FileCopyrightText = "2026 白鞋油 (https://github.com/professor-lee)"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["fonts/Alpine.ttf", "web/alpine-shell.html"]
+SPDX-FileCopyrightText = ["1998-2015 the authors of BusyBox", "2005-2020 Rich Felker, et al.", "2026 白鞋油 (https://github.com/professor-lee)"]
+SPDX-License-Identifier = "GPL-2.0-only AND MIT"
+
+[[annotations]]
+path = ["fonts/KernelEntry.ttf", "fonts/EarlyBoot.ttf", "web/alpine.html", "data/alpine-rv64.json", "data/alpine-fdt.json"]
+SPDX-FileCopyrightText = ["the authors of Linux", "2005-2020 Rich Felker, et al.", "2026 白鞋油 (https://github.com/professor-lee)"]
+SPDX-License-Identifier = "GPL-2.0-only AND MIT"
+
+[[annotations]]
+path = "fonts/MuslRV.ttf"
+SPDX-FileCopyrightText = ["2005-2020 Rich Felker, et al.", "2026 白鞋油 (https://github.com/professor-lee)"]
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["fonts/CPM.ttf", "web/cpm.html"]
+SPDX-FileCopyrightText = ["1979 Digital Research", "2026 白鞋油 (https://github.com/professor-lee)"]
+SPDX-License-Identifier = "LicenseRef-CPM AND MIT"
+
+[[annotations]]
+path = "third_party/busybox/**"
+precedence = "override"
+SPDX-FileCopyrightText = ["1998-2015 the authors of BusyBox", "the contributors of Alpine Linux"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = "third_party/linux/**"
+precedence = "override"
+SPDX-FileCopyrightText = ["the authors of Linux", "the contributors of Alpine Linux"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = "third_party/musl/COPYRIGHT"
+SPDX-FileCopyrightText = "2005-2020 Rich Felker, et al."
+SPDX-License-Identifier = "MIT"

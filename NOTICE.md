@@ -1,0 +1,50 @@
+# Origins and licenses
+
+Everything here is © 2026 白鞋油 (professor-lee) under the [MIT License](LICENSE), except the parts below.
+`REUSE.toml` says the same in a form that tools can read.
+
+The translators in `src/` contain no code of others. Their output does: a font that runs a program carries
+that program, rule by rule, and is a derived work of it.
+
+## BusyBox: GPL-2.0-only
+
+`fonts/Alpine.ttf` and `web/alpine-shell.html` contain BusyBox 1.38.0-r9 of Alpine Linux 3.25.1 for armhf. As a whole
+they are under the [GNU General Public License, version 2 only](LICENSES/GPL-2.0-only.txt), without any warranty.
+
+The corresponding source code is in this repository:
+
+- `third_party/busybox/busybox-1.38.0.tar.bz2`, as published at <https://busybox.net/downloads/>
+- `third_party/busybox/aports/`, Alpine's build recipe, configuration and patches, from
+  [commit 670c4c33](https://gitlab.alpinelinux.org/alpine/aports/-/tree/670c4c332e98ff2e88db95867c088c82161d1cf5/main/busybox)
+- `src/`, the scripts that turn the program into a font
+
+## Linux: GPL-2.0-only
+
+These files contain pieces of the kernel 7.3.9-0-lts of Alpine Linux 3.25.1 for riscv64, from its entry point to the check
+of the device tree:
+
+- `fonts/KernelEntry.ttf`, `fonts/EarlyBoot.ttf` and `web/alpine.html`
+- `data/alpine-rv64.json` and `data/alpine-fdt.json`
+
+The corresponding source code consists of `third_party/linux/aports/`, Alpine's build recipe, configuration and patches of
+[v3.25.1](https://gitlab.alpinelinux.org/alpine/aports/-/tree/v3.25.1/main/linux-lts), and of `linux-7.3.9.tar.xz`. That file
+is too large for a Git repository. It must be attached to every release that offers the files above:
+
+```sh
+.venv/bin/python src/sources.py     # fetches it to dist/sources/ and checks its digest
+```
+
+## musl: MIT
+
+`fonts/Alpine.ttf`, `web/alpine-shell.html`, `fonts/MuslRV.ttf`, `web/alpine.html` and `data/alpine-rv64.json` contain machine code of
+musl 1.2.6-r7 from Alpine Linux 3.25.1. See [its copyright notice](third_party/musl/COPYRIGHT).
+
+## CP/M: grant by DRDOS, Inc.
+
+`fonts/CPM.ttf` and `web/cpm.html` contain the CCP and the BDOS of CP/M 2.2, © 1979 Digital Research, under
+[the grant of 7 July 2022](LICENSES/LicenseRef-CPM.txt).
+
+## Names
+
+Alpine Linux, BusyBox, Linux, CP/M and the names of the browsers belong to their owners. This project is not affiliated
+with any of them.

@@ -155,8 +155,8 @@ def main():
 <p>起始符 <code>@</code> 后的 x、y 个数分别是 A、B 的初值。再写输入位、程序和时钟。一个点推进一步解释器，<code>~</code> 提供 32 步。客体指令可能需要多步。OK 表示正常结束，WAIT 表示时钟耗尽，EOF 表示读取空队列或空栈。</p>
 <p>A、B 给对应计数器加一。小写 a、b 在计数器非零时减一并跳转，为零则顺序执行。J 无条件跳转。地址由若干冒号和一个分号组成，冒号数量即从零开始的目标指令编号。<code>J:;</code> 跳至第 1 条。</p>
 <p>R、L 分别从输入队列和存储栈读一位加到 A。W、S 在 A 非零时扣一并输出或保存 1，A 为零则写 0。竖线把控制交给下一段，感叹号刷出结果。修改原文会从头回放，刷新后没有独立的磁盘状态。</p>""")
-    notices = "\n".join((ROOT/"docs/legal"/name).read_text() for name in
-                         ("musl-COPYRIGHT","linux-GPL-2.0"))
+    notices = "\n".join((ROOT/name).read_text() for name in
+                         ("third_party/musl/COPYRIGHT","LICENSES/GPL-2.0-only.txt"))
     LAB.write_text(f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
