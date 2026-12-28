@@ -1,0 +1,7 @@
+# Built files. They have no useful diff and do not count as source code.
+fonts/** binary
+web/*.html -diff linguist-generated
+results/*.json linguist-generated
+third_party/** linguist-vendored
+*.xz binary
+*.bz2 binary

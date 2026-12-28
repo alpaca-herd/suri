@@ -26,7 +26,7 @@
 | [`web/cpm.html`](web/cpm.html) | 1979 年的原版 CP/M 2.2 | `!` |
 | [`web/alpine.html`](web/alpine.html) | 早期实验：双计数器解释器、musl 函数、Linux 内核入口 | |
 
-更完整的操作界面在 [`frontend`](../../tree/frontend) 分支，带操作指南和字体选择。
+更完整的操作界面在 [`frontend`](../../tree/frontend) 分支，带操作指南和字体选择，有中英两种界面。
 
 ## 它怎样运行
 

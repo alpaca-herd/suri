@@ -26,7 +26,7 @@ Open one of these files in Chrome or Firefox, click the screen and type. They wo
 | [`web/cpm.html`](web/cpm.html) | The original CP/M 2.2 of 1979 | `!` |
 | [`web/alpine.html`](web/alpine.html) | Early experiments: a two-counter interpreter, musl functions, the entry of the Linux kernel | |
 
-The [`frontend`](../../tree/frontend) branch has a fuller console with manuals and a choice of fonts (in Chinese).
+The [`frontend`](../../tree/frontend) branch has a fuller console with manuals and a choice of fonts, in English and Chinese.
 
 ## How it runs
 

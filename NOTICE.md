@@ -38,13 +38,13 @@ of the device tree:
 - `fonts/KernelEntry.ttf`, `fonts/EarlyBoot.ttf` and `web/alpine.html`
 - `data/alpine-rv64.json` and `data/alpine-fdt.json`
 
-The corresponding source code consists of `third_party/linux/aports/`, Alpine's build recipe, configuration and patches of
-[v3.25.1](https://gitlab.alpinelinux.org/alpine/aports/-/tree/v3.25.1/main/linux-lts), and of `linux-7.3.9.tar.xz`. That file
-is too large for a Git repository. It must be attached to every release that offers the files above:
+The corresponding source code is in this repository:
 
-```sh
-.venv/bin/python src/sources.py     # fetches it to dist/sources/ and checks its digest
-```
+- `third_party/linux/linux-7.3.9-entry.tar.xz`, all files of the [official release](https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz)
+  that the compiler reads for these functions, and everything that controls the build. The whole release has 150 MB.
+  `src/sources.py` made the selection. Built from it, the functions have the same machine code as from the whole release.
+- `third_party/linux/aports/`, Alpine's build recipe, configuration and patches of
+  [v3.25.1](https://gitlab.alpinelinux.org/alpine/aports/-/tree/v3.25.1/main/linux-lts)
 
 ## musl: MIT
 
