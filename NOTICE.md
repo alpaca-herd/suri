@@ -6,6 +6,18 @@ Everything here is © 2026 白鞋油 (professor-lee) under the [MIT License](LIC
 The translators in `src/` contain no code of others. Their output does: a font that runs a program carries
 that program, rule by rule, and is a derived work of it.
 
+## Which license applies
+
+1. The MIT License, wherever we are free to choose.
+2. Where a part must be under a GPL because of its origin: version 3 of the GPL or AGPL if that origin permits it, for
+   example by saying "or any later version".
+3. Version 2 only where the origin permits no other. That is the case for both programs below. The `LICENSE` file of BusyBox says that
+   version 2 is the only one that it, or a modified version of it, may be distributed under. The `COPYING` file of Linux says
+   "version 2 only". Version 3 cannot be combined with either.
+
+At present nothing falls under the second rule. `tests/bootcount.c` is a plugin for QEMU, whose plugin interface is
+under version 2 or later, but QEMU as a whole is under version 2. The MIT License fits both, version 3 would not.
+
 ## BusyBox: GPL-2.0-only
 
 `fonts/Alpine.ttf` and `web/alpine-shell.html` contain BusyBox 1.38.0-r9 of Alpine Linux 3.25.1 for armhf. As a whole
