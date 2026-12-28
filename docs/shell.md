@@ -3,8 +3,8 @@
 `fonts/Alpine.ttf` runs the official Alpine Linux 3.25.1 `ash` shell. `web/alpine-shell.html` is one
 editable line of text in that font. The page contains no script and works offline.
 
-This is not yet Alpine Linux in the sense of `goal.md`: no Linux kernel boots, and there is no root
-file system. What runs is the unmodified user space program with a small stand-in for the kernel.
+There is no Linux kernel here and no root file system. What runs is the unmodified user space program with a small stand-in for
+the kernel. `Linux.ttf` has the same shell on a real kernel, see `linux.md`.
 
 ## What runs
 
@@ -76,6 +76,14 @@ lists of 30 commands were therefore written down before any font was tried on th
 The first failure led to a general change: every such read now accepts any address. The second list was
 written after that change, and nothing was tuned on it. Before both lists, `umask 022; umask; ulimit -n`
 had stopped at a variable that no recorded session had used. Since then the font contains all variables.
+
+### A mistake that no session showed
+
+`Linux.ttf` uses the same translator, and `experiments/exp19_instructions.py` tests every different instruction of that font by itself. It
+found one mistake that concerned this font too. Where BusyBox reserves 4 KB of stack under a condition, which happens in seven places,
+the rule was abandoned before it changed the state. The machine would have repeated it until the work budget was used
+up, and shown no cursor. It never gave a wrong answer. After the correction, twelve bytes of the font, the whole experiment was run again. Every session
+gave the same screen for the same work as before.
 
 ## Limits
 

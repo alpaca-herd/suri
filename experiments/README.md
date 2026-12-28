@@ -1,7 +1,7 @@
 # Experiments
 
 Each script answers one question and writes what it measured to `results/`. The order is the order of the work,
-from a single rule to a whole shell. `docs/report.html` draws the conclusions (in Chinese).
+from a single rule to a kernel with a shell. `docs/report.html` draws the conclusions (in Chinese).
 
 | Script | Question | Answer | Result | Needs |
 |---|---|---|---|---|
@@ -22,6 +22,8 @@ from a single rule to a whole shell. `docs/report.html` draws the conclusions (i
 | `exp15_cpm.py` | Is `CPM.ttf` right? | Yes, instruction by instruction and on every screen width | `exp15_cpm` | `tests/setup.sh` |
 | `exp16_shell.py` | Is `Alpine.ttf` right? | Yes, instruction by instruction. No session shows anything wrong | `exp16_shell` | `tests/setup.sh` |
 | `exp17_wide.py` | Do browsers accept tables beyond 64 KB? | Firefox does, Chrome ignores them | `exp17_wide` | `tests/setup.sh`, browsers |
+| `exp18_linux.py` | Is `Linux.ttf` right? | Yes. Every instruction that a recorded session runs was followed. No session shows anything wrong | `exp18_linux` | `tests/setup.sh` |
+| `exp19_instructions.py` | Are the instructions right that no session runs? | Yes, 31,964 of 32,053 different ones were tested, and every page of memory was visited. It found a mistake, and the windows of `exp18` another. Both are corrected | `exp19_instructions` | |
 
 `results/exp3_before_fix.json` is kept on purpose. It records what `exp3` measured before a mistake in the
 experiment itself was corrected.
@@ -33,13 +35,14 @@ tests/setup.sh                                 # once: the measuring tools, buil
 .venv/bin/python experiments/exp3_reentry.py   # any of them, from the root of the repository
 ```
 
-Most take seconds. `exp9` and `exp11` take under a minute, `exp15` half a minute, and `exp16` about half an hour.
+Most take seconds. `exp9` and `exp11` take under a minute, `exp15` half a minute, `exp19` two minutes, and `exp16` and `exp18` about twenty
+minutes each on four cores.
 
 The browser tests type into the offline pages with real key events, with page scripting disabled and the
 network off, and read the answer from the pixels of a screenshot:
 
 ```sh
 npm install && npx playwright install firefox  # Chrome is taken from the system
-.venv/bin/python tests/terminal.py             # web/cpm.html and web/alpine-shell.html
+.venv/bin/python tests/terminal.py             # web/cpm.html, web/alpine-shell.html and web/linux.html
 npm test                                       # web/alpine.html
 ```

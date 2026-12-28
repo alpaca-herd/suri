@@ -447,15 +447,16 @@ blockquote {
 <h2>结论</h2>
 
 <div class="verdict">
-<p><strong>可以。</strong>Alpine Linux 3.25.1 官方软件包里的命令行程序，以及 1979 年的原版 CP/M 2.2，都能在未经修改的 Chrome 和 Firefox 里，仅靠字体的字形替换规则运行并响应键盘输入。它们的机器码一个字节都没有改。</p>
-<p><strong>还没有做到：</strong>启动 Linux 内核。Alpine 的内核部分目前由 792 字节的自写代码代替，没有文件系统，也不能创建进程。</p>
+<p><strong>可以。</strong>Linux 7.3.9 内核带着 Alpine Linux 3.25.1 官方的命令行程序，以及 1979 年的原版 CP/M 2.2，都能在未经修改的 Chrome 和 Firefox 里，仅靠字体的字形替换规则运行并响应键盘输入。官方程序的机器码一个字节都没有改，内核由官方源码为这台“机器”编译。</p>
+<p><strong>还没有做到：</strong>在一次排版里完成内核启动，以及运行第二个程序。<code>Linux.ttf</code> 从内核已经启动、shell 正在等第一次按键的状态开始。</p>
 </div>
 
 <div class="matrix">
 <table>
   <thead><tr><th>字体</th><th>里面运行什么</th><th>大小</th><th>验证</th></tr></thead>
   <tbody>
-    <tr><td><code>Alpine.ttf</code></td><td>官方 armhf 版 BusyBox 1.38.0 的 ash 与 musl 1.2.6</td><td>10.4 MB</td><td><span class="chip chip-pass">643,284 条指令逐条一致</span></td></tr>
+    <tr><td><code>Linux.ttf</code></td><td>Linux 7.3.9 内核，加上官方 armhf 版 BusyBox 1.38.0 与 musl 1.2.6，有文件系统和 <code>/proc</code></td><td>28.8 MB</td><td><span class="chip chip-pass">558,664 条指令逐条一致</span></td></tr>
+    <tr><td><code>Alpine.ttf</code></td><td>用 792 字节的替身代替内核，其余同上。官方 armhf 版 BusyBox 1.38.0 的 ash 与 musl 1.2.6</td><td>10.4 MB</td><td><span class="chip chip-pass">643,284 条指令逐条一致</span></td></tr>
     <tr><td><code>CPM.ttf</code></td><td>原版 CP/M 2.2 的 CCP 与 BDOS，从冷启动开始</td><td>1.7 MB</td><td><span class="chip chip-pass">189,697 条指令逐条一致</span></td></tr>
     <tr><td><code>EarlyBoot.ttf</code></td><td>官方 riscv64 内核从入口到设备树检查，共 207,245 条指令</td><td>0.7 MB</td><td><span class="chip chip-pass">3 块开发板的设备树一致</span></td></tr>
     <tr><td><code>MuslRV.ttf</code></td><td>musl 的十个函数，逐条执行</td><td>0.4 MB</td><td><span class="chip chip-pass">2,573 组输入一致</span></td></tr>
@@ -486,18 +487,21 @@ blockquote {
 
 <h3>逐条指令对照</h3>
 <p>另外构建一份“一次只走一步”的字体，规则与正式版相同。每走一步，就把全部寄存器、标志、整个栈和其余内存与独立的模拟器比较。模拟器执行原始机器码，不使用字体的任何中间结果。</p>
+<p>会话只会用到字体的一部分，所以另有一项测试，把字体里 32,053 种不同的指令编码逐一放进随机布置的程序里执行，31,964 种全部与模拟器一致。同一项测试还访问了整个内存：3,474 页各读写一次，1,463 段常量各读一次。</p>
+<p>对带内核的字体，窗口按覆盖率挑选：560 段、每段最多一千条指令，合起来包含了全部录制会话执行过的 48,931 条不同指令，每一条都至少对照过一次。</p>
 
 <h3>完整会话</h3>
 <div class="matrix">
 <table>
   <thead><tr><th>系统</th><th>会话</th><th>画面一致</th><th>过长被截断</th><th>出错</th></tr></thead>
   <tbody>
+    <tr><td>Linux</td><td>323</td><td>309</td><td>11</td><td>0</td></tr>
     <tr><td>Alpine</td><td>111</td><td>110</td><td>1</td><td>0</td></tr>
     <tr><td>CP/M</td><td>39</td><td>39</td><td>0</td><td>0</td></tr>
   </tbody>
 </table>
 </div>
-<p>Alpine 的 111 个会话中，103 个能在离线页面给出的运算量之内完成。</p>
+<p>Alpine 的 111 个会话中，103 个能在离线页面给出的运算量之内完成。Linux 的 323 个会话中，209 个能在 Firefox 允许的运算量之内完成，更长的需要 Chrome。另有 3 个会话停在可见的标记处，之前的输出都正确：1 个要处理信号，字体做不到；2 个用到了字体里没有的部分。</p>
 
 <h3>没人准备过的命令</h3>
 <p>字体带哪些代码和数据，部分取决于构建时录制的会话，所以那些会话不能说明其他命令能否运行。为此先后写了两份清单，各 30 条，都在试任何字体之前写定。</p>
@@ -512,7 +516,7 @@ blockquote {
 </div>
 
 <h3>真实浏览器</h3>
-<p>离线页面不含脚本，测试时另外禁用了页面脚本并断开网络。命令用真实按键事件输入，结果从截图像素读出，再与参考机比较。Chrome 和 Firefox 中，Alpine 各 9 个画面、CP/M 各 6 个画面全部一致。</p>
+<p>离线页面不含脚本，测试时另外禁用了页面脚本并断开网络。命令用真实按键事件输入，结果从截图像素读出，再与参考机比较。Chrome 和 Firefox 中，Linux 各 9 个画面、Alpine 各 9 个画面、CP/M 各 6 个画面全部一致。</p>
 </section>
 
 <section id="budget">
@@ -538,12 +542,13 @@ blockquote {
     <tr><td>官方 Alpine 内核（riscv64）</td><td>1.24 亿到 3.24 亿条指令</td><td><code>cat</code> 一个小文件约 139 万条</td></tr>
     <tr><td>自编译的最小 Linux 7.3.9（riscv64）</td><td>2,685 万条</td><td><code>echo $((6*7))</code> 约 22 万条</td></tr>
     <tr><td>ELKS 0.9.2</td><td>9,708 万条（不计 BIOS）</td><td><code>echo hi</code> 约 1.8 万条</td></tr>
+    <tr><td>Linux.ttf 里的内核（ARM，无内存管理单元）</td><td>813 万条，字体从提示符开始</td><td><code>echo hello</code> 约 2.8 万条，写文件再读回约 7.6 万条</td></tr>
     <tr><td>Alpine.ttf</td><td>从提示符开始，不计</td><td><code>echo hi</code> 约 2.4 万条</td></tr>
     <tr><td>CPM.ttf</td><td>5,382 条</td><td><code>DIR</code> 约 1.2 万条</td></tr>
   </tbody>
 </table>
 </div>
-<p>离线页面补 32,000 个字符，实测能跑完的最长会话约 18 万条指令。因此在一次排版里从零启动 Linux 不现实，但从已经启动好的状态继续、只执行一条命令，差距已经不大。</p>
+<p>离线页面补 32,000 个字符，实测能跑完的最长会话约 18 万条指令。因此在一次排版里从零启动 Linux 不现实，但可以从已经启动好的状态继续，<code>Linux.ttf</code> 就是这样做的。</p>
 </section>
 
 <section id="experiments">
@@ -569,6 +574,8 @@ blockquote {
     <tr><td><code>exp15</code></td><td>CP/M 是否正确？</td><td>189,697 条指令逐条一致，九种屏幕宽度都正确</td></tr>
     <tr><td><code>exp16</code></td><td>Alpine 的 shell 是否正确？</td><td>643,284 条指令逐条一致，111 个会话无一出错</td></tr>
     <tr><td><code>exp17</code></td><td>能否用扩展格式突破 64 KB 的查找表上限？</td><td>Firefox 可以，Chrome 会忽略这种表，所以同一份字体只能留在旧格式之内</td></tr>
+    <tr><td><code>exp18</code></td><td>带真内核的字体是否正确？</td><td>558,664 条指令逐条一致，323 个会话无一出错</td></tr>
+    <tr><td><code>exp19</code></td><td>没被会话碰到的指令和内存是否也正确？</td><td>32,053 种不同的指令编码中，31,964 种逐一测试，每一页内存也都读写过，全部一致。这项测试和 <code>exp18</code> 的窗口各查出翻译器的一处错误，均已改正</td></tr>
   </tbody>
 </table>
 </div>
@@ -595,12 +602,22 @@ blockquote {
   <p class="claim-label">已推翻</p>
   <p><strong>“用录制的会话就能决定字体该带哪些内容。”</strong><code>umask; ulimit -n</code> 用到了从没录到过的变量，机器因此停下。现在由静态分析决定，带上全部变量、代码引用到的全部常数，以及所有被取过地址的函数。</p>
 </div>
+<div class="claim refuted">
+  <p class="claim-label">已改正</p>
+  <p><strong>翻译器的两处错误。</strong>一处是装载的目标寄存器同时用作地址增量时，先改写了它，再拿新值去更新基址，只影响带内核的字体。另一处是带条件的 4 KB 栈分配会原地空转，直到用完运算量，两个 Alpine shell 字体都有。原先的会话测试都没碰到这些指令，按覆盖率挑选的窗口和逐种指令测试才把它们找了出来。</p>
+</div>
+
+<div class="claim refuted">
+  <p class="claim-label">已改正</p>
+  <p><strong>够不着的内存。</strong>排版引擎的一条规则最多匹配 64 个字形，所以规则能数到的内存有上限。带内核的字体有一版超出了它，末尾六分之一的内存谁也够不着，机器走到那里只能停下。一条新建八个文件的命令暴露了这个问题，逐条对照找到了原因。现在构建时会检查上限，测试也会把每一页内存都读写一遍。</p>
+</div>
 </section>
 
 <section id="limits">
 <h2>限制</h2>
 <ul style="font-size:0.93rem; color:var(--text2); margin-left:1.5rem; line-height:1.8;">
-  <li>Alpine：没有文件和进程，外部命令、管道和 <code>$(…)</code> 不可用。没有浮点运算。</li>
+  <li>Linux：只有一个进程，外部命令、管道和 <code>$(…)</code> 不可用。空闲内存 64 KB，约能再放 10 个小文件。没有浮点运算。</li>
+  <li>Alpine：同样只有一个进程，而且没有文件。</li>
   <li>CP/M：磁盘只读，不能加载 <code>.COM</code> 程序。</li>
   <li>字体没有记忆。每次按键都从头重放整个会话，会话越长越慢，直到用完运算量。</li>
   <li>第二份清单里能跑完的 29 条命令，单次重放中位 1.8 秒，最长 4.1 秒。</li>

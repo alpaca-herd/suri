@@ -11,10 +11,10 @@
 </p>
 
 <p align="center">
-    <img src="docs/evidence/alpine-shell.png" alt="Alpine Linux 的 shell 在 Chrome 里运行，屏幕由字体算出" width="760">
+    <img src="docs/evidence/linux.png" alt="Linux 内核与 Alpine Linux 的 shell 在 Chrome 里运行，屏幕由字体算出" width="760">
 </p>
 
-上面的屏幕其实是**一行文字**。浏览器排版这行文字时，字体的字形替换规则运行了 Alpine Linux 官方的 `ash`，并把结果画了出来。没有 JavaScript，没有 WebAssembly，浏览器也没有改动。
+上面的屏幕其实是**一行文字**。浏览器排版这行文字时，字体的字形替换规则运行了 Linux 内核和 Alpine Linux 官方的 shell，并把结果画了出来。没有 JavaScript，没有 WebAssembly，浏览器也没有改动。
 
 ## 试一试
 
@@ -22,7 +22,8 @@
 
 | 页面 | 系统 | 回车键 |
 |---|---|---|
-| [`web/alpine-shell.html`](web/alpine-shell.html) | Alpine Linux 3.25.1 的 shell（BusyBox 1.38.0 + musl 1.2.6） | `` ` `` |
+| [`web/linux.html`](web/linux.html) | Linux 7.3.9 内核，加上 Alpine Linux 3.25.1 的 shell（BusyBox 1.38.0 + musl 1.2.6） | `` ` `` |
+| [`web/alpine-shell.html`](web/alpine-shell.html) | 同一个 shell，不带内核，反应更快 | `` ` `` |
 | [`web/cpm.html`](web/cpm.html) | 1979 年的原版 CP/M 2.2 | `!` |
 | [`web/alpine.html`](web/alpine.html) | 早期实验：双计数器解释器、musl 函数、Linux 内核入口 | |
 
@@ -32,23 +33,28 @@
 
 字体可以规定“看到某几个字形相邻时，把其中一个换成别的”，这本来用于连字。SURI 把处理器状态、寄存器和内存都写成字形，把每条机器指令翻译成一条这样的规则。排版引擎反复套用规则，程序就跑了起来。
 
-机器码来自官方软件包，一个字节都没有改。Alpine 这边只有内核是自己写的替身，792 字节，负责键盘、屏幕和内存。**没有运行 Linux 内核**，也没有文件系统和子进程。
+程序来自官方软件包，机器码一个字节都没有改。运行 Alpine shell 的字体有两个：
 
-原理、证据和走过的弯路见[实验报告](docs/report.html)，设计细节见 [docs/shell.md](docs/shell.md) 和 [docs/cpm.md](docs/cpm.md)。
+- `Linux.ttf` 里是真正的 Linux 内核，用官方源码为一台只存在于字体里的计算机编译。系统调用、文件、`/proc` 和控制台都由内核自己的代码完成。
+- `Alpine.ttf` 用 792 字节的替身代替内核，只管键盘、屏幕和内存，没有文件。
+
+原理、证据和走过的弯路见[实验报告](docs/report.html)，设计细节见 [docs/linux.md](docs/linux.md)、[docs/shell.md](docs/shell.md) 和 [docs/cpm.md](docs/cpm.md)。
 
 ## 验证
 
-| | Alpine | CP/M |
-|---|---|---|
-| 与独立模拟器逐条对照的指令 | 643,284 | 189,697 |
-| 画面与参考机一致的会话 | 110 / 111，另 1 个过长被截断 | 39 / 39 |
-| 算错的会话 | 0 | 0 |
-| Chrome 159、Firefox 162 从截图像素读出的画面 | 各 9 / 9 | 各 6 / 6 |
+| | Linux | Alpine | CP/M |
+|---|---|---|---|
+| 与独立模拟器逐条对照的指令 | 558,664 | 643,284 | 189,697 |
+| 逐种单独测试过的指令编码 | 31,964 / 32,053 | | |
+| 画面与参考机一致的会话 | 309 / 323，另 11 个过长被截断，3 个停下并显示标记 | 110 / 111，另 1 个过长被截断 | 39 / 39 |
+| 算错的会话 | 0 | 0 | 0 |
+| Chrome 159、Firefox 162 从截图像素读出的画面 | 各 9 / 9 | 各 9 / 9 | 各 6 / 6 |
 
 ## 限制
 
-- 字体没有记忆，每按一个键都从头重放整个会话。简单命令约需一两秒。
-- 浏览器限制一次排版的运算量，页面能跑完约 16 万条指令的会话。
+- 字体没有记忆，每按一个键都从头重放整个会话。简单命令约需一两秒，带内核的约需两到六秒。
+- 浏览器限制一次排版的运算量，页面能跑完约 10 万到 16 万条指令的会话，Chrome 可以更长。
+- 只有一个进程，不能用外部命令、管道和 `$(...)`。
 - 遇到字体里没有的代码或数据，机器会停下并显示 `?`，不会给出错误结果。
 - 只在 Linux 上的 Chrome 与 Firefox 验证过。
 
@@ -59,7 +65,7 @@
 | [`fonts/`](fonts) | 成品字体，`fonts/experiments/` 是只供实验用的小字体 |
 | [`web/`](web) | 离线页面，每个都是内嵌字体的单个文件 |
 | [`src/`](src) | 翻译器、字体生成器和参考机 |
-| [`experiments/`](experiments) | 17 个实验及其[说明](experiments/README.md) |
+| [`experiments/`](experiments) | 19 个实验及其[说明](experiments/README.md) |
 | [`results/`](results) | 实验结果（JSON） |
 | [`tests/`](tests) | 浏览器测试和测量工具 |
 | [`docs/`](docs) | 报告与设计文档 |
@@ -72,6 +78,8 @@
 
 ```sh
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python src/linux_font.py     # fonts/Linux.ttf，第一次需几分钟：要为每种屏宽启动一次内核
+.venv/bin/python src/linux_web.py      # web/linux.html
 .venv/bin/python src/shell_font.py     # fonts/Alpine.ttf，约一分钟
 .venv/bin/python src/shell_web.py      # web/alpine-shell.html
 .venv/bin/python src/cpm_font.py       # fonts/CPM.ttf
@@ -90,6 +98,7 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 | 文件 | 许可证 | 原因 |
 |---|---|---|
+| `fonts/Linux.ttf`、`web/linux.html` | GPL-2.0-only | 含有 Linux 内核与 BusyBox |
 | `fonts/Alpine.ttf`、`web/alpine-shell.html` | GPL-2.0-only | 含有 BusyBox |
 | `fonts/KernelEntry.ttf`、`fonts/EarlyBoot.ttf`、`web/alpine.html`、`data/alpine-*.json` | GPL-2.0-only | 含有 Linux 内核代码片段 |
 | `fonts/CPM.ttf`、`web/cpm.html` | [DRDOS, Inc. 的授权](LICENSES/LicenseRef-CPM.txt) | 含有 CP/M 2.2 |
