@@ -28,7 +28,7 @@ from arm_user import BUSYBOX, LDSO_BASE, MUSL
 from cost import characters, measure
 from engine import RESULTS, ROOT, digest, save_json, version
 from gm import Shaper
-from gmarm import ENTER, ORDER, PAGE, PAGES, ROWS, FontArm
+from gmarm import COLUMNS, ENTER, ORDER, PAGE, PAGES, ROWS, FontArm
 from shell_font import BEHIND, FONT, HEAP, Words, layout, machine, text_for
 from shell_survey import SESSIONS, ready
 
@@ -65,7 +65,8 @@ def guest(keys):
 
 
 def origin(start):
-    return ready() if start == 0 else after_linking()
+    """start: a screen width, or "entry" for the entry point of busybox."""
+    return after_linking() if start == "entry" else ready(start)
 
 
 @lru_cache(1)
@@ -306,6 +307,16 @@ def session(job):
                 seconds=round(time.time() - begin, 2))
 
 
+def wrapped(job):
+    """What the reference prints on a screen of another width: the same text, broken elsewhere."""
+    columns, keys = job
+    m = Reference(guest(keys), ready(columns))
+    assert m.run() == "waiting for a key"
+    text = bytes(m.screen).decode()
+    assert max(map(len, text.split("\n"))) <= columns, (columns, keys)
+    return text.replace("\n", "")
+
+
 def attempt(job):
     try:
         return window(job)
@@ -413,6 +424,8 @@ HELD_OUT = [
     "exit 3`",
 ]
 STOPS = ["printf '%e\\n' 1.5`echo after`"]                    # needs floating point, which the font does not have
+LONG = "echo The quick brown fox jumps over the lazy dog and does not stop running at the edge`"
+WIDTHS = [(32, LONG), (48, "help`"), (64, LONG), (112, "echo " + "0123456789" * 21 + "`")]       # screens of other widths
 PADDING = 32000                                             # what the web page supplies
 
 
@@ -422,8 +435,11 @@ def main():
     template()
     keys = ["", *UNSEEN, *HELD_OUT, *SURVEYED]
     assert len(set(keys)) == len(keys), "a session counts once, and in one group"
-    jobs = [(0, k, PADDING) for k in keys] + [(1, "", PADDING), (1, "echo started from the entry point`", PADDING)]
+    jobs = [(80, k, PADDING) for k in keys] + [(n, k, PADDING) for n, k in WIDTHS]
+    jobs += [("entry", "", PADDING), ("entry", "echo started from the entry point`", PADDING)]
     with pool() as workers:
+        for k in {k for _, k in WIDTHS} - {"help`"}:                # help breaks its lines with tabs, which depend on the column
+            assert len(set(workers.map(wrapped, [(n, k) for n in COLUMNS]))) == 1, k
         whole = list(workers.map(session, jobs))
         for r in whole:
             if r["result"] != "equal":
@@ -431,20 +447,21 @@ def main():
         count = lambda result, only=None: sum(r["result"] == result and (only is None or r["keys"] in only) for r in whole)
         print(f"{len(whole)} sessions: {count('equal')} equal, {count('cut short')} cut short, {count('wrong')} wrong. "
               f"{len(HELD_OUT)} held out: {count('equal', HELD_OUT)} equal, {count('wrong', HELD_OUT)} wrong. {time.time() - begin:.0f} s", flush=True)
-        records = list(workers.map(record, [(0, k, SPAN, 10_000_000) for k in FOLLOWED] + [(1, "", SPAN, 10_000_000)]))
+        records = list(workers.map(record, [(80, k, SPAN, 10_000_000) for k in FOLLOWED] + [(32, LONG, SPAN, 10_000_000), ("entry", "", SPAN, 10_000_000)]))
         windows = [w for r in records for w in r[0]] + searches()
         steps, states, seen = 0, 0, set()
         for r in workers.map(window, windows):
             steps, states, seen = steps + r[0], states + r[1], seen | r[2]
     assert steps == sum(w[3] for w in windows) >= sum(r[1] for r in records)
-    stopped = [session((0, k, PADDING)) for k in STOPS]
+    stopped = [session((80, k, PADDING)) for k in STOPS]
     for r in stopped:           # a visible mark, and nothing wrong in front of it
         assert r["ok"] and r["screen"][-1] == "\u2717" and r["want"].startswith(r["screen"][:-1]), r["screen"]
     print(f"{steps:,} instructions followed, {states:,} states equal in every register and word, {len(seen):,} distinct, {time.time() - begin:.0f} s", flush=True)
     rows = []
     for (start, keys, _), r, (ok, operations, _, ms) in zip(jobs, whole, measure(FONT, [text_for(k, 500000, s) for s, k, _ in jobs])):
         assert ok
-        rows.append(dict(keys=keys, start=("prompt", "entry point of busybox")[start], surveyed=keys in SURVEYED, held_out=keys in HELD_OUT, followed=start == 1 and not keys or keys in FOLLOWED,
+        rows.append(dict(keys=keys, start="entry point of busybox" if start == "entry" else "prompt", columns=80 if start == "entry" else start,
+                         surveyed=keys in SURVEYED, held_out=keys in HELD_OUT, followed=(start, keys) in (("entry", ""), (32, LONG)) or keys in FOLLOWED,
                          instructions=r["instructions"], operations=operations, characters=characters(operations), fits_firefox=characters(operations) <= PADDING,
                          milliseconds=ms, ends=r["reference"], result=r["result"], screen=r["screen"]))
     done = [r for r in rows if r["result"] == "equal" and r["fits_firefox"]]
@@ -472,7 +489,7 @@ if __name__ == "__main__":
     first, count = (int(x) for x in [*sys.argv[2:], "0", "1000"][:2]) if len(sys.argv) != 3 else (int(sys.argv[2]), 1000)
     template()
     print(f"template {time.time() - begin:.1f} s", flush=True)
-    jobs, total, why = record((0, sys.argv[1], SPAN, 10_000_000))
+    jobs, total, why = record((80, sys.argv[1], SPAN, 10_000_000))
     jobs = jobs[first:first + count]
     print(f"{total:,} instructions, {why}, {len(jobs)} windows, {time.time() - begin:.1f} s", flush=True)
     steps, states, seen = 0, 0, set()

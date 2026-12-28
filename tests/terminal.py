@@ -52,11 +52,11 @@ def check(page, shipped, typed, expect, rows, timeout=150):
 
 def cpm():
     import cpm as guest
-    from cpm_web import SHIPPED, ROWS
+    from cpm_web import SHIPPED, ROWS, WIDTH
     from exp15_cpm import expected_screen
 
     def expect(keys):
-        cpu = guest.machine(keys.replace("!", "\r").encode())
+        cpu = guest.machine(keys.replace("!", "\r").encode(), columns=WIDTH)
         assert guest.run(cpu) == "waiting for a key"
         return expected_screen(cpu.ports.screen)
     return check(ROOT / "web/cpm.html", SHIPPED, ["DIR!", "USER 1!dir!nosuch!", "TYPE HOW.TXT!", "", "DIR   HO\nW.*!"], expect, ROWS)
@@ -66,15 +66,15 @@ def shell():
     from arm_guest import Reference
     from exp16_shell import expected_screen, guest
     from shell_survey import ready
-    from shell_web import SHIPPED, ROWS
+    from shell_web import SHIPPED, ROWS, WIDTH
 
     def expect(keys):
-        ref = Reference(guest(keys), ready())
+        ref = Reference(guest(keys), ready(WIDTH))
         assert ref.run() == "waiting for a key"
         return expected_screen(ref.screen)
     return check(ROOT / "web/alpine-shell.html", SHIPPED,
                  ["echo typed here`", "f() { echo got $1; }`f 5`", "nosuch`echo $?`", "", "for i in 1 2 3; do echo $((i*i)); done`",
-                  "umask 022; umask; ulimit -n`", "printf '%5.2s|%-5d|%05x|%o|%c|%%\\n' abc 42 255 8 z`"], expect, ROWS)
+                  "echo The quick brown fox jumps over the lazy dog and does not stop at the edge`", "umask 022; umask; ulimit -n`", "printf '%5.2s|%-5d|%05x|%o|%c|%%\\n' abc 42 255 8 z`"], expect, ROWS)
 
 
 if __name__ == "__main__":

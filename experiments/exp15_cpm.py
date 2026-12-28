@@ -21,7 +21,7 @@ import cpm
 from cost import characters, measure
 from cpm_font import FONT, SURVEY, layout, machine, text_for
 from engine import RESULTS, ROOT, digest, save_json, version
-from gm import Shaper
+from gm import COLUMNS, Shaper
 from gm8080 import Font8080
 
 SPAN = 8000
@@ -147,17 +147,18 @@ def window(job):
     return keys, count, set(follow.log)
 
 
-def session(keys, padding=3000):
+def session(keys, padding=3000, columns=80):
     """The shipped build, start to finish. Compare what is on the screen."""
-    font, cpu = machine(), cpm.machine(guest(keys))
+    font, cpu = machine(), cpm.machine(guest(keys), columns=columns)
     why = cpm.run(cpu)
     shaper = Shaper(FONT)
     start = time.time()
     try:
-        ok, glyphs, _ = shaper.shape(text_for(keys, padding))
+        ok, glyphs, _ = shaper.shape(text_for(keys, padding, columns))
     finally:
         shaper.close()
     shown, want = font.screen(glyphs), expected_screen(cpu.ports.screen)
+    assert max(map(len, want.split("\n"))) <= columns + 1        # the cursor may stand behind the last column
     # The last IN found no key, so it does not count as executed.
     return dict(keys=keys, ok=ok, instructions=cpu.steps - 1, reference=why, same=shown == want, screen=shown, want=want,
                 seconds=round(time.time() - start, 2))
@@ -171,9 +172,18 @@ UNSEEN = ["", "TYPE RIGHTS.TXT!", "dir *.txt!type how.txt!", "DIR ????????.T*!",
           "DIR!TYPE README.TXT!USER 1!DIR!USER 0!TYPE HOW.TXT!"]
 
 
+# Screens of other widths. The two keys that wrap must show the same text everywhere, broken elsewhere.
+WIDTHS = [(n, k) for n in COLUMNS for k in ("DIR!TYPE HOW.TXT!", UNSEEN[8])]
+
+
 def main(sessions):
     start = time.time()
     with ProcessPoolExecutor(WORKERS) as pool:
+        texts = {}
+        for (n, k), r in zip(WIDTHS, pool.map(session, [k for _, k in WIDTHS], [3000] * len(WIDTHS), [n for n, _ in WIDTHS])):
+            assert r["ok"] and r["same"], (n, r["screen"], r["want"])
+            texts.setdefault(k, set()).add(r["screen"].replace("\n", "").replace("\u2588", "").rstrip())
+        assert all(len(t) == 1 for t in texts.values()), texts
         whole = list(pool.map(session, sessions, chunksize=2))
         for r in whole:
             if not (r["ok"] and r["same"] and r["reference"] == "waiting for a key"):
@@ -198,10 +208,10 @@ def main(sessions):
         rows.append(dict(keys=r["keys"], surveyed=r["keys"] in SURVEYED, instructions=r["instructions"], operations=operations,
                          characters=characters(operations), milliseconds=ms, screen=r["screen"]))
     print(f"{checked:,} instructions followed, equal in every register and byte; {len(seen):,} distinct; "
-          f"{len(rows)} screens equal; {time.time() - start:.0f} s")
+          f"{len(rows)} screens equal, and {len(WIDTHS)} at {len(COLUMNS)} widths; {time.time() - start:.0f} s")
     return dict(font_sha256=digest(FONT), font_bytes=FONT.stat().st_size, system_sha256=sha256(cpm.system()).hexdigest(),
                 library=version, reference="src/i8080.py", instructions_followed=checked, distinct_instructions=len(seen),
-                translated_instructions=len(machine().addresses), boot_instructions=boot, sessions=rows)
+                translated_instructions=len(machine().addresses), boot_instructions=boot, widths=list(COLUMNS), screens_at_other_widths=len(WIDTHS), sessions=rows)
 
 
 if __name__ == "__main__":

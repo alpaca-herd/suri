@@ -5,13 +5,16 @@ the CPM.SYS file of the Unofficial CP/M Web Site's cpm22-b.zip. They already sit
 final address, DC00h. The BIOS below is ours: every CP/M machine has its own.
 """
 from hashlib import sha256
+import urllib.request
+from zipfile import ZipFile
 
-from alpine import CACHE
+from alpine import CACHE, require_digest
 from asm8080 import assemble
 from i8080 import CPU, Halt
 
-SOURCE = CACHE / "os/cpm/b"
-SYSTEM_SHA = None  # set below, checked on load
+ARCHIVE = CACHE / "os/cpm/cpm22-b.zip"
+URL = "http://www.cpm.z80.de/download/cpm22-b.zip"
+SHA256 = "88735cca77e786505f53a63746ddbc5ca221eda79fd822fde5dc9f00a5bfba6f"
 CCP, BDOS, BIOS = 0xdc00, 0xe400, 0xf200
 SECTOR, SPT, BLOCK, BLOCKS, ENTRIES = 128, 32, 1024, 64, 32
 # Ports of the virtual hardware. Everything else about the machine is plain 8080 code.
@@ -70,9 +73,30 @@ CONST:  XRA A           ; the typist waits for a prompt, so never a pending key
         RET
 CONIN:  IN {KEYBOARD}
         RET
-CONOUT: MOV A,C
+CONOUT: PUSH H          ; a line that is too long goes on in the next row
+        LXI H,COLUMN
+        MOV A,C
+        CPI 32
+        JC CTRL
+        LDA WIDTH
+        CMP M
+        JNZ FITS
+        MVI A,13
         OUT {CONSOLE}
+        MVI A,10
+        OUT {CONSOLE}
+        MVI M,0
+FITS:   INR M
+        JMP SHOWC
+CTRL:   CPI 13
+        JNZ SHOWC
+        MVI M,0
+SHOWC:  MOV A,C
+        OUT {CONSOLE}
+        POP H
         RET
+COLUMN: DB 0
+WIDTH:  DB 80
 READER: MVI A,1AH
         RET
 NONE:   XRA A
@@ -123,7 +147,13 @@ DIRBUF: DS 128
 
 
 def system():
-    raw = (SOURCE / "CPM.SYS").read_bytes()[:BIOS - CCP]
+    if not ARCHIVE.exists():
+        ARCHIVE.parent.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(URL, timeout=60) as response:
+            ARCHIVE.write_bytes(response.read())
+    require_digest(sha256(ARCHIVE.read_bytes()).hexdigest(), SHA256)
+    with ZipFile(ARCHIVE) as files:
+        raw = files.read("CPM.SYS")[:BIOS - CCP]
     assert raw[:3] == b"\xc3\x5c\xdf" and raw[0x806:0x809] == b"\xc3\x11\xe4" and b"DIGITAL RESEARCH" in raw[:0x40]
     return raw
 
@@ -219,11 +249,12 @@ class Ports:
         raise ValueError(f"IN {port:#x} at {cpu.pc:#x}")
 
 
-def machine(keys, image=None):
+def machine(keys, image=None, columns=80):
     cpu = CPU(ports=Ports(keys, image if image is not None else disk(files())))
-    raw, (code, _) = system(), bios()
+    raw, (code, symbols) = system(), bios()
     cpu.m[CCP:CCP + len(raw)] = raw
     cpu.m[BIOS:BIOS + len(code)] = code
+    cpu.m[symbols["WIDTH"]] = columns
     cpu.pc = BIOS
     return cpu
 

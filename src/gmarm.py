@@ -37,7 +37,7 @@ from copy import copy
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
 
 from arm_flow import LR, PC, SP, branch, is_call, service, writes_pc
-from gm import Machine
+from gm import COLUMNS, Machine
 import otl
 import pixels
 
@@ -46,7 +46,8 @@ TP = 16                     # the thread pointer, kept like a register
 LANES = (1, 0, 2, 3)        # tape order of the bytes of T: address dispatch starts at byte 1
 THANDLE = {1: "T", 0: "T0", 2: "T2", 3: "T3"}
 ROWS, CELL, LINE, EM, DOT = 50, 192, 320, 320, 32
-STARTS, PAD, SCRIPTS = "\u00a7\u00b6", "\u00b7", "\u0391\u3042"
+STARTS = {**COLUMNS, "entry": "\u00b6"}       # at the first prompt on a screen of that width, or at the entry point
+PAD, SCRIPTS = "\u00b7", "\u0391\u3042"
 ENTER = "`"
 PAGE, PAGES = 16, 16        # words per page, pages per group. At most 58 groups: a rule sees 64 positions
 SHARE = 4                   # neighbouring 256-byte address ranges that share a dispatch lookup
@@ -1563,14 +1564,14 @@ class FontArm(Machine):
         self.define("DROP.2", otl.multiple({self.junk: []}))
         self.define("FILL", otl.multiple({self.anchor: [self.anchor, *[self.junk] * 60 * JUNK]}))
         rounds = [otl.context(self.run, [], [(0, self["STEP" if self.single else "RUN"])]), otl.context([self.junk], [], [(0, self["DROP.1"]), (0, self["DROP.2"])])]
-        top = [(0, None, [otl.multiple({b: self.initial_run(s) for b, s in zip(self.begin, self.starts)})]),
+        top = [(0, None, [otl.multiple({b: self.initial_run(s)}) for b, s in zip(self.begin, self.starts)]),
                (0x106, None, rounds[:1] if self.single else rounds),                        # skips everything that STEP does not see
                (0x106, None, [otl.chain([self.anchor], ahead=[self.run], records=[(0, self["FILL"])])]),      # only while it runs
                (0, self.marks([*rows, *broken]), finish),
                (0, None, [otl.multiple({g: [] for g in part}) for part in chunks(hidden, 8000)])]
         order = [0, *([1] * self.rounds if self.single else [1, 2] * self.rounds), 3, 4]
         cmap = {**{ord(c): self.void for c in SCRIPTS}, 0xa0: self.key + 32, ord(PAD): self.pad,
-                **{ord(c): g for c, g in zip(STARTS, self.begin)}, **{c: self.key + c for c in range(32, 127)}}
+                **{ord(c): g for c, g in zip(STARTS.values(), self.begin)}, **{c: self.key + c for c in range(32, 127)}}
         moves = {self.base["CR"] + c: -CELL * c for c in range(1, 128)}
         gpos = otl.layout([(0, None, [otl.adjust(moves)])], [0], ("dist", [0]), extension=9)
         return self.font(path, family, cmap, top, order, self.draw if outlines else lambda names: {}, gpos=gpos, em=EM)

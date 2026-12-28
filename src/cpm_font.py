@@ -4,10 +4,15 @@ from functools import lru_cache
 
 import cpm
 from engine import FONTS
-from gm8080 import Font8080, PAD, START, reach
+from gm import COLUMNS
+from gm8080 import Font8080, PAD, reach
 from i8080 import Halt
 
 FONT = FONTS / "CPM.ttf"
+CREDITS = dict(
+    copyright="CP/M 2.2: Copyright (c) 1979 Digital Research. Everything else: Copyright (c) 2026 professor-lee.",
+    licenseDescription="CP/M 2.2 may be used, distributed, modified and enhanced under the right granted by DRDOS, Inc. on 7 July 2022, "
+    "see http://www.cpm.z80.de/license.html. Everything else is under the MIT License.")
 SYSTEM = range(cpm.CCP, 0x10000)
 # Page zero jump vectors. The BIOS writes them once, and code runs through them.
 VECTORS = {0: 0xc3, 1: 3, 2: cpm.BIOS >> 8, 5: 0xc3, 6: 6, 7: cpm.BDOS >> 8}
@@ -79,7 +84,7 @@ def layout():
     # Whole data areas, not only the bytes that the survey happened to write: command line
     # buffer, CCP and BDOS variables and stacks. A miss would stop the machine visibly.
     areas = [(8, 0x100), (cpm.CCP + 6, cpm.CCP + 0x8c), (0xe39b, 0xe400), (0xe70a, 0xe747), (0xf1ac, 0xf200)]
-    ram = (written | {a for lo, hi in areas for a in range(lo, hi)}) - set(VECTORS) - fixed
+    ram = (written | {a for lo, hi in areas for a in range(lo, hi)} | {symbols["WIDTH"]}) - set(VECTORS) - fixed
     assert not ram & occupied, "data area overlaps code"
     ordered = sorted(ram, key=lambda a: (-use[a], a))
     size = 58
@@ -93,17 +98,20 @@ def layout():
     ports = dict(names={cpm.CONSOLE: "CONSOLE", cpm.KEYBOARD: "KEYBOARD", cpm.TRACK: "TK", cpm.SECT: "SC", cpm.DMA_LO: "DL",
                         cpm.DMA_HI: "DH", cpm.DISK: "DISK", cpm.SYSLOAD: "RELOAD"},
                  disk=cpm.disk(cpm.files()), spt=cpm.SPT, buffers=buffers, reload=reload)
-    return dict(code=code, start=cpm.BIOS, rom=rom, locked=set(VECTORS), pages=pages, initial=initial, ports=ports)
+    return dict(code=code, start=cpm.BIOS, rom=rom, locked=set(VECTORS), pages=pages, initial=initial, ports=ports,
+                variants=[{symbols["WIDTH"]: n} for n in COLUMNS])
 
 
 @lru_cache(None)
 def machine():
-    return Font8080(**layout())
+    font = Font8080(**layout())
+    font.credits = CREDITS
+    return font
 
 
-def text_for(keys, padding):
+def text_for(keys, padding, columns=80):
     """Keys as typed, with ! for Enter, then inert characters that raise the work budget."""
-    return START + keys + PAD * padding
+    return COLUMNS[columns] + keys + PAD * padding
 
 
 if __name__ == "__main__":

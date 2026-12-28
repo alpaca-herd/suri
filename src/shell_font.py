@@ -8,10 +8,19 @@ from arm_flow import Flow, referenced
 from arm_guest import KERNEL, after_linking, kernel
 from arm_user import BUSYBOX, EXE_BASE, LDSO_BASE, MUSL, Image
 from engine import FONTS
-from gmarm import PAD, STARTS, FontArm
+from gmarm import COLUMNS, PAD, STARTS, FontArm
 from shell_survey import ready, survey
 
 FONT = FONTS / "Alpine.ttf"
+CREDITS = dict(
+    copyright="BusyBox is copyrighted by many authors between 1998-2015. "
+    "musl: Copyright (c) 2005-2020 Rich Felker, et al. Everything else: Copyright (c) 2026 professor-lee.",
+    licenseDescription="This font contains BusyBox 1.38.0-r9 of Alpine Linux 3.25.1 (armhf), translated to glyph substitution rules. "
+    "As a whole it is under the GNU General Public License, version 2 only. It comes with no warranty. "
+    "Source code: https://busybox.net/downloads/busybox-1.38.0.tar.bz2 with the build recipe and patches of "
+    "https://gitlab.alpinelinux.org/alpine/aports/-/tree/670c4c332e98ff2e88db95867c088c82161d1cf5/main/busybox. "
+    "It also contains musl 1.2.6-r7 under the MIT License.",
+    licenseInfoURL="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html")
 BUILTINS = 0x107aac, 43     # ash's table of (name, function), found by its strings
 STACK = 0x3e0000            # lowest address the stack may reach
 BEHIND = 60                 # the oldest stack words lie behind all other memory: commands do not use them
@@ -61,7 +70,8 @@ def constants(image, code, word):
 
 @lru_cache(None)
 def layout():
-    linked, prompt = after_linking(), ready()
+    linked, prompts = after_linking(), {n: ready(n) for n in COLUMNS}
+    prompt = prompts[80]
     exe, libc = images()
     memory = linked["memory"]
     code_bytes, names = kernel()
@@ -102,6 +112,7 @@ def layout():
     # Not only what the survey touched: all variables of both programs, and all constants their code refers to.
     writes |= {a for image in (exe, libc) for lo, hi in span(image, ".data", ".bss") for a in range(lo & ~3, hi, 4)}
     writes |= set(range(*HEAP, 4))
+    writes |= set(range(names["state"], names["state"] + 16, 4))         # the kernel's variables, one of them is the width
     pages = {w >> 8 for w in writes if w < STACK}
     ram = {a for p in pages for a in range(p << 8, (p << 8) + 256, 4) if a in writes or not text.inside(a)}
     limits = [(s[0], s[0] + s[2]) for image in (exe, libc) for s in image.segments]
@@ -115,7 +126,7 @@ def layout():
     words = sorted(ram, key=lambda w: (-heat[w], w))
     pointers = {v for v in [*rom.values(), *(struct.unpack_from("<I", prompt["memory"], a)[0] for a in words)] if v in code}
     starts = []
-    for s in (prompt, linked):
+    for s in (*prompts.values(), linked):
         sp = s["registers"][13]
         stack = list(struct.unpack_from(f"<{(bottom - sp) // 4}I", s["memory"], sp))
         starts.append(dict(pc=s["pc"], registers=dict(enumerate(s["registers"])), flags=s["flags"], tls=s["tls"], klr=s["klr"],
@@ -126,10 +137,12 @@ def layout():
 
 @lru_cache(None)
 def machine():
-    return FontArm(**layout()[0])
+    font = FontArm(**layout()[0])
+    font.credits = CREDITS
+    return font
 
 
-def text_for(keys, padding, start=0):
+def text_for(keys, padding, start=80):
     """Keys as typed, with ENTER for the Enter key, then inert characters that raise the work budget."""
     return STARTS[start] + keys + PAD * padding
 

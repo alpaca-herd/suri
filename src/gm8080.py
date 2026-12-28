@@ -9,7 +9,7 @@ from operator import itemgetter
 
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
 
-from gm import Machine
+from gm import COLUMNS, Machine
 from i8080 import AC, CY, SZP
 import otl
 import pixels
@@ -19,7 +19,7 @@ AT = {n: i for i, n in enumerate(NEAR)}
 REG = "BCDEHLMA"
 PAIR = {0: ("B", "C"), 1: ("D", "E"), 2: ("H", "L"), 3: ("SH", "SL"), "W": ("WH", "WL")}
 ROWS, CELL, LINE, EM = 40, 384, 640, 640
-START, PAD = "\u00a7", "\u00b7"   # section sign, middle dot
+PAD = "\u00b7"                    # middle dot
 # Two letters of two scripts, drawn as nothing. After an edit Chrome reuses old shaping results
 # for text around the change, unless the paragraph mixes scripts. Then it shapes all of it.
 SCRIPTS = "\u0391\u3042"
@@ -61,15 +61,16 @@ def reach(memory, entries, inside):
 
 
 class Font8080(Machine):
-    def __init__(self, *, code, start, rom, locked, pages, initial, ports, rounds=64, single=False,
+    def __init__(self, *, code, start, rom, locked, pages, initial, ports, variants=({},), rounds=64, single=False,
                  resume=None):
         """code: {address: bytes}. rom: {address: byte}. locked: addresses that only accept
         their fixed content. pages: [[address, ...], ...] in tape order. initial: RAM bytes.
+        variants: changes to the initial bytes, one dictionary per start character.
         rounds: top-level repeats of RUN, each good for at least 60 printed characters.
         single: run one instruction per top-level lookup, so that a test can look in between.
         resume: near cell values to start from instead of a cold machine."""
         super().__init__(1 + rounds + 2)
-        self.rounds, self.ports, self.pages, self.initial = rounds, ports, pages, initial
+        self.rounds, self.ports, self.pages, self.initial, self.variants = rounds, ports, pages, initial, variants
         self.single, self.resume = single, resume or {}
         self.code, self.rom, self.locked = code, rom, locked
         self.where = {a: (k, i) for k, p in enumerate(pages) for i, a in enumerate(p)}
@@ -83,7 +84,7 @@ class Font8080(Machine):
         self.dsk, self.dskf = self.glyphs("DSK"), self.glyphs("DSKF")
         self.page, self.chosen = self.glyphs("P"), self.glyphs("PX")
         self.key, self.eaten = self.glyphs("KEY", 128), self.glyphs("EATEN")
-        self.begin, self.slot, self.back = self.glyphs("BEGIN"), self.glyphs("SLOT"), self.glyphs("BACK")
+        self.begin, self.slot, self.back = [self.glyphs("BEGIN") for _ in variants], self.glyphs("SLOT"), self.glyphs("BACK")
         self.shape = self.glyphs("SHAPE", 128)
         self.stops = {n: self.glyphs(n) for n in ("WAIT", "HALT", "FAULT", "BADPC", "BADDISK")}
         self.cursor, self.failed = self.glyphs("CURSOR", ROWS), self.glyphs("ERROR", ROWS)
@@ -510,13 +511,13 @@ class Font8080(Machine):
         self.tree("RUN", self.run, "STEP", 4, printed)
 
     # --- the finished font
-    def initial_run(self):
+    def initial_run(self, changes):
         near = {n: self.digit(n, 0) for n in NEAR if n in self.base}
         near.update(STATE=self.state(self.start), BUS=self.bus, DSK=self.dsk, F=self.digit("F", 2), Q=self.blank["Q"])
         near.update({n: self.digit(n, v) for n, v in self.resume.items()})
         out = [*(near[n] for n in NEAR), self.fence, self.fence]
         for p in self.pages:
-            out += [self.page, *(self.digit("M", self.initial.get(a, 0)) for a in p)]
+            out += [self.page, *(self.digit("M", changes.get(a, self.initial.get(a, 0))) for a in p)]
         return [*out, self.wall, self.wall]
 
     def draw(self, names):
@@ -558,14 +559,14 @@ class Font8080(Machine):
         # Padding stays, as zero-width glyphs. Deleting it would leave Firefox with one ligature of
         # thousands of characters, which it handles in quadratic time.
         hidden = [g for g in range(1, self.count) if g not in self.bases and g != self.pad]
-        top = [(0, None, [otl.multiple({self.begin: self.initial_run()})]),
+        top = [(0, None, [otl.multiple({b: self.initial_run(v)}) for b, v in zip(self.begin, self.variants)]),
                (0, None, [otl.context(self.run, [], [(0, self["STEP" if self.single else "RUN"])])]),
                (0, self.marks(list(rows)), finish),
                (0, None, [otl.multiple({g: [] for g in hidden})])]
         order = [0, *[1] * self.rounds, 2, 3]
         void = self.glyphs("VOID")
         self.bases.add(void)
-        cmap = {**{ord(c): void for c in SCRIPTS}, 0xa0: self.key + 32, ord(START): self.begin, ord(PAD): self.pad, **{c: self.key + c for c in range(32, 127)}}
+        cmap = {**{ord(c): void for c in SCRIPTS}, 0xa0: self.key + 32, **{ord(c): b for c, b in zip(COLUMNS.values(), self.begin)}, ord(PAD): self.pad, **{c: self.key + c for c in range(32, 127)}}
         moves = {self.base["CR"] + c: max(-CELL * c, -32768) for c in range(1, 128)}
         moves[self.back] = -CELL
         gpos = otl.layout([(0, None, [otl.adjust(moves)])], [0], ("dist", [0]), extension=9)

@@ -1,10 +1,10 @@
 """web/cpm.html: the original CP/M 2.2 on one editable line of text."""
-from cpm_font import FONT, PAD, START
+from cpm_font import FONT, PAD
 from gm8080 import SCRIPTS
 from terminal_web import WEB, page
 
 PADDING = 16000   # 4096 operations per character in shipping browsers, 32760 at most in Firefox
-ROWS = 24
+ROWS, WIDTH = 24, 64
 SHIPPED = "DIR!TYPE README.TXT!"
 NOTES = """
 <p class="hint">点一下屏幕，直接打字修改命令。<kbd>!</kbd> 代表回车键。改动后整台机器从冷启动重新跑一遍。</p>
@@ -21,10 +21,13 @@ NOTES = """
 """
 
 
+RIGHTS = "<p>CP/M 之外的部分由 professor-lee 编写，以 MIT 许可证发布。</p>"
+
+
 def build():
     return page(WEB / "cpm.html", font=FONT, title="装在字体里的 CP/M 2.2", typed=SHIPPED,
-                lead="一行可编辑的文字，一个字体，没有脚本。", start=START, padding=PAD * PADDING + SCRIPTS, rows=ROWS,
-                label="CP/M 命令，用感叹号代替回车", notes=NOTES)
+                lead="一行可编辑的文字，一个字体，没有脚本。", columns=WIDTH, padding=PAD * PADDING + SCRIPTS, rows=ROWS,
+                label="CP/M 命令，用感叹号代替回车", notes=NOTES, rights=RIGHTS, texts=["LICENSES/LicenseRef-CPM.txt", "LICENSE"])
 
 
 if __name__ == "__main__":

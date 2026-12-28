@@ -1,11 +1,11 @@
 """web/alpine-shell.html: the official Alpine busybox shell on one editable line of text."""
-from gmarm import PAD, SCRIPTS, STARTS
+from gmarm import PAD, SCRIPTS
 from shell_font import FONT
 from terminal_web import WEB, page
 
 # Firefox shapes at most 32760 characters at once, and each one is worth 4096 operations.
 PADDING = 32000
-ROWS = 24
+ROWS, WIDTH = 24, 64
 SHIPPED = "x=Alpine; echo Hello from $x, $((6*7))`"
 NOTES = """
 <p class="hint">点一下屏幕，直接打字修改命令。<kbd>`</kbd>（反引号）代表回车键。每次改动都会从提示符处重新执行整行，简单命令约需一两秒，循环多的可达五秒。</p>
@@ -22,10 +22,17 @@ NOTES = """
 """
 
 
+RIGHTS = """
+<p>这个文件含有 BusyBox，因此整体以 GNU 通用公共许可证第 2 版（GPL-2.0-only）发布，不提供任何担保。BusyBox 的作者众多，musl 的作者为 Rich Felker 等人（MIT 许可证），其余部分由 professor-lee 编写。</p>
+<p>BusyBox 源码：<a href="https://busybox.net/downloads/busybox-1.38.0.tar.bz2">busybox-1.38.0.tar.bz2</a>，以及 Alpine 的<a href="https://gitlab.alpinelinux.org/alpine/aports/-/tree/670c4c332e98ff2e88db95867c088c82161d1cf5/main/busybox">构建配方与补丁</a>。</p>
+"""
+
+
 def build():
     return page(WEB / "alpine-shell.html", font=FONT, title="装在字体里的 Alpine shell", typed=SHIPPED,
-                lead="一行可编辑的文字，一个字体，没有脚本。", start=STARTS[0], padding=PAD * PADDING + SCRIPTS, rows=ROWS,
-                label="shell 命令，用反引号代替回车", notes=NOTES)
+                lead="一行可编辑的文字，一个字体，没有脚本。", columns=WIDTH, padding=PAD * PADDING + SCRIPTS, rows=ROWS,
+                label="shell 命令，用反引号代替回车", notes=NOTES, rights=RIGHTS,
+                texts=["LICENSES/GPL-2.0-only.txt", "third_party/musl/COPYRIGHT"])
 
 
 if __name__ == "__main__":

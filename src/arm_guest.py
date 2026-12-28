@@ -78,7 +78,7 @@ class Reference:
         code, names = kernel()
         heap = -(-self.exe.end // PAGE) * PAGE
         self.uc.mem_write(KERNEL, code)
-        self.uc.mem_write(names["state"], struct.pack("<2I", heap, MMAP_BASE))
+        self.uc.mem_write(names["state"], struct.pack("<2I", heap, MMAP_BASE))        # the column and the width keep their initial values
         top, strings = STACK_TOP - 16, {}
         for s in [*ENV, *ARGV]:
             raw = s.encode() + b"\0"
@@ -187,6 +187,14 @@ def after_linking():
         CACHE.mkdir(exist_ok=True)
         path.write_bytes(pickle.dumps(m.snapshot()))
     return pickle.loads(path.read_bytes())
+
+
+def with_columns(state, columns):
+    """The same snapshot on a screen of another width. It must be one that has printed nothing yet."""
+    assert not state["screen"]
+    memory = bytearray(state["memory"])
+    struct.pack_into("<I", memory, kernel()[1]["state"] + 12, columns)
+    return {**state, "memory": bytes(memory)}
 
 
 if __name__ == "__main__":

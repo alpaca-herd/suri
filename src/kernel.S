@@ -60,12 +60,8 @@ done:   pop     {r1, r2, r3, lr}
 write:  sub     r3, r0, #1
         cmp     r3, #1
         bhi     badf
-        mov     r3, r2
-1:      subs    r2, r2, #1
-        ldrbpl  r0, [r1], #1
-        svcpl   #2
-        bpl     1b
-        mov     r0, r3
+        bl      show
+        ldr     r0, [sp, #4]            @ the r2 of the caller: everything was written
         b       done
 badf:   mov     r0, #-9
         b       done
@@ -73,39 +69,82 @@ badf:   mov     r0, #-9
 writev: sub     r3, r0, #1
         cmp     r3, #1
         bhi     badf
-        push    {r4, r5}
+        push    {r4, r5, r6}
         mov     r4, r1
         mov     r5, r2
-        mov     r3, #0
+        mov     r6, #0
 1:      subs    r5, r5, #1
-        bmi     3f
+        bmi     2f
         ldm     r4!, {r1, r2}
-        add     r3, r3, r2
-2:      subs    r2, r2, #1
-        ldrbpl  r0, [r1], #1
-        svcpl   #2
-        bpl     2b
+        add     r6, r6, r2
+        bl      show
         b       1b
-3:      mov     r0, r3
-        pop     {r4, r5}
+2:      mov     r0, r6
+        pop     {r4, r5, r6}
         b       done
+
+@ Shows r2 characters at r1. A line that is too long goes on in the next row, once another character
+@ follows. A tab becomes spaces. Other control characters are dropped, and so is all beyond ASCII.
+show:   push    {r4, r5, r6, lr}
+        ldr     r6, =state
+        ldr     r4, [r6, #8]            @ column
+        ldr     r5, [r6, #12]           @ columns per row
+1:      subs    r2, r2, #1
+        bmi     8f
+        ldrb    r0, [r1], #1
+        sub     r3, r0, #32
+        cmp     r3, #95
+        bhs     3f
+        cmp     r4, r5
+        blo     2f
+        mov     r4, r0
+        mov     r0, #10
+        svc     #2
+        mov     r0, r4
+        mov     r4, #0
+2:      svc     #2
+        add     r4, r4, #1
+        b       1b
+3:      cmp     r0, #10
+        bne     4f
+        svc     #2
+        mov     r4, #0
+        b       1b
+4:      cmp     r0, #9
+        bne     1b
+        mov     r0, #32
+5:      cmp     r4, r5
+        bhs     1b
+        svc     #2
+        add     r4, r4, #1
+        tst     r4, #7
+        bne     5b
+        b       1b
+8:      str     r4, [r6, #8]
+        pop     {r4, r5, r6, pc}
 
 @ Terminal input: one line per call, echoed.
 read:   cmp     r0, #0
         bne     badf
-        mov     r3, #0
-1:      cmp     r3, r2
+        push    {r4, r5}
+        mov     r4, r1
+        add     r5, r1, r2
+1:      cmp     r4, r5
         bhs     2f
         svc     #3
-        svc     #2
-        strb    r0, [r1, r3]
-        add     r3, r3, #1
+        strb    r0, [r4], #1
+        sub     r1, r4, #1
+        mov     r2, #1
+        bl      show
+        ldrb    r0, [r4, #-1]
         cmp     r0, #10
         bne     1b
-2:      mov     r0, r3
+2:      ldr     r0, [sp, #8]            @ the r1 of the caller: where the line begins
+        sub     r0, r4, r0
+        pop     {r4, r5}
         b       done
 
-@ Memory. The heap end and the next free mapping are the kernel's only variables.
+@ Memory.
 brk:    ldr     r1, =state
         ldr     r2, [r1]
         cmp     r0, r2
@@ -160,7 +199,7 @@ known:  .byte   174 / 2, 200 / 2, 198 / 2, 202 / 2, 90 / 2, 124 / 2, 220 / 2, 6 
         .balign 2
 paths:  .hword  5, 322, 33, 195, 196, 197, 12, 0
         .balign 4
-state:  .word   0, 0
+state:  .word   0, 0, 0, 80             @ heap end, next free mapping, column, columns per row
 
 @ The same for signed factors, used for smull. Two's complement needs two corrections.
         .globl  multiply_signed

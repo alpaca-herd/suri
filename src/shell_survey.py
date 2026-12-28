@@ -8,7 +8,7 @@ import pickle
 
 from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UC_MEM_WRITE
 
-from arm_guest import CACHE, Reference, after_linking, kernel
+from arm_guest import CACHE, Reference, after_linking, kernel, with_columns
 
 SESSIONS = [
     "echo hello\necho $((6*7))\npwd\n",
@@ -32,12 +32,13 @@ SESSIONS = [
 ]
 
 
-def ready():
+def ready(columns=80):
     """Snapshot at the first prompt: the shell waits for its first key."""
-    key = sha256(pickle.dumps(after_linking()["memory"])).hexdigest()[:16]
+    linked = with_columns(after_linking(), columns)
+    key = sha256(linked["memory"] + kernel()[0]).hexdigest()[:16]
     path = CACHE / f"ready-{key}.pkl"
     if not path.exists():
-        m = Reference(state=after_linking())
+        m = Reference(state=linked)
         assert m.run() == "waiting for a key"
         path.write_bytes(pickle.dumps(m.snapshot()))
     return pickle.loads(path.read_bytes())

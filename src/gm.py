@@ -21,7 +21,12 @@ import otl
 WIDTH = 256
 
 
+# One start character per screen width, in columns. They belong to no script and are drawn as nothing.
+COLUMNS = {80: "\u00a7", 32: "\u00a1", 40: "\u00a2", 48: "\u00a3", 56: "\u00a4", 64: "\u00a5", 72: "\u00a6", 96: "\u00b0", 112: "\u00b1"}
+
+
 class Machine:
+    credits = {}                    # copyright, licenseDescription, ... for the name table
     """Glyph ids, cells and shared micro-operations. Guest specifics live in subclasses."""
 
     def __init__(self, tops):
@@ -175,7 +180,7 @@ class Machine:
         fb.setupHorizontalMetrics({n: (self.advances.get(i, 0), self.bearing.get(i, 0)) for i, n in enumerate(names)})
         up, down = em * 4 // 5, em // 5
         fb.setupHorizontalHeader(ascent=up, descent=-down)
-        fb.setupNameTable({"familyName": family, "styleName": "Regular"})
+        fb.setupNameTable({"familyName": family, "styleName": "Regular", **self.credits})
         fb.setupOS2(sTypoAscender=up, sTypoDescender=-down, sTypoLineGap=0, usWinAscent=up, usWinDescent=down)
         fb.setupPost(keepGlyphNames=False)
         head = fb.font["head"]
