@@ -1,0 +1,15 @@
+{
+  "table": "GSUB 1.2 with LookupList2",
+  "library": "15.2.0",
+  "browser_revision_accepts": true,
+  "browsers": {
+    "chrome": {
+      "version": "159.0.8154.112",
+      "boots": false
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "boots": true
+    }
+  }
+}

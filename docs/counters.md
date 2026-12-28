@@ -1,6 +1,6 @@
 # 同一字体解释不同程序
 
-[字体](../fonts/Counters.ttf) · [生成器](../src/counter.py) · [独立对照](../src/exp8_programs.py) · [测量](../results/exp8_programs.json)
+[字体](../fonts/Counters.ttf) · [生成器](../src/counter.py) · [独立对照](../experiments/exp8_programs.py) · [测量](../results/exp8_programs.json)
 
 输入一行，以 @ 开头。若干 x、y 分别给出两个自然数 A、B，再给按顺序读取的 0、1 输入流，接程序和时钟。每个点是一次解释器微步，每个 ~ 简写为 32 个同质时钟。程序也可以只用点。字距为零，单一拉丁字形段，开启 calt。示例可直接复制。
 
