@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+	<a href="https://suri.professorlee.work/"><strong>在线体验：suri.professorlee.work</strong></a>
+</p>
+
+<p align="center">
     <img src="docs/evidence/linux.png" alt="Linux 内核与 Alpine Linux 的 shell 在 Chrome 里运行，屏幕由字体算出" width="760">
 </p>
 

@@ -11,6 +11,10 @@
 </p>
 
 <p align="center">
+	<a href="https://suri.professorlee.work/"><strong>Try it online: suri.professorlee.work</strong></a>
+</p>
+
+<p align="center">
     <img src="docs/evidence/linux.png" alt="A Linux kernel with the shell of Alpine Linux in Chrome. The font computed this screen" width="760">
 </p>
 
