@@ -1,0 +1,3 @@
+# Built files. They have no useful diff.
+public/fonts/** binary
+package-lock.json -diff linguist-generated
