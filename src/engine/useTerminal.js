@@ -1,4 +1,5 @@
 import { computed, onScopeDispose, reactive, shallowRef } from 'vue'
+import { Failure, reason, text as message } from '../i18n.js'
 import { PAD, STARTS, TAIL } from '../systems.js'
 
 // Firefox splits a run after 32760 characters, so more padding is useless there. In Chrome a session
@@ -18,8 +19,8 @@ export function useTerminal() {
   const s = reactive({
     system: null,
     loading: false,
-    error: '',
-    notice: null, // { text }, a new object each time
+    error: null, // a text of i18n.js, like the next one
+    notice: null, // a new object each time
     keys: '',
     columns: 80,
     busy: false,
@@ -54,15 +55,15 @@ export function useTerminal() {
       else job.resolve(data.frame)
     }
     worker.onerror = (e) => {
-      s.error = e.message || '绘制线程无法启动'
+      s.error = e.message || message('error.worker')
     }
   }
 
-  const ask = (message, transfer = []) =>
+  const ask = (order, transfer = []) =>
     new Promise((resolve, reject) => {
       const id = ++ticket
       waiting.set(id, { resolve, reject })
-      worker.postMessage({ id, ...message }, transfer)
+      worker.postMessage({ id, ...order }, transfer)
     })
 
   // The font of a session stays in memory, because a reset during a long shaping restarts the worker.
@@ -75,7 +76,7 @@ export function useTerminal() {
   function prepare(system) {
     generation++
     boot()
-    Object.assign(s, { system, loading: true, busy: false, exhausted: false, over: false, error: '', keys: '', frame: null, padding: system.padding })
+    Object.assign(s, { system, loading: true, busy: false, exhausted: false, over: false, error: null, keys: '', frame: null, padding: system.padding })
     history = []
     recalled = null
     image.value = null
@@ -93,7 +94,7 @@ export function useTerminal() {
     } catch (e) {
       if (mine !== generation) return
       s.loading = false
-      s.error = `浏览器不接受这个字体：${e.message}`
+      s.error = message('error.refused', { reason: reason(e) })
     }
   }
 
@@ -118,7 +119,7 @@ export function useTerminal() {
           // Out of budget. The engine then also skips the last step, which moves the rows into place, so
           // this picture is of no use. Try a longer line where that helps, or keep the picture before.
           frame.image.close()
-          if (!s.frame) throw new Error('这个字体启动后什么也没有显示，它不是当前选中的系统。')
+          if (!s.frame) throw new Failure('error.silent')
           if (CAN_GROW && padding < LONGEST) {
             s.padding = Math.min(LONGEST, padding * 4)
             stale = true
@@ -132,7 +133,7 @@ export function useTerminal() {
         Object.assign(s, { exhausted: false, over })
       } while (stale)
     } catch (e) {
-      if (mine === generation && e.message !== 'cancelled') s.error = e.message
+      if (mine === generation && e.message !== 'cancelled') s.error = reason(e)
     } finally {
       if (mine === generation) s.busy = false
     }
@@ -160,7 +161,7 @@ export function useTerminal() {
     const lines = (pending() + out).split('\n')
     history.push(...lines.slice(0, -1).filter((l) => l.trim() && l !== history.at(-1)))
     if (out) change(s.keys + out)
-    if (dropped) s.notice = { text: text.includes(s.system.enter) ? s.system.enterNote : '只能输入 ASCII 字符。' }
+    if (dropped) s.notice = message(text.includes(s.system.enter) ? `notice.enter.${s.system.id}` : 'notice.ascii')
   }
 
   function erase(all = false) {

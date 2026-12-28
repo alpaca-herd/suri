@@ -1,8 +1,10 @@
+import { Failure } from '../i18n.js'
+
 /** A few facts read from the tables of a TrueType file, to show what the machine is made of. */
 export async function describeFont(bytes) {
   const view = new DataView(bytes)
   // TrueType and OpenType files begin with one of these.
-  if (bytes.byteLength < 12 || ![0x00010000, 0x4f54544f].includes(view.getUint32(0))) throw new Error('这不是 TrueType 或 OpenType 字体')
+  if (bytes.byteLength < 12 || ![0x00010000, 0x4f54544f].includes(view.getUint32(0))) throw new Failure('error.notFont')
   const tables = {}
   const count = view.getUint16(4)
   for (let i = 0; i < count; i++) {
@@ -10,7 +12,7 @@ export async function describeFont(bytes) {
     const tag = String.fromCharCode(...new Uint8Array(bytes, at, 4))
     tables[tag] = { offset: view.getUint32(at + 8), length: view.getUint32(at + 12) }
   }
-  if (!tables.maxp || !tables.GSUB) throw new Error('这个文件没有字形替换表，里面没有可运行的机器')
+  if (!tables.maxp || !tables.GSUB) throw new Failure('error.noRules')
   const gsub = tables.GSUB.offset
   const lookups = view.getUint16(gsub + view.getUint16(gsub + 8))
   return {

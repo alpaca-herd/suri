@@ -1,49 +1,57 @@
-# SURI 控制台
+<h1 align="center">SURI Console</h1>
 
-在浏览器里操作装在字体里的操作系统：左侧是终端，右侧选择字体文件并查看操作指南。
+<p align="center">
+	<a href="README.md">English</a>
+	&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+	<a href="README_zh.md">简体中文</a>
+</p>
 
-这是 SURI 仓库的 `frontend` 分支，与主分支没有共同历史，可以单独检出和部署。字体的来历、原理和验证见主分支。
+Operate the systems that run inside a font: a terminal on the left, the font files and a manual on the right. The interface and the manuals are in English and Chinese.
 
-## 运行
+This is the `frontend` branch of the SURI repository. It shares no history with the main branch and can be checked out and deployed on its own. The main branch explains where the fonts come from, how they work and how they were verified.
 
-需要 Node.js 20.19 以上的 20 版，或 22.12 以上。
+## Running it
+
+You need Node.js 20.19 or later in the 20 series, or 22.12 and later.
 
 ```sh
 npm install
-npm run dev        # 开发
-npm run build      # 输出到 dist/，可放到任意静态服务器的任意目录
-npm run preview    # 预览构建结果
+npm run dev        # development
+npm run build      # writes dist/, which works in any folder of any static server
+npm run preview    # shows the result of the build
 ```
 
-页面必须通过 http 访问，不能直接双击打开文件。
+The page has to be served over http. It does not work when opened as a file.
 
-## 工作方式
+## How it works
 
-- 字体没有记忆。一个会话就是到目前为止的全部按键，每次改动都让字体从头重放一遍。
-- `src/engine/worker.js` 在 Web Worker 里把这行文字画到离屏画布上。计算由浏览器自带的字体引擎在排版时完成，脚本只提供文字、读出画面。放在 Worker 里是因为一次排版要几秒，不能卡住页面。
-- 屏幕宽度由第一个字符决定，共九档，从 32 列到 112 列。超出宽度的文字由字体里的系统换行。
-- 字体的字形是 5×7 点阵，画完后按像素读回文字，用于复制、滚动和判断状态。
-- 启动后停在空的提示符，不会自动输入任何命令。
+- A font has no memory. A session is the list of all keys typed so far, and every change makes the font replay it from the start.
+- `src/engine/worker.js` draws that line of text on an offscreen canvas in a web worker. The browser's own font engine does the computing while it lays out the text. The script only supplies the text and reads the picture. It runs in a worker because one layout takes up to several seconds and must not block the page.
+- The first character of the line sets the width of the screen, in nine steps from 32 to 112 columns. The system inside the font wraps longer lines.
+- The glyphs have 5 × 7 dots. The text is read back from the pixels, for copying, for scrolling and to see the state of the machine.
+- The session starts at an empty prompt. No command is typed on its own.
 
-## 目录
+## Files
 
-| 路径 | 内容 |
+| Path | Contents |
 |---|---|
-| `public/fonts/` | 字体文件，从主分支的 `fonts/` 复制 |
-| `src/systems.js` | 可选系统的清单 |
-| `src/manuals/` | 各系统的操作指南（Markdown）。标为 `run` 的代码块可以一键送进终端 |
-| `src/engine/` | 会话、绘制与字体信息 |
-| `src/components/` | 终端、字体选择、操作指南 |
+| `public/fonts/` | The fonts, copied from `fonts/` of the main branch |
+| `public/licenses/` | License texts, deployed together with the page |
+| `src/systems.js` | The list of systems |
+| `src/i18n.js` | All texts of the page, in both languages |
+| `src/manuals/` | The manuals in Markdown. Code blocks marked `run` can be sent to the terminal |
+| `src/engine/` | Session, drawing and facts about a font |
+| `src/components/` | Terminal, choice of fonts, manual |
 
-添加一个系统：放入字体，写一份指南，在 `src/systems.js` 里加一项。
+To add a system, put its font into `public/fonts/`, write a manual in each language, and add an entry to `src/systems.js` and its texts to `src/i18n.js`.
 
-## 许可证
+## License
 
-代码与文档使用 [MIT 许可证](LICENSE)，作者白鞋油。下列文件例外，许可证全文在 `public/licenses/`，会随页面一起部署：
+Code and documents are under the [MIT License](LICENSE), © 2026 白鞋油 (professor-lee), except these files:
 
-| 文件 | 许可证 |
+| File | License |
 |---|---|
-| `public/fonts/Alpine.ttf` | [GPL-2.0-only](public/licenses/GPL-2.0-only.txt)，因为含有 BusyBox，而它只允许这一个版本。另含 [musl](public/licenses/musl-COPYRIGHT.txt)（MIT）。源码见主分支的 `third_party/busybox/` |
-| `public/fonts/CPM.ttf` | [DRDOS, Inc. 的授权](public/licenses/LicenseRef-CPM.txt)，自写部分为 MIT |
-| 构建结果里的 IBM Plex 字体 | [OFL-1.1](public/licenses/IBM-Plex-OFL-1.1.txt) |
-| 构建结果里的程序库 | 构建时汇总到 `dist/licenses/packages.md` |
+| `public/fonts/Alpine.ttf` | [GPL-2.0-only](public/licenses/GPL-2.0-only.txt), because it contains BusyBox, which permits no other version. It also contains [musl](public/licenses/musl-COPYRIGHT.txt) (MIT). The source is in `third_party/busybox/` of the main branch |
+| `public/fonts/CPM.ttf` | [Grant by DRDOS, Inc.](public/licenses/LicenseRef-CPM.txt), our own part is MIT |
+| IBM Plex in the result of the build | [OFL-1.1](public/licenses/IBM-Plex-OFL-1.1.txt) |
+| Packages in the result of the build | Collected in `dist/licenses/packages.md` |

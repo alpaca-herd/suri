@@ -1,11 +1,12 @@
 <script setup>
-import { NButton, NConfigProvider, NMessageProvider, NSplit, darkTheme, dateZhCN, zhCN } from 'naive-ui'
+import { NButton, NConfigProvider, NMessageProvider, NRadioButton, NRadioGroup, NSplit, darkTheme, dateEnUS, dateZhCN, enUS, zhCN } from 'naive-ui'
 import { computed, onMounted, reactive, ref, watchEffect } from 'vue'
 import FontPicker from './components/FontPicker.vue'
 import ManualView from './components/ManualView.vue'
 import TerminalWindow from './components/TerminalWindow.vue'
 import { describeFont } from './engine/fontInfo.js'
 import { useTerminal } from './engine/useTerminal.js'
+import { Failure, LANGUAGES, choose, language, reason, t, text } from './i18n.js'
 import { SYSTEMS, fontUrl } from './systems.js'
 import { dark, light } from './theme.js'
 
@@ -32,7 +33,7 @@ let request = 0
 
 async function download(url, onProgress) {
   const response = await fetch(url)
-  if (!response.ok) throw new Error(`服务器返回 ${response.status}`)
+  if (!response.ok) throw new Failure('error.server', { status: response.status })
   const total = Number(response.headers.get('content-length')) || 0
   const parts = []
   let got = 0
@@ -62,7 +63,7 @@ async function select(id) {
     if (!cache.has(id)) cache.set(id, await download(fontUrl(system.value), (p) => mine === request && (font.progress = p)))
     if (mine === request) await start(system.value, cache.get(id), system.value.file, false)
   } catch (e) {
-    if (mine === request) fail(`字体载入失败：${e.message}`)
+    if (mine === request) fail(text('error.download', { reason: reason(e) }))
   }
   window_.value?.focus()
 }
@@ -73,13 +74,13 @@ async function openFile(file) {
     const bytes = await file.arrayBuffer()
     if (mine === request) await start(system.value, bytes, file.name, true)
   } catch (e) {
-    if (mine === request) fail(`无法打开 ${file.name}：${e.message}`)
+    if (mine === request) fail(text('error.file', { name: file.name, reason: reason(e) }))
   }
 }
 
-function fail(text) {
+function fail(error) {
   font.progress = null
-  Object.assign(terminal.state, { loading: false, error: text })
+  Object.assign(terminal.state, { loading: false, error })
 }
 
 function run(code) {
@@ -93,29 +94,34 @@ onMounted(() => select(current.value))
 </script>
 
 <template>
-  <n-config-provider :theme="theme === 'dark' ? darkTheme : null" :theme-overrides="theme === 'dark' ? dark : light" :locale="zhCN" :date-locale="dateZhCN" class="fill">
+  <n-config-provider :theme="theme === 'dark' ? darkTheme : null" :theme-overrides="theme === 'dark' ? dark : light" :locale="language === 'zh' ? zhCN : enUS" :date-locale="language === 'zh' ? dateZhCN : dateEnUS" class="fill">
     <n-message-provider>
       <div class="console" :class="{ wide }">
         <header>
           <div>
-            <p class="eyebrow">SURI 控制台</p>
-            <h1>装在字体里的操作系统</h1>
+            <p class="eyebrow">{{ t('page.eyebrow') }}</p>
+            <h1>{{ t('page.heading') }}</h1>
           </div>
-          <p class="lead">终端里的画面由浏览器自带的字体引擎算出，机器码、内存和屏幕都在选中的字体文件里。</p>
-          <n-button size="small" quaternary @click="theme = theme === 'dark' ? 'light' : 'dark'">{{ theme === 'dark' ? '亮色' : '暗色' }}主题</n-button>
+          <p class="lead">{{ t('page.lead') }}</p>
+          <div class="settings">
+            <n-radio-group size="small" :value="language" :aria-label="t('language.label')" @update:value="choose">
+              <n-radio-button v-for="l in LANGUAGES" :key="l.value" :value="l.value" :lang="l.tag">{{ l.label }}</n-radio-button>
+            </n-radio-group>
+            <n-button size="small" quaternary @click="theme = theme === 'dark' ? 'light' : 'dark'">{{ t(theme === 'dark' ? 'theme.light' : 'theme.dark') }}</n-button>
+          </div>
         </header>
         <component :is="wide ? NSplit : 'div'" class="work" v-bind="wide ? { direction: 'horizontal', defaultSize: 0.56, min: 0.32, max: 0.74, resizeTriggerSize: 13 } : {}">
           <template v-if="wide" #1><terminal-window ref="window_" :terminal="terminal" :theme="theme" /></template>
           <template v-if="wide" #2>
             <div class="side">
               <font-picker :selected="current" :info="font.info" :file-name="font.name" :progress="font.progress" :local="font.local" @select="select" @open-file="openFile" />
-              <manual-view class="manual" :source="system.manual" :title="system.name" @run="run" />
+              <manual-view class="manual" :source="system.manual[language]" :title="system.name" @run="run" />
             </div>
           </template>
           <template v-if="!wide" #default>
             <terminal-window ref="window_" class="tall" :terminal="terminal" :theme="theme" />
             <font-picker :selected="current" :info="font.info" :file-name="font.name" :progress="font.progress" :local="font.local" @select="select" @open-file="openFile" />
-            <manual-view :source="system.manual" :title="system.name" @run="run" />
+            <manual-view :source="system.manual[language]" :title="system.name" @run="run" />
           </template>
         </component>
       </div>
@@ -156,6 +162,11 @@ h1 {
   font-size: 13px;
   line-height: 1.6;
   color: var(--text2);
+}
+.settings {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 .work {
   flex: 1;

@@ -1,6 +1,7 @@
 <script setup>
 import { NButton, NButtonGroup, NSpin, NTag, NTooltip, useMessage } from 'naive-ui'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { say, t } from '../i18n.js'
 import { STARTS } from '../systems.js'
 
 const props = defineProps({ terminal: { type: Object, required: true }, theme: { type: String, required: true } })
@@ -104,26 +105,25 @@ onBeforeUnmount(() => clearInterval(clock))
 
 watch(
   () => state.notice,
-  (n) => n && message.warning(n.text, { duration: 5000 })
+  (n) => n && message.warning(say(n), { duration: 5000 })
 )
 const status = computed(() => {
-  if (state.error) return { type: 'error', text: '无法运行' }
-  if (state.loading) return { type: 'default', text: '载入字体' }
-  if (state.busy) return { type: 'warning', text: seconds.value >= 0.3 ? `整形中 ${seconds.value.toFixed(1)} s` : '整形中' }
-  if (state.exhausted) return { type: 'error', text: '预算用完' }
-  if (state.over) return { type: 'default', text: '已退出' }
-  if (state.frame?.state === 'waiting') return { type: 'success', text: '等待输入' }
-  if (state.frame?.state === 'stopped') return { type: 'error', text: '已停机' }
-  return { type: 'default', text: '准备中' }
+  if (state.error) return { type: 'error', text: t('status.error') }
+  if (state.loading) return { type: 'default', text: t('status.loading') }
+  if (state.busy) return { type: 'warning', text: seconds.value >= 0.3 ? t('status.busyFor', { n: seconds.value.toFixed(1) }) : t('status.busy') }
+  if (state.exhausted) return { type: 'error', text: t('status.exhausted') }
+  if (state.over) return { type: 'default', text: t('status.over') }
+  if (state.frame?.state === 'waiting') return { type: 'success', text: t('status.waiting') }
+  if (state.frame?.state === 'stopped') return { type: 'error', text: t('status.stopped') }
+  return { type: 'default', text: t('status.preparing') }
 })
 const advice = computed(() => {
-  if (state.error) return state.error
+  if (state.error) return say(state.error)
   if (state.busy || !state.frame) return ''
-  if (state.frame.state === 'stopped') return '机器走到了字体里没有的代码或数据，所以停在这里，不会给出错误结果。重置后可以继续试别的命令。'
-  if (state.exhausted)
-    return '浏览器给一次排版的运算量是有限的，不够算完这个会话，画面停在上一次的结果。每次按键都会从头重放整个会话，请退格缩短，或重置后输入较短的命令。'
-  if (state.over) return '机器已经退出。重置后可以重新开始。'
-  if (state.frame.lines.length >= state.system.rows) return `屏幕只有 ${state.system.rows} 行，再往后的输出会叠在最后一行。请重置会话。`
+  if (state.frame.state === 'stopped') return t('advice.stopped')
+  if (state.exhausted) return t('advice.exhausted')
+  if (state.over) return t('advice.over')
+  if (state.frame.lines.length >= state.system.rows) return t('advice.full', { n: state.system.rows })
   return ''
 })
 
@@ -158,9 +158,9 @@ async function copyScreen() {
   const text = state.frame?.lines.join('\n') ?? ''
   try {
     await navigator.clipboard.writeText(text)
-    message.success('已复制屏幕上的文字')
+    message.success(t('terminal.copied'))
   } catch {
-    message.error('浏览器不允许访问剪贴板')
+    message.error(t('terminal.copyFailed'))
   }
 }
 function restart() {
@@ -171,22 +171,22 @@ defineExpose({ focus: () => input.value?.focus() })
 </script>
 
 <template>
-  <section class="terminal" :class="{ focused }" aria-label="终端">
+  <section class="terminal" :class="{ focused }" :aria-label="t('terminal.eyebrow')">
     <header>
       <div class="title">
-        <p class="eyebrow">终端</p>
-        <h2>{{ state.system?.program ?? '—' }}</h2>
+        <p class="eyebrow">{{ t('terminal.eyebrow') }}</p>
+        <h2>{{ state.system ? t(`system.${state.system.id}.program`) : '—' }}</h2>
       </div>
       <n-tag :type="status.type" size="small" :bordered="false" class="status" aria-live="polite">{{ status.text }}</n-tag>
       <div class="tools">
         <n-button-group size="small">
-          <n-button :disabled="dot <= 1" aria-label="缩小文字" @click="zoom--">A−</n-button>
-          <n-button :disabled="(33 * 6 * (dot + 1)) / ratio > width || dot >= Math.ceil(4 * ratio)" aria-label="放大文字" @click="zoom++">A+</n-button>
+          <n-button :disabled="dot <= 1" :aria-label="t('terminal.smaller')" @click="zoom--">A−</n-button>
+          <n-button :disabled="(33 * 6 * (dot + 1)) / ratio > width || dot >= Math.ceil(4 * ratio)" :aria-label="t('terminal.larger')" @click="zoom++">A+</n-button>
         </n-button-group>
-        <n-button size="small" :disabled="!state.frame" @click="copyScreen">复制屏幕</n-button>
+        <n-button size="small" :disabled="!state.frame" @click="copyScreen">{{ t('terminal.copy') }}</n-button>
         <n-tooltip>
-          <template #trigger><n-button size="small" type="primary" ghost :disabled="!state.system || state.loading" @click="restart">重置</n-button></template>
-          清空会话，机器重新开始（Ctrl+L）
+          <template #trigger><n-button size="small" type="primary" ghost :disabled="!state.system || state.loading" @click="restart">{{ t('terminal.reset') }}</n-button></template>
+          {{ t('terminal.resetHint') }}
         </n-tooltip>
       </div>
     </header>
@@ -197,12 +197,12 @@ defineExpose({ focus: () => input.value?.focus() })
           <canvas ref="canvas" :style="canvasStyle" aria-hidden="true" />
           <span v-if="ghost" class="ghost" :style="ghost.style" aria-hidden="true">{{ ghost.text }}</span>
         </div>
-        <n-spin v-if="state.loading" class="spin" size="small" description="正在载入字体" />
+        <n-spin v-if="state.loading" class="spin" size="small" :description="t('terminal.loading')" />
       </div>
       <textarea
         ref="input"
         class="input"
-        aria-label="终端输入"
+        :aria-label="t('terminal.input')"
         autocapitalize="off"
         autocomplete="off"
         autocorrect="off"
@@ -220,10 +220,10 @@ defineExpose({ focus: () => input.value?.focus() })
 
     <p v-if="advice" class="advice" role="status">{{ advice }}</p>
     <footer>
-      <span>{{ columns }} 列</span>
-      <span v-if="state.frame">上次整形 {{ (state.frame.milliseconds / 1000).toFixed(2) }} s</span>
-      <span>已输入 {{ state.keys.length }} 个字符</span>
-      <span class="keys">↑ ↓ 历史　Ctrl+U 清行</span>
+      <span>{{ t('terminal.columns', { n: columns }) }}</span>
+      <span v-if="state.frame">{{ t('terminal.shaped', { n: (state.frame.milliseconds / 1000).toFixed(2) }) }}</span>
+      <span>{{ t('terminal.typed', { n: state.keys.length }) }}</span>
+      <span class="keys">{{ t('terminal.keys') }}</span>
     </footer>
   </section>
 </template>

@@ -3,6 +3,7 @@ import MarkdownIt from 'markdown-it'
 import anchor from 'markdown-it-anchor'
 import { NAnchor, NAnchorLink } from 'naive-ui'
 import { computed, nextTick, ref, watch } from 'vue'
+import { language, t } from '../i18n.js'
 
 const props = defineProps({ source: { type: String, required: true }, title: { type: String, required: true } })
 const emit = defineEmits(['run'])
@@ -27,12 +28,14 @@ const document_ = computed(() => {
     const { info, content } = tokens[i]
     if (info.trim() !== 'run') return fence(tokens, i, options, env, self)
     const code = md.utils.escapeHtml(content.replace(/\n$/, ''))
-    return `<div class="example"><pre><code>${code}</code></pre><button type="button" data-run="${code}">运行</button></div>\n`
+    return `<div class="example"><pre><code>${code}</code></pre><button type="button" data-run="${code}">${t('manual.run')}</button></div>\n`
   }
   const link = md.renderer.rules.link_open ?? ((tokens, i, options, _, self) => self.renderToken(tokens, i, options))
   md.renderer.rules.link_open = (tokens, i, ...rest) => {
-    tokens[i].attrSet('target', '_blank')
-    tokens[i].attrSet('rel', 'noopener')
+    if (!tokens[i].attrGet('href').startsWith('#')) {
+      tokens[i].attrSet('target', '_blank')
+      tokens[i].attrSet('rel', 'noopener')
+    }
     return link(tokens, i, ...rest)
   }
   return { html: md.render(props.source), toc }
@@ -49,15 +52,15 @@ watch(
 </script>
 
 <template>
-  <section class="manual" :aria-label="`${title} 操作指南`">
+  <section class="manual" :aria-label="t('manual.label', { name: title })">
     <header>
-      <p class="eyebrow">操作指南</p>
+      <p class="eyebrow">{{ t('manual.eyebrow') }}</p>
       <h2>{{ title }}</h2>
     </header>
     <div class="columns">
-      <nav aria-label="目录">
-        <p class="eyebrow">目录</p>
-        <n-anchor :key="title" :offset-target="() => body" :bound="40" :show-background="false" type="rail">
+      <nav :aria-label="t('manual.contents')">
+        <p class="eyebrow">{{ t('manual.contents') }}</p>
+        <n-anchor :key="title + language" :offset-target="() => body" :bound="40" :show-background="false" type="rail">
           <n-anchor-link v-for="h in document_.toc" :key="h.id" :title="h.title" :href="`#${h.id}`">
             <n-anchor-link v-for="c in h.children" :key="c.id" :title="c.title" :href="`#${c.id}`" />
           </n-anchor-link>
@@ -103,6 +106,10 @@ nav {
 }
 nav .eyebrow {
   margin-bottom: 8px;
+}
+nav :deep(.n-anchor .n-anchor-link .n-anchor-link__title) {
+  white-space: normal;
+  overflow: visible;
 }
 article {
   overflow-y: auto;

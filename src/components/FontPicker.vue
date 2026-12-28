@@ -1,6 +1,7 @@
 <script setup>
 import { NButton, NProgress, NTooltip, NUpload } from 'naive-ui'
 import { megabytes } from '../engine/fontInfo.js'
+import { t, tag } from '../i18n.js'
 import { SYSTEMS, licenseUrl } from '../systems.js'
 
 defineProps({
@@ -22,16 +23,16 @@ function takeFile({ file }) {
   <section class="fonts" aria-labelledby="fonts-title">
     <header>
       <div>
-        <p class="eyebrow">字体文件</p>
-        <h2 id="fonts-title">选择要启动的系统</h2>
+        <p class="eyebrow">{{ t('fonts.eyebrow') }}</p>
+        <h2 id="fonts-title">{{ t('fonts.heading') }}</h2>
       </div>
       <n-tooltip>
         <template #trigger>
           <n-upload :show-file-list="false" accept=".ttf,.otf" :on-before-upload="takeFile" class="upload">
-            <n-button size="small">打开本地字体…</n-button>
+            <n-button size="small">{{ t('fonts.open') }}</n-button>
           </n-upload>
         </template>
-        用你自己构建的字体代替当前系统的字体。文件只在本机读取。
+        {{ t('fonts.openHint') }}
       </n-tooltip>
     </header>
 
@@ -40,31 +41,31 @@ function takeFile({ file }) {
         <input type="radio" name="system" :value="s.id" :checked="s.id === selected" @change="emit('select', s.id)" />
         <span class="name">{{ s.name }}</span>
         <code>{{ s.id === selected && local ? fileName : s.file }}</code>
-        <span class="summary">{{ s.summary }}</span>
+        <span class="summary">{{ t(`system.${s.id}.summary`) }}</span>
       </label>
     </div>
 
-    <n-progress v-if="progress !== null" type="line" :percentage="progress" :height="3" :show-indicator="false" class="progress" aria-label="字体下载进度" />
+    <n-progress v-if="progress !== null" type="line" :percentage="progress" :height="3" :show-indicator="false" class="progress" :aria-label="t('fonts.progress')" />
     <dl v-else-if="info" class="facts">
       <div>
-        <dt>大小</dt>
+        <dt>{{ t('fonts.size') }}</dt>
         <dd>{{ megabytes(info.size) }}</dd>
       </div>
       <div>
-        <dt>字形</dt>
-        <dd>{{ info.glyphs.toLocaleString('zh-CN') }}</dd>
+        <dt>{{ t('fonts.glyphs') }}</dt>
+        <dd>{{ info.glyphs.toLocaleString(tag) }}</dd>
       </div>
       <div>
-        <dt>查找表</dt>
-        <dd>{{ info.lookups.toLocaleString('zh-CN') }}</dd>
+        <dt>{{ t('fonts.lookups') }}</dt>
+        <dd>{{ info.lookups.toLocaleString(tag) }}</dd>
       </div>
       <div v-if="info.sha256" class="hash">
         <dt>SHA-256</dt>
         <dd :title="info.sha256">{{ info.sha256.slice(0, 16) }}…</dd>
       </div>
       <div v-for="s in local ? [] : SYSTEMS.filter((s) => s.id === selected)" :key="s.id">
-        <dt>许可证</dt>
-        <dd><a :href="licenseUrl(s)" target="_blank" rel="noopener">{{ s.license.name }}</a></dd>
+        <dt>{{ t('fonts.license') }}</dt>
+        <dd><a :href="licenseUrl(s)" target="_blank" rel="noopener">{{ t(`system.${s.id}.license`) }}</a></dd>
       </div>
     </dl>
   </section>
