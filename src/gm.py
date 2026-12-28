@@ -9,7 +9,7 @@ STATE names the next guest instruction. The STEP lookup holds one rule per instr
 list of small, shared lookups that carry it out. A tree of nested lookups repeats STEP until
 STATE stops being runnable. Nothing outside the shaper takes part.
 """
-from ctypes import CFUNCTYPE, byref, c_char_p, c_int, c_uint, c_void_p, string_at
+from ctypes import CDLL, CFUNCTYPE, byref, c_char_p, c_int, c_uint, c_void_p, create_string_buffer, string_at
 
 from fontTools.fontBuilder import FontBuilder
 from fontTools.ttLib import newTable
@@ -198,6 +198,10 @@ class Machine:
         return dict(glyphs=self.count, lookups=len(lookups), indices=len(full), sets=len(self.sets))
 
 
+helper = engine.ROOT / ".cache/ids.so"            # built by tests/setup.sh. It is only faster
+pick = CDLL(helper).ids if helper.exists() else None
+if pick:
+    pick.argtypes, pick.restype = [c_void_p, c_uint, c_void_p], None
 MESSAGE = CFUNCTYPE(c_int, c_void_p, c_void_p, c_char_p, c_void_p)
 set_message = engine.bind("buffer_set_message_func", None, c_void_p, MESSAGE, c_void_p, c_void_p)
 
@@ -221,25 +225,34 @@ class Shaper:
         """The glyph ids as 32-bit words. hb_glyph_info_t is five such words, the glyph id first."""
         n = c_uint()
         info = engine.infos(buf, byref(n))
-        return memoryview(string_at(info, 20 * n.value)).cast("I")[::5].tobytes() if n.value else b""
+        if not n.value:
+            return b""
+        if pick:
+            out = create_string_buffer(4 * n.value)
+            pick(info, n.value, out)
+            return out.raw
+        return memoryview(string_at(info, 20 * n.value)).cast("I")[::5].tobytes()
 
     @classmethod
     def ids(cls, buf):
         return memoryview(cls.raw(buf)).cast("I").tolist()
 
     def shape(self, text, watch=None, feature=b"calt", on=True, lazy=False):
-        """Shape once. If given, watch(index, glyph ids) runs before each top-level lookup.
+        """Shape once. If given, watch(index, glyph ids) runs before each top-level lookup. If it returns False, it has seen
+        enough, and the engine skips that lookup and all others.
         lazy: it gets a function that fetches the ids as bytes instead."""
         buf = engine.buffer_new()
-        failure = []
+        failure, enough = [], False
 
         def message(b, f, text, data):
-            if text.startswith(b"start lookup ") and not failure:
+            nonlocal enough
+            if text.startswith(b"start lookup "):
                 try:
-                    watch(int(text.split()[2]), (lambda: self.raw(b)) if lazy else self.ids(b))
+                    enough = enough or watch(int(text.split()[2]), (lambda: self.raw(b)) if lazy else self.ids(b)) is False
                 except Exception as e:  # must not cross the C frames
                     failure.append(e)
-                    return 0
+                    enough = True
+                return not enough
             return 1
         callback = MESSAGE(message)
         try:

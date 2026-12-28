@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the measuring instruments into .cache/. They only read: no budget or result is changed.
-#   tests/setup.sh          the two HarfBuzz meters, needed by experiments 7, 15 and 16
+#   tests/setup.sh          the two HarfBuzz meters, needed by experiments 7, 15, 16 and 18
 #   tests/setup.sh qemu     also the QEMU plugin, needed by experiments 12 and 14
 # CACHE=somewhere tests/setup.sh builds elsewhere.
 set -eu
@@ -26,6 +26,9 @@ fetch https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.
     e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb "$cache/src/harfbuzz-15.2.0.tar.xz"
 tar -xJf "$cache/src/harfbuzz-15.2.0.tar.xz" -C "$cache/src"
 c++ -std=c++17 -O2 -fno-exceptions -fno-rtti -I"$cache/src/harfbuzz-15.2.0/src" tests/observe.cc -o "$cache/observe" -lpthread
+
+# Makes the step by step comparisons of experiments 16 and 18 faster.
+cc -O3 -shared -fPIC tests/ids.c -o "$cache/ids.so"
 
 if [ "${1:-}" = qemu ]; then
     cc -O2 -shared -fPIC $(pkg-config --cflags glib-2.0) tests/bootcount.c -o "$cache/boot/bootcount.so"

@@ -88,13 +88,17 @@ def literal(a, op):
 
 def referenced(code, word, reach=120):
     """Every address that `code` may form as literal + pc, whichever of the earlier loads supplies the literal."""
-    out = set()
+    out, loads, uses = set(), {}, []
     for a in code:
         op = word(a)
-        if op & 0x0fff0ff0 in (0x008f0000, 0x079f0000):                 # add rX, pc, rY and ldr rX, [pc, rY]
-            for b in range(a - 4, a - 4 * reach, -4):
-                if b in code and (load := word(b)) & 0x0f7f0000 == 0x051f0000 and load >> 12 & 15 == op & 15:
-                    out.add((a + 8 + word(literal(b, load))) & 0xffffffff)
+        if op & 0x0f7f0000 == 0x051f0000:
+            loads[a] = op
+        elif op & 0x0fff0ff0 in (0x008f0000, 0x079f0000):               # add rX, pc, rY and ldr rX, [pc, rY]
+            uses.append((a, op & 15))
+    for a, reg in uses:
+        for b in range(a - 4, a - 4 * reach, -4):
+            if b in loads and loads[b] >> 12 & 15 == reg:
+                out.add((a + 8 + word(literal(b, loads[b]))) & 0xffffffff)
     return out
 
 
@@ -104,8 +108,8 @@ class Flow:
     word(a): an instruction. inside(a): a is code. data(a, size=1): initialised memory after dynamic
     linking. fixed(a): that memory is read-only. After closure(): code {address: instruction}, call
     return addresses, targets of tables and pointers, and the jumps whose targets are unknown."""
-    def __init__(self, word, inside, data, fixed):
-        self.word, self.inside, self.data, self.fixed = word, inside, data, fixed
+    def __init__(self, word, inside, data, fixed, end=0x400000):
+        self.word, self.inside, self.data, self.fixed, self.end = word, inside, data, fixed, end     # end: of the memory
         self.code, self.returns, self.targets, self.unresolved = {}, set(), set(), set()
         self.tables = {}                                                # {target: [table jumps that lead there]}
 
@@ -201,7 +205,7 @@ class Flow:
                     b, load = defined(word, a, op & 15, 40)
                     if b is not None and load & 0x0f7f0000 == 0x051f0000:
                         at = (a + 8 + word(literal(b, load))) & 0xffffffff
-                        if at < 0x400000:
+                        if at < self.end:
                             reach(self.data(at, 4))
                 if stops(op):
                     break

@@ -69,6 +69,18 @@ class Untranslatable(Exception):
 
 
 class FontArm(Machine):
+    pages, share, junks = PAGES, SHARE, JUNK
+    banked = ()                 # more registers, kept behind the thread pointer
+    modes = 1                   # the flags cell has 16 values for each
+    sites_most = 512
+    latches = ()                # more cells for address dispatch: {name: number of values}
+    minus = (SP,)               # registers that an address can be taken relative to
+    tails = {"LOAD": "OFFSET", "STORE": "OFFSET.ST"}        # what to do with an address in the physical stack
+    openings = 1                # top-level lookups that lay out the tape
+    kinds_of_head = 1           # glyphs that can stand in front of a group
+    pivoted = 0                 # 1: a glyph in front of the output finds the machine, see running()
+    near_first = False          # the order of actions at both ends of a way. The cursor ends at the far one
+
     def __init__(self, *, code, starts, rom, words, jumps, kernel, multiply, constants, bottom, unaligned=(),
                  rounds=320, single=False, states=None):
         """code: {address: instruction}. rom: {word address: value}. words: writable words outside
@@ -77,21 +89,23 @@ class FontArm(Machine):
         starts: [dict(pc, registers, flags, stack, front, memory, tls, klr, screen)], one per start
         character. single: one instruction per block and per top-level lookup, for tests.
         states: make a template with room for that many states, to be completed by with_code()."""
-        super().__init__(1 + (rounds if single else 2 * rounds) + 2)
+        super().__init__(self.openings + (rounds if single else 2 * rounds) + 2)
         self.rom, self.words = rom, words
         self.kernel, self.multiply, self.constants, self.bottom = kernel, multiply, constants, bottom
         self.unaligned, self.rounds, self.single = set(unaligned), rounds, single
         self.outs = [f"O{r}" for r in range(ROWS)]
-        self.R = {r: [f"R{r}.{i}" for i in range(4)] for r in (*ORDER, TP)}
+        self.R = {r: [f"R{r}.{i}" for i in range(4)] for r in (*ORDER, TP, *self.banked)}
         self.T, self.U, self.Q = ([f"{k}{i}" for i in range(4)] for k in "TUQ")
         registers = [n for r in self.R for n in self.R[r]]
-        self.cell_types([*self.T, *self.U, "F", "SF", "COL", "ROW", "KLR", "CR", *registers, *self.Q, *(f"{k}{i}" for k in "KM" for i in range(4)),
+        self.cell_types([*self.T, *self.U, "F", "SF", "COL", "ROW", "KLR", "CR", *dict(self.latches), *registers, *self.Q, *(f"{k}{i}" for k in "KM" for i in range(4)),
                          "SK3", "SK2", "SK1", "SK0"],
-                        {"T0": 512, "T1": 512, "T2": 512, "T3": 1024, "F": 16, "SF": 16, "ROW": ROWS, "COL": 128, "CR": 128, "KLR": 512})
+                        {"T0": 512, "T1": 512, "T2": 512, "T3": 1024, "F": 16 * self.modes, "SF": 16, "ROW": ROWS, "COL": 128, "CR": 128, "KLR": self.sites_most, **dict(self.latches)})
         types, sizes = self.types, self.sizes
         # Where the last access found its word. N: pending. A number, during dispatch: which of the ranges that share a lookup.
-        self.way = {k: self.glyphs(f"WAY.{k}") for k in ("M", "K", "Q", "N", *range(SHARE))}
-        self.group, self.page, self.dirty, self.wall = (self.glyphs(n) for n in ("PP", "P", "PX", "WALL"))
+        self.way = {k: self.glyphs(f"WAY.{k}") for k in ("M", "K", "Q", "N", *range(self.share), *self.more_ways())}
+        self.group = self.glyphs("PP", self.kinds_of_head)
+        self.heads = range(self.group, self.group + self.kinds_of_head)
+        self.page, self.dirty, self.wall = (self.glyphs(n) for n in ("P", "PX", "WALL"))
         self.top, self.dead = self.glyphs("TOP"), self.glyphs("TOP.DEAD")
         self.zero_k, self.picked_k, self.pending_k = (self.glyphs(n) for n in ("ZK", "ZK.PICKED", "ZK.PENDING"))
         self.zero_m, self.picked_m, self.pending_m = (self.glyphs(n) for n in ("ZM", "ZM.PICKED", "ZM.PENDING"))
@@ -101,12 +115,14 @@ class FontArm(Machine):
         self.upright = frozenset([*self.digits("K0"), self.zero_k])        # the only "ligatures"
         self.nowhere, self.jump = self.glyphs("NOWHERE"), self.glyphs("J")
         self.anchor, self.junk = self.glyphs("ANCHOR"), self.glyphs("JUNK")
+        self.pivots = [self.glyphs("PIVOT") for _ in range(self.pivoted)]
         self.key, self.eaten = self.glyphs("KEY", 128), self.glyphs("EATEN")
         self.begin = [self.glyphs("BEGIN") for _ in STARTS]
         self.slot, self.nul, self.shape, self.void = self.glyphs("SLOT"), self.glyphs("NUL"), self.glyphs("SHAPE", 128), self.glyphs("VOID")
         self.stops = {n: self.glyphs(n) for n in ("WAIT", "HALT")}
         self.cursor, self.failed = self.glyphs("CURSOR", ROWS), self.glyphs("ERROR", ROWS)
-        self.near = ["STATE", "F", *(f"T{i}" for i in LANES), "WAY", *self.U, *(n for r in ORDER for n in self.R[r]), *self.Q, "COL", "ROW", "SF", "KLR", *self.R[TP]]
+        self.near = ["STATE", "F", *(f"T{i}" for i in LANES), "WAY", *dict(self.latches), *self.U, *(n for r in ORDER for n in self.R[r]), *self.Q, "COL", "ROW", "SF", "KLR",
+                     *(n for r in (TP, *self.banked) for n in self.R[r])]
         handles = ["STATE", "F", "T", "T0", "T2", "T3", "U", *(f"R{r}" for r in ORDER), "COL", "ROW", "SF", "KLR", "TOP"]
         self.at = {h: i for i, h in enumerate(handles)}
         self.shown = {"F": "F", "T": "T1", "T0": "T0", "T2": "T2", "T3": "T3", "U": "U0", "COL": "COL", "ROW": "ROW", "SF": "SF",
@@ -114,12 +130,12 @@ class FontArm(Machine):
         self.room = 64 - len(handles)       # glyphs a rule may insert before HarfBuzz abandons it
         self.plan(code, starts, jumps)
         self.jx = self.glyphs("JX", 128 if states else self.high_parts())
-        self.first_state = self.glyphs("S", states or len(self.labels))
+        self.first_state = self.glyphs("S", states or self.width())
         self.run = range(self.first_state, self.count)
         self.all = range(1, self.count)
         full = lambda names: {g for n in names for g in [*self.digits(n), self.blank[n]]}
-        self.attachment = {1: frozenset({*full(self.shown.values()), *self.run, self.top, self.dead, self.nowhere, self.anchor, self.junk}),      # what STEP sees
-                           2: frozenset({*full(self.Q), *self.way.values(), self.group}),                                 # address dispatch
+        self.attachment = {1: frozenset({*full(self.shown.values()), *self.run, self.top, self.dead, self.nowhere, self.anchor, self.junk, *self.pivots}),      # what STEP sees
+                           2: frozenset({*full(self.Q), *self.way.values(), *self.heads, *(g for n in dict(self.latches) for g in self.digits(n))}),                                 # address dispatch
                            3: frozenset({*self.digits("M0"), *self.digits("SM0"), self.zero_m, self.picked_m, self.pending_m})}                          # one glyph per memory word
         self.cells()
         self.copies()
@@ -138,12 +154,14 @@ class FontArm(Machine):
         for name in ("tables", "index", "sets", "set_index"):
             setattr(new, name, copy(getattr(self, name)))
         new.plan(code, starts, jumps)
-        if len(new.labels) > len(new.run) or new.high_parts() > 128:
-            raise OverflowError(f"{len(new.labels)} states")
+        if new.width() > len(new.run) or new.high_parts() > 128:
+            raise OverflowError(f"{new.width()} states")
         new.steps()
         return new
 
     # --- blocks and states
+    trap = staticmethod(service)
+
     @staticmethod
     def growth(op):
         """Stack words this instruction adds (positive) or drops (negative), if it says so itself."""
@@ -220,20 +238,20 @@ class FontArm(Machine):
 
     def ends(self, a, op):
         """True if the next instruction cannot belong to the same block."""
-        return bool(self.single or branch(a, op) is not None or is_call(op) or writes_pc(op) or service(op) is not None
+        return bool(self.single or branch(a, op) is not None or is_call(op) or writes_pc(op) or self.trap(op) is not None
                     or self.phases(a, op) or self.inflation(op) > self.room)
 
     def plan(self, code, starts, jumps):
         """Split the code into blocks and number their states, indirect targets first."""
         self.code, self.starts, self.trapped = code, starts, {}
         self.sites = sorted({s["klr"] for s in starts if s["klr"] in code})       # a start may lie inside the kernel
-        targets = {a for a in jumps if a in code} | {a + 4 for a, op in code.items() if service(op) == 0 and a + 4 in code} | set(self.sites)
+        targets = {a for a in jumps if a in code} | {a + 4 for a, op in code.items() if self.trap(op) == 0 and a + 4 in code} | set(self.sites)
         lead = targets | {s["pc"] for s in self.starts} | {self.kernel, *self.multiply}
         for a, op in code.items():
             t = branch(a, op)
             if t in code:
                 lead.add(t)
-            if service(op) == 2:        # printing moves STATE, so it needs a rule of its own
+            if self.trap(op) == 2:      # printing moves STATE, so it needs a rule of its own
                 lead.add(a)
             if self.ends(a, op) and a + 4 in code:
                 lead.add(a + 4)
@@ -260,6 +278,10 @@ class FontArm(Machine):
         self.labels = [*self.indirect, *sorted(lead - first), *(x for x in phases if x[1] != "product")]
         self.number = {a: i for i, a in enumerate(self.labels)}
         self.go, self.take, self.more = {}, {}, {}       # the possible successors of a state
+
+    def width(self):
+        """How many state glyphs the plan needs."""
+        return len(self.labels)
 
     def high_parts(self):
         return -(-len(self.indirect) // 128) or 1
@@ -417,15 +439,15 @@ class FontArm(Machine):
         high = lambda i, h: [(0, self[f"TOPHIGH.{h}"])] if i == 3 else [(0, self[f"PLUS.{16 * h}"])] if h else []
         half = lambda n, h: {g: 1 + ((g - self.base[n]) >> 4 * h & 15) for g in self.digits(n)}
         carry = lambda n: {g: 301 + ((g - self.base[n]) >> 8 & 1) for g in self.digits(n)}
-        carry_f = {self.base["F"] + v: 301 + (v >> 1 & 1) for v in range(16)}
-        for name, flip, u in (("ADD", 0, self.U), ("SUB", 15, self.U), ("SUBSP", 15, self.R[SP])):
+        carry_f = {self.base["F"] + v: 301 + (v >> 1 & 1) for v in range(self.sizes["F"])}
+        for name, flip, u in (("ADD", 0, self.U), ("SUB", 15, self.U), *((f"SUB{'SP' if r == SP else r}", 15, self.R[r]) for r in self.minus)):
             for i in range(4):
                 val = half(u[i], 0)
                 if i == 0:
                     for c in (0, 1):
                         self.define(f"{name}.L0.{c}", otl.chain_classes(self.all, {0: [((), (), (n + 1,), low(0, (n ^ flip) + c)) for n in range(16)]},
                                                                         ahead=val), see=val)
-                    if name != "SUBSP":
+                    if name in ("ADD", "SUB"):
                         self.define(f"{name}.L0.F", otl.chain_classes(self.all, {0: [((301 + c,), (), (n + 1,), low(0, (n ^ flip) + c))
                                                                                    for c in (0, 1) for n in range(16)]}, back=carry_f, ahead=val),
                                     see=[*val, *carry_f])
@@ -438,7 +460,7 @@ class FontArm(Machine):
                     self.define(f"{name}.L{i}", otl.chain_classes(self.all, {0: rules}, **sides), see=[*cy, *val])
                 self.define(f"{name}.H{i}", otl.chain_classes(self.all, {0: [((), (), (n + 1,), high(i, n ^ flip)) for n in range(16)]},
                                                               ahead=half(u[i], 1)), see=self.digits(u[i]))
-        for name, carries in (("ADD", "01F"), ("SUB", "1F"), ("SUBSP", "1")):
+        for name, carries in (("ADD", "01F"), ("SUB", "1F"), *((f"SUB{'SP' if r == SP else r}", "1") for r in self.minus)):
             for c in carries:
                 self.macro(f"{name}.{c}", [(1, self[f"{name}.L0.{c}"]), (1, self[f"{name}.H0"])]
                            + [(LANES.index(i), self[f"{name}.{x}{i}"]) for i in (1, 2, 3) for x in "LH"])
@@ -511,7 +533,7 @@ class FontArm(Machine):
         return [(THANDLE[i], self[f"{op}.{h}.{n}"]) for i in LANES for h in (0, 1) if (n := k >> 8 * i + 4 * h & 15) != idle]
 
     def flags(self):
-        f0, sf = self.base["F"], self.base["SF"]
+        f0, sf, every = self.base["F"], self.base["SF"], range(self.sizes["F"])
         see = {}
         for i, n in enumerate(self.T):
             for g in self.digits(n):
@@ -522,27 +544,29 @@ class FontArm(Machine):
         def rules(value):
             return [((), (), (*r, 10 + n + 3 * x), self.put(value(n == 2, n == 0 and r == (1, 1, 1), x & 1, x >> 1)))
                     for n in range(3) for x in range(4) for r in low]
-        self.define("FLAGS", otl.chain_classes(self.digits("F"), {0: rules(lambda n, z, c, v: n << 3 | z << 2 | c << 1 | v)}, ahead=see))
+        self.define("FLAGS", otl.chain_classes(self.digits("F"), {
+            m: rules(lambda n, z, c, v, m=m: m << 4 | n << 3 | z << 2 | c << 1 | v) for m in range(self.modes)},
+            ahead=see, inputs={f0 + v: v >> 4 for v in every}))
         self.define("FLAGSNZ", otl.chain_classes(self.digits("F"), {
-            old + 1: rules(lambda n, z, c, v, old=old: n << 3 | z << 2 | old) for old in range(4)},
-            ahead=see, inputs={f0 + v: 1 + (v & 3) for v in range(16)}))
-        self.define("SETC", otl.single({f0 + v: f0 + (v | 2) for v in range(16)}))
-        self.define("CLRC", otl.single({f0 + v: f0 + (v & 13) for v in range(16)}))
+            4 * m + old + 1: rules(lambda n, z, c, v, m=m, old=old: m << 4 | n << 3 | z << 2 | old) for m in range(self.modes) for old in range(4)},
+            ahead=see, inputs={f0 + v: 1 + (v >> 4) * 4 + (v & 3) for v in every}))
+        self.define("SETC", otl.single({f0 + v: f0 + (v | 2) for v in every}))
+        self.define("CLRC", otl.single({f0 + v: f0 + (v & ~2) for v in every}))
         self.define("SAVEF", otl.chain_classes(self.digits("SF"), {0: [((v + 1,), (), (), self.put(v)) for v in range(16)]},
-                                               back={f0 + v: v + 1 for v in range(16)}), see=self.digits("F"), stop=None)
-        self.define("LOADF", otl.chain_classes(self.digits("F"), {0: [((), (), (v + 1,), self.put(v)) for v in range(16)]},
-                                               ahead={sf + v: v + 1 for v in range(16)}), see=self.digits("SF"))
+                                               back={f0 + v: (v & 15) + 1 for v in every}), see=self.digits("F"), stop=None)
+        self.define("LOADF", otl.chain_classes(self.digits("F"), {m: [((), (), (v + 1,), self.put(m << 4 | v)) for v in range(16)] for m in range(self.modes)},
+                                               ahead={sf + v: v + 1 for v in range(16)}, inputs={f0 + v: v >> 4 for v in every}), see=self.digits("SF"))
         test = (lambda n, z, c, v: z, lambda n, z, c, v: c, lambda n, z, c, v: n, lambda n, z, c, v: v,
                 lambda n, z, c, v: c and not z, lambda n, z, c, v: n == v, lambda n, z, c, v: n == v and not z)
         for cond in range(14):
-            yes = [bool(test[cond >> 1](v >> 3 & 1, v >> 2 & 1, v >> 1 & 1, v & 1)) != bool(cond & 1) for v in range(16)]
+            yes = [bool(test[cond >> 1](v >> 3 & 1, v >> 2 & 1, v >> 1 & 1, v & 1)) != bool(cond & 1) for v in every]
             self.define(f"IF.{cond}", otl.chain_classes(self.run, {0: [
                 ((), (), (1 + y,), [(0, self["TAKE" if y else "GO"])]) for y in (0, 1)]}, ahead={f0 + v: 1 + y for v, y in enumerate(yes)}),
                 see=self.digits("F"))
 
     def carry_from(self, r, bit):
-        """C := one bit of a register."""
-        n = self.R[r][bit >> 3]
+        """C := one bit of a register, or of U."""
+        n = self.names("U" if r == "U" else f"R{r}")[bit >> 3]
         see = self.digits(n)
         return ("F", self.once(f"CBIT.{r}.{bit}", lambda: [otl.chain_classes(self.digits("F"), {0: [
             ((), (), (1,), [(0, self["CLRC"])]), ((), (), (2,), [(0, self["SETC"])])]},
@@ -662,14 +686,14 @@ class FontArm(Machine):
         return [("TOP", self.on(f"POP.{n}", [(0, self["POP1"])] * n, 1) if n > 1 else self["POP1"])] if n else []
 
     def stack_word(self, w, act):
-        """Do `act`, a lookup name or index, at the w-th stack word."""
+        """Records that do `act`, a lookup name or index, at the w-th stack word."""
         if w > 61:
             raise Untranslatable("far stack offset")
         k = self[act] if isinstance(act, str) else act
         if act not in ("MARK.K", "UNMARK.SK"):
             k = self.on(f"OPEN.{k}", [(0, self["OPEN.K"]), (0, k)], 1)
-        return ("TOP", self.once(f"AT.{w}.{k}", lambda: [otl.context([self.top], [self.k0] * (w + 1), [(w + 1, k)]),
-                                                         otl.context([self.top], [], [(0, self["DIE"])])], see=self.k0, stop="wall"))
+        return [("TOP", self.once(f"AT.{w}.{k}", lambda: [otl.context([self.top], [self.k0] * (w + 1), [(w + 1, k)]),
+                                                          otl.context([self.top], [], [(0, self["DIE"])])], see=self.k0, stop="wall"))]
 
     def move_sp(self, delta):
         """The number in sp += delta."""
@@ -695,11 +719,23 @@ class FontArm(Machine):
 
     # --- other memory
     def memory_operations(self):
-        t = [self.digits(n) for n in self.T]
-        value = lambda g, i: (g - self.base[f"T{i}"]) % 256
-        P, PP = [self.page, self.dirty], self.group
-        sk0, sm0 = [*self.digits("SK0"), self.picked_k], [*self.digits("SM0"), self.picked_m]
-        ways = list(self.way.values())
+        self.t_digits = [self.digits(n) for n in self.T]
+        self.sk0, self.sm0 = [*self.digits("SK0"), self.picked_k], [*self.digits("SM0"), self.picked_m]
+        self.marking()
+        self.selection()
+        self.pointers()
+        self.dispatch()
+        self.access()
+
+    def lane(self, g, i):
+        """The byte that a glyph of T{i} stands for."""
+        return (g - self.base[f"T{i}"]) % 256
+
+    def byte(self, i, ok):
+        return [g for g in self.t_digits[i] if ok(self.lane(g, i))]
+
+    def marking(self):
+        t, value, P, heads, sm0, ways = self.t_digits, self.lane, [self.page, self.dirty], self.heads, self.sm0, list(self.way.values())
         self.define("LOST", otl.single({g: self.nowhere for g in [*t[0], *t[1], *ways]}))
         # Fail-stop checks at T1, whose neighbours are T0, T2 and T3: beyond 16 MB, or not aligned.
         beyond = otl.context(t[1], [self.all, self.all, [g for g in t[3] if value(g, 3)]], [(0, self["LOST"])])
@@ -713,10 +749,22 @@ class FontArm(Machine):
         self.define("CLEAR", otl.single({self.dirty: self.page}))
         # A picked word that was written to has lost its mark, but its page is still dirty.
         self.define("CLEAN", otl.context([self.dirty], [sm0], [(0, self["CLEAR"]), (1, self["UNMARK.SM"])]), otl.context([self.dirty], [], [(0, self["CLEAR"])]),
-                    see=[*sm0, PP, *P], stop="wall")
-        self.define("SWEEP", otl.context([PP], [[self.dirty]], [(1, self["CLEAN"]), (0, self["SWEEP"])]), see=[PP, self.dirty], stop="wall")
+                    see=[*sm0, *heads, *P], stop="wall")
+        self.sweeping()
         self.define("PUT.M", otl.context([self.zero_m, self.picked_m], [], [(0, self["PEND"])]),
                     otl.context([*self.digits("M0"), *self.digits("SM0")], [self.all] * 3, [(0, self.write("U"))]))
+
+    def more_ways(self):
+        """More glyphs for the WAY cell."""
+        return ()
+
+    def sweeping(self):
+        """SWEEP, at a group: remove all marks from it."""
+        self.define("SWEEP", otl.context(self.heads, [[self.dirty]], [(1, self["CLEAN"]), (0, self["SWEEP"])]), see=[*self.heads, self.dirty], stop="wall")
+
+    def selection(self):
+        """Lookups at a group that mark or write a certain word in it."""
+        P, PP = [self.page, self.dirty], self.group
         for w in range(PAGE):
             one = self.attachment[3]
             self.define(f"PICK.{w}", otl.context(P, [one] * (w + 1), [(0, self["DIRTY"]), (w + 1, self["MARK.M"])]), see=one, stop=None)
@@ -726,11 +774,14 @@ class FontArm(Machine):
             self.define(f"SELECT.{k}.{w}", otl.context([PP], [P] * (k + 1), [*((j, self["CLEAN"]) for j in range(1, k + 2)), (k + 1, self[f"PICK.{w}"])]),
                         see=[PP, *P], stop=None)
             self.define(f"STORE.{k}.{w}", otl.context([PP], [P] * (k + 1), [(k + 1, self[f"WRITE.{w}"])]), see=[PP, *P], stop=None)
+
+    def pointers(self):
+        t, value, sk0, ways = self.t_digits, self.lane, self.sk0, list(self.way.values())
         # Stack words reached through a pointer: the distance from sp picks the word.
         # Compilers probe new stack space by writing below sp. Such a store has no effect.
         self.define("FOUND", otl.context(t[1], [[self.wall]], [(0, self["LOST"])]), see=sk0, stop="wall")
         self.define("FOUND.ST", otl.context(t[1], [self.all, self.all, [g for g in t[3] if value(g, 3) < 128]], [(0, self["FOUND"])]))
-        self.define("NOTE", otl.context(t[1], [ways, sk0], [(1, self["WAY.K"])]), see=[*ways, *sk0], stop="wall")
+        self.define("NOTE", self.note(t[1], ways, sk0), see=[*ways, *sk0], stop="wall")
         for name in ("FOUND", "FOUND.ST"):
             self.macro(name.replace("FOUND", "OFFSET"), [(0, self[n]) for n in ("NORM", "SUBSP.1", "DISTANCE", name, "NOTE")])
         k0, far = self.k0, range(1, 24)
@@ -751,6 +802,27 @@ class FontArm(Machine):
                                               [(0, self[f"FAR.{b}"]) if b else (1, self["DISTANCE.0"])]) for b in (0, *far)))
         for b in far:
             self.define(f"FAR.{b}", otl.context(t[1], [k0], [(1, self[f"HOP.{b}"])]), see=k0, stop="wall")
+
+    def note(self, first, ways, marked):
+        return otl.context(first, [ways, marked], [(1, self["WAY.K"])])
+
+    def place(self, n):
+        """Tape position of writable word n: group, page in the group, word in the page."""
+        page, i = divmod(n, PAGE)
+        return *divmod(page, self.pages), i
+
+    def groups(self):
+        return self.place(len(self.words) - 1)[0] + 1 if self.words else 0
+
+    def picking(self, n, at):
+        """Records that select, or write, writable word n. The group is at sequence index `at` + its number."""
+        big, k, i = self.place(n)
+        return ([(1, self["WAY.M"]), *((at + m, self["SWEEP"]) for m in range(big)), (at + big, self[f"SELECT.{k}.{i}"])],
+                [(1, self["WAY.M"]), (at + big, self[f"STORE.{k}.{i}"]), (1, self[f"PENDING.{big}"])])
+
+    def dispatch(self):
+        t, value, heads, ways, share = self.t_digits, self.lane, self.heads, list(self.way.values()), self.share
+        word = {g: 1 + (value(g, 0) >> 2) for g in t[0]}
         # Address dispatch. At T1, byte 1 picks the rule set and byte 2 the 256-byte page. At T0, the word.
         # The lookup list must stay below 64 KB, so neighbouring pages share a lookup and WAY tells them apart.
         pages = defaultdict(dict)
@@ -758,45 +830,56 @@ class FontArm(Machine):
             pages[a >> 8][a >> 2 & 63] = n
         for a, v in self.rom.items():
             pages[a >> 8].setdefault(a >> 2 & 63, (v,))
-        latch = [g for n in self.Q for g in [*self.digits(n), self.blank[n]]]
+        latch, cells = [g for n in self.Q for g in [*self.digits(n), self.blank[n]]], len(self.latches) + 4
+        latch += [g for n in dict(self.latches) for g in self.digits(n)]
         self.macro("LATCH", [(i, self["BLANK"]) for i in range(4)])
-        kinds = {**word, **{g: 500 for g in latch}, **{self.way[x]: 501 + x for x in range(SHARE)}, PP: 400}
-        for big in range(-(-len(self.words) // (PAGE * PAGES))):       # did a store to this group meet a one-glyph word?
-            self.define(f"PENDING.{big}", otl.context(ways, [[PP]] * (big + 1) + [[self.pending_m]], [(0, self["WAY.N"])]), see=[PP, self.pending_m], stop="wall")
+        kinds = {**word, **{g: 500 for g in latch}, **{self.way[x]: 501 + x for x in range(share)}, **{g: 400 for g in heads}}
+        self.pending(ways)
         kept = {"LOAD": set(), "STORE": set()}
         shared = {name: defaultdict(lambda: defaultdict(list)) for name in kept}
         for p, words in sorted(pages.items()):
-            way = (501 + p % SHARE, 500, 500, 500, 500)         # on the tape: WAY and the four latch cells, then the page groups
+            way = (501 + p % share, *[500] * cells)             # on the tape: WAY and the latch cells, then the page groups
             for w, n in words.items():
                 if isinstance(n, tuple):
-                    rules = {"LOAD": (way, [(2, self["LATCH"]), *((2 + i, self[f"SET.{x}"]) for i, x in enumerate(lanes(n[0]))), (1, self["WAY.Q"])])}
+                    first = cells - 2
+                    rules = {"LOAD": (way, [(first, self["LATCH"]), *((first + i, self[f"SET.{x}"]) for i, x in enumerate(lanes(n[0]))), (1, self["WAY.Q"])])}
                 else:
-                    page, i = divmod(n, PAGE)
-                    big, k = divmod(page, PAGES)
-                    reach = (*way, *[400] * (big + 1))
-                    rules = {"LOAD": (reach, [(1, self["WAY.M"]), *((6 + m, self["SWEEP"]) for m in range(big)), (6 + big, self[f"SELECT.{k}.{i}"])]),
-                             "STORE": (reach, [(1, self["WAY.M"]), (6 + big, self[f"STORE.{k}.{i}"]), (1, self[f"PENDING.{big}"])])}
+                    reach = (*way, *[400] * (self.place(n)[0] + 1))
+                    rules = {name: (reach, records) for name, records in zip(("LOAD", "STORE"), self.picking(n, cells + 2))}
                 for name, rule in rules.items():
                     kept[name].add(p)
-                    shared[name][p // SHARE][1 + w].append(rule)
+                    shared[name][p // share][1 + w].append(rule)
         for name, groups in shared.items():
             for q, rules in groups.items():
                 self.define(f"{name}.{q:x}", otl.classes([g for g in t[0] if word[g] in rules], kinds, rules),
-                            otl.context(t[0], [], [(0, self["LOST"])]), see=[*latch, *ways, PP], stop=None)
-        pick = lambda name, p: [(4, self[f"WAY.{p % SHARE}"]), (1, self[f"{name}.{p // SHARE:x}"])]      # from T1: T0, T2, T3, WAY
-        byte = lambda i, ok: [g for g in t[i] if ok(value(g, i))]
+                            otl.context(t[0], [], [(0, self["LOST"])]), see=[*latch, *ways, *heads], stop=None)
+        pick = lambda name, p: [(4, self[f"WAY.{p % share}"]), (1, self[f"{name}.{p // share:x}"])]      # from T1: T0, T2, T3, WAY
+        byte = self.byte
         last = self.bottom >> 8                 # the page in which the physical stack ends
-        assert last >> 8 == 0x3f and not any(0x3e00 <= p < last for p in pages)
+        high = last >> 8                        # it may also use the 64 KB below these
+        assert not any(high - 1 << 8 <= p < last for p in pages)
         level = {**{g: 1 + value(g, 1) for g in t[1]}, **{g: 300 + value(g, 2) for g in t[2]}}
-        for name, tail in (("LOAD", "OFFSET"), ("STORE", "OFFSET.ST")):
+        for name, tail in self.tails.items():
             rules = defaultdict(list)
             for p in sorted(kept[name] - {last}):
                 rules[1 + (p & 255)].append(((0, 300 + (p >> 8), 0, 0), pick(name, p)))
             above = [g for g in t[0] if isinstance(n := pages[last].get(word[g] - 1), int) or n and name == "LOAD"] if last in kept[name] else []
-            split = [otl.context(byte(1, lambda v: v == last & 255), [above, byte(2, lambda v: v == 0x3f), t[3], ways], pick(name, last))] if above else []
-            self.define(name, *split, otl.context(t[1], [t[0], byte(2, lambda v: v == 0x3e)], [(0, self[tail])]),
-                        otl.context(byte(1, lambda v: v <= last & 255), [t[0], byte(2, lambda v: v == 0x3f)], [(0, self[tail])]),
-                        otl.classes(t[1], level, rules), otl.context(t[1], [], [(0, self["LOST"])]))
+            split = [otl.context(byte(1, lambda v: v == last & 255), [above, byte(2, lambda v: v == high), t[3], ways], pick(name, last))] if above else []
+            self.define(name, *split, otl.context(t[1], [t[0], byte(2, lambda v: v == high - 1)], [(0, self[tail])]),
+                        otl.context(byte(1, lambda v: v <= last & 255), [t[0], byte(2, lambda v: v == high)], [(0, self[tail])]),
+                        *self.elsewhere(name), otl.classes(t[1], level, rules), otl.context(t[1], [], [(0, self["LOST"])]))
+
+    def pending(self, ways):
+        for big in range(self.groups()):       # did a store to this group meet a one-glyph word?
+            self.define(f"PENDING.{big}", otl.context(ways, [self.heads] * (big + 1) + [[self.pending_m]], [(0, self["WAY.N"])]),
+                        see=[*self.heads, self.pending_m], stop="wall")
+
+    def elsewhere(self, name):
+        """Subtables of LOAD and STORE for more address ranges."""
+        return []
+
+    def access(self):
+        t, value, sk0, sm0, ways = self.t_digits, self.lane, self.sk0, self.sm0, list(self.way.values())
         # Reading the selected word. WAY, behind T, tells which kind of mark to look for.
         way = {g: 1 + i for i, g in enumerate(ways)}
         kinds = {"M": "SM", "K": "SK", "Q": "Q"}
@@ -824,19 +907,30 @@ class FontArm(Machine):
         # The rest happens at WAY, the right neighbour of T3. A marked stack word is always unmarked
         # again within the same instruction, and a constant cannot be written.
         idle, late = (0, self["WAY.M"]), (0, self["WAY.N"])
-        self.define("FREE.1", otl.context([self.way["K"]], [sk0], [(1, self["UNMARK.SK"]), idle]), see=sk0, stop="wall")
+        order = (lambda *far, near: [near, *far]) if self.near_first else (lambda *far, near: [*far, near])
+        self.define("FREE.1", otl.context([self.way["K"]], [sk0], order((1, self["UNMARK.SK"]), near=idle)), see=sk0, stop="wall")
         self.macro("FREE", [(1, self["FREE.1"])], 2)
         for name, act in (("PUTW", self.write("U")), ("PUTB", self["PUTB"]), ("PUTH", self["PUTH"])):
-            self.define(f"{name}.K", otl.context([self.way["K"]], [self.digits("SK0")], [(1, act), (1, self["UNMARK.SK"]), idle]),
-                        otl.context([self.way["K"]], [[self.picked_k]], [(1, self["PEND"]), late]), see=sk0, stop="wall")
+            self.define(f"{name}.K", otl.context([self.way["K"]], [self.digits("SK0")], order((1, act), (1, self["UNMARK.SK"]), near=idle)),
+                        otl.context([self.way["K"]], [[self.picked_k]], order((1, self["PEND"]), near=late)), see=sk0, stop="wall")
             if name != "PUTW":      # STORE has already written words outside the stack
                 self.define(f"{name}.M", otl.context([self.way["M"]], [self.digits("SM0")], [(1, act)]),
-                            otl.context([self.way["M"]], [[self.picked_m]], [(1, self["PEND"]), late]), see=sm0, stop="wall")
+                            otl.context([self.way["M"]], [[self.picked_m]], order((1, self["PEND"]), near=late)), see=sm0, stop="wall")
                 self.define(f"{name}.WAY", *(otl.context([self.way[k]], [], [(0, self[t])]) for k, t in (("M", f"{name}.M"), ("K", f"{name}.K"), ("Q", "LOST"))))
             self.macro(f"{name}.W", [(1, self[f"{name}.K" if name == "PUTW" else f"{name}.WAY"])], 2)
             pending = [self.pending_k, self.pending_m]
             self.define(f"COMMIT.{name}.1", otl.context([self.top], [pending], [(1, self["OPEN.PENDING"]), (1, act)]), see=pending, stop="wall")
-            self.define(f"COMMIT.{name}", otl.chain([self.top], back=[[self.way["N"]]], records=[(0, self[f"COMMIT.{name}.1"])]), see=ways, stop=None)
+            self.define(f"COMMIT.{name}", *self.committing(name), see=self.commit_sees(name, ways), stop=None)
+        self.signs()
+
+    def committing(self, name):
+        return [otl.chain([self.top], back=[[self.way["N"]]], records=[(0, self[f"COMMIT.{name}.1"])])]
+
+    def commit_sees(self, name, ways):
+        return ways
+
+    def signs(self):
+        t, value = self.t_digits, self.lane
         self.define("SIGN8", *(otl.context([self.base[f"R{r}.0"] + v for r in ORDER for v in range(256) if v >> 7 == s], [self.all] * 3,
                                            [(i, k) for i in (1, 2, 3) for _, k in self.put(255 * s)]) for s in (0, 1)))
         self.define("SIGN16", *(otl.context([g for r in ORDER for g in self.digits(f"R{r}.0")],
@@ -944,8 +1038,8 @@ class FontArm(Machine):
         t = branch(a, op)
         if t is not None:
             return (self.constant(f"R{LR}", after) if is_call(op) else []) + self.then(t)
-        if service(op) is not None:
-            return self.service(a, service(op), s, after)
+        if self.trap(op) is not None:
+            return self.service(a, self.trap(op), s, after)
         if op & 0x0fc000f0 == 0x00000090 or op & 0x0f8000f0 == 0x00800090:
             return self.product(a, op, tag, after)
         if op & 0x0fff0ff0 == 0x016f0f10:                                        # clz
@@ -1014,7 +1108,7 @@ class FontArm(Machine):
         _, r, kind, n = o
         if o[0] == "shift":
             return [self.carry_from(r, min(32 - n if kind == 0 else n - 1, 31))]
-        see = self.digits(self.R[n][0])
+        see = self.digits(self.R[n][0])                     # the distance
 
         def step(v):
             if v == 0:
@@ -1154,6 +1248,10 @@ class FontArm(Machine):
             return load + self.logick("AND", mask) + self.put_t(rd)
         return load + self.put_t(rd) + [(f"R{rd}", self["SIGN16" if kind & 1 else "SIGN8"])]
 
+    def routine(self, a, signed):
+        """Address of the routine that forms the 64-bit product for the instruction at a."""
+        return self.multiply[signed]
+
     def product(self, a, op, tag, after):
         """mul and mla in place. umull and smull run a routine of kernel.S, with everything it clobbers saved."""
         long, signed, acc, sets = op >> 23 & 1, op >> 22 & 1, op >> 21 & 1, op >> 20 & 1
@@ -1169,7 +1267,7 @@ class FontArm(Machine):
         used = (0, 1, 2, 3, 12)
         if tag is None:
             return ([("SF", self["SAVEF"])] + self.insert(used) + self.get(rm) + self.get_u(rs) + self.put_t(0)
-                    + [("R1", self.write("U"))] + self.site((a, "product")) + self.then(self.multiply[signed]))
+                    + [("R1", self.write("U"))] + self.site((a, "product")) + self.then(self.routine(a, signed)))
         out = self.get(2) + self.get_u(3)
         for r in used:
             out += [(f"R{r}", self["READ.K"]), *self.pop_words(1)]
@@ -1226,7 +1324,7 @@ class FontArm(Machine):
             if k is None or size != "w" or k & 3 or rd == SP:
                 raise Untranslatable("stack writeback")
             if pre and k < 0 and not is_load:
-                put = self.insert((rd,)) if k == -4 else self.insert(-k // 4) + [self.stack_word(0, self.write(f"R{rd}"))]
+                put = self.insert((rd,)) if k == -4 else self.insert(-k // 4) + self.stack_word(0, self.write(f"R{rd}"))
                 return put + self.move_sp(k) + leave
             if not pre and k > 0 and is_load:
                 return self.stack_load(rd, 0, size) + self.pop_words(k // 4) + self.move_sp(k) + leave
@@ -1250,12 +1348,9 @@ class FontArm(Machine):
             back = step + [("T", self.fetch("U", True))] if step else []
             return (address + [("U", self.write("T"))] + self.t("CHECK", "LOAD") + [(f"R{rd}", self["READW1.S"]), ("T3", self["FREE"])]
                     + back + [("STATE", self["ALIGNED"])])
-        if wb:
-            address = address + self.put_t(rn)
-        body = self.load(rd, address, size) if is_load else self.store(rd, address, size)
-        if not pre:
-            body += self.effective(rn, k, index) + self.put_t(rn)
-        return body + leave
+        if pre and step:
+            address, step = step, []
+        return (self.load if is_load else self.store)(rd, address, size) + step + leave
 
     def load(self, rd, address, size):
         out = address + self.t({"w": "CHECKW", "b": "CHECK", "sb": "CHECK", "h": "CHECKH", "sh": "CHECKH"}[size], "LOAD")
@@ -1277,7 +1372,7 @@ class FontArm(Machine):
 
     def stack_load(self, rd, k, size):
         w, b = divmod(k, 4)
-        mark, free = [self.stack_word(w, "MARK.K")], [self.stack_word(w, "UNMARK.SK")]
+        mark, free = self.stack_word(w, "MARK.K"), self.stack_word(w, "UNMARK.SK")
         if size == "w":
             if b:
                 raise Untranslatable("unaligned stack word")
@@ -1298,10 +1393,10 @@ class FontArm(Machine):
         if size == "w":
             if b:
                 raise Untranslatable("unaligned stack word")
-            return [self.stack_word(w, self.write(f"R{rd}"))]
+            return self.stack_word(w, self.write(f"R{rd}"))
         if size == "h" and b & 1:
             raise Untranslatable("unaligned stack half")
-        return self.get_u(rd) + [self.stack_word(w, f"PUT{size.upper()}.{b}")]
+        return self.get_u(rd) + self.stack_word(w, f"PUT{size.upper()}.{b}")
 
     def double(self, a, op, is_load, after):
         pre, wb, rd = op >> 24 & 1, op >> 21 & 1, op >> 12 & 15
@@ -1392,7 +1487,7 @@ class FontArm(Machine):
         b = a - 4
         while b in self.code and b > a - 160:
             prev = self.code[b]
-            if branch(b, prev) is not None or service(prev) is not None:
+            if branch(b, prev) is not None or self.trap(prev) is not None:
                 break
             if prev & 0x0f3f0f00 == 0x0d1f0b00 and prev >> 28 == 14 and (prev >> 12 & 15 | prev >> 18 & 16) == d:
                 at = b + 8 + (4 * (prev & 255) if prev >> 23 & 1 else -4 * (prev & 255))
@@ -1401,7 +1496,7 @@ class FontArm(Machine):
                 for i in (0, 4):
                     v = self.constant("U", self.constants[at + i])
                     if rn == SP:
-                        out += v + [self.stack_word((k + i) // 4, self.write("U"))]
+                        out += v + self.stack_word((k + i) // 4, self.write("U"))
                     else:
                         out += self.get(rn) + self.addk(k + i) + self.t("CHECKW") + v + self.t("STORE") + [("T3", self["PUTW.W"]), ("TOP", self["COMMIT.PUTW"])]
                 return out
@@ -1412,6 +1507,8 @@ class FontArm(Machine):
         """KLR := the number of a return address."""
         if label not in self.sites:
             self.sites.append(label)
+            if len(self.sites) > self.sites_most:
+                raise OverflowError(f"more than {self.sites_most} sites")
         n = self.sites.index(label)
         wide = lambda: [otl.single({self.blank["KLR"]: self.digit("KLR", n)})]
         return [("KLR", self["BLANK"]), ("KLR", self[f"SET.{n}"] if n < 256 else self.once(f"SITE.{n}", wide))]
@@ -1436,16 +1533,36 @@ class FontArm(Machine):
         raise Untranslatable("service call")
 
     # --- assembly
+    def handle(self, name, lookup):
+        """A record of a STEP rule."""
+        return self.at[name], lookup
+
     def steps(self):
         self.jump_tables()
         printing = [self.state(l) for l in self.labels for a, tag in [l if isinstance(l, tuple) else (l, None)]
-                    if service(self.code[a]) == 2 and (tag == "then") == (self.code[a] >> 28 < 14)]
+                    if self.trap(self.code[a]) == 2 and (tag == "then") == (self.code[a] >> 28 < 14)]
         self.define("EMIT", otl.multiple({s: [self.slot, s] for s in printing or self.run[:1]}))
+        self.records = {}
+        tables = self.rules()
+        tables.append(otl.chain(self.run, records=[(0, self["GO.J"])]))     # no rule accepts the machine: stop at once
+        self.define("STEP", tables, see=self.attachment[1], stop=None)
+        self.successors()
+        self.define("RETURN.SITE", otl.chain_classes(self.run, {0: [
+            ((), (), (n + 1,), [(0, self["GO.J"]), *(self.jump_to(self.number[l]) if l in self.number else [])]) for n, l in enumerate(self.sites)] or [((), (), (999,), [])]},
+            ahead={self.base["KLR"] + n: n + 1 for n in range(len(self.sites))}), see=self.digits("KLR"))
+        self.tree("RUN", self.run, "STEP", 7, self.printed, fan=8)
+
+    def rules(self):
+        return self.rule_tables(self.labels)
+
+    def rule_tables(self, labels, mode=None):
+        """Subtables of STEP, one rule per label. mode: the rules apply only while the flags cell shows it."""
         rules = []
-        for label in self.labels:
-            records = [(self.at[h] if isinstance(h, str) else h, k) for h, k in self.translate(label)]
+        for label in labels:
+            records = [self.handle(h, k) if isinstance(h, str) else (h, k) for h, k in self.translate(label)]
             wide = min(max(max((i for i, _ in records), default=0), self.at["T3"]), self.at["TOP"])
             rules.append((self.state(label), wide, records))
+            self.records[label] = records
         blocked = [self.nowhere, self.dead, *(self.blank[n] for n in self.shown.values())]
         tables, chunk, size = [], [], 0
         for rule in [*rules, None]:
@@ -1453,57 +1570,58 @@ class FontArm(Machine):
             if chunk and size + n > 55000:
                 kinds = {s: i + 1 for i, (s, _, _) in enumerate(chunk)}
                 stop = len(chunk) + 1
-                tables.append(otl.chain_classes(list(kinds), {kinds[s]: [((), (0,) * wide, (), records)] for s, wide, records in chunk},
-                                                inputs={**kinds, **{g: stop for g in blocked}}))
+                shows = {} if mode is None else {g: stop + 1 for g in self.digits("F") if self.mode(g) == mode}
+                first = (stop + 1,) if shows else (0,)
+                tables.append(otl.chain_classes(list(kinds), {kinds[s]: [((), (*first, *(0,) * (wide - 1)), (), records)] for s, wide, records in chunk},
+                                                inputs={**kinds, **{g: stop for g in blocked}, **shows}))
                 chunk, size = [], 0
             if rule:
                 chunk.append(rule)
                 size += n + 4
-        tables.append(otl.chain(self.run, records=[(0, self["GO.J"])]))     # no rule accepts the machine: stop at once
-        self.define("STEP", tables, see=self.attachment[1], stop=None)
-        self.records = {self.labels[s - self.first_state]: r for s, _, r in rules}
-        split = lambda m: [otl.single(dict(part)) for part in chunks(sorted(m.items()), 15000)]
-        self.define("GO", split(self.go))
-        self.define("TAKE", split(self.take))
-        if self.more:
-            self.define("MORE", split(self.more))
-        self.define("RETURN.SITE", otl.chain_classes(self.run, {0: [
-            ((), (), (n + 1,), [(0, self["GO.J"]), *(self.jump_to(self.number[l]) if l in self.number else [])]) for n, l in enumerate(self.sites)] or [((), (), (999,), [])]},
-            ahead={self.base["KLR"] + n: n + 1 for n in range(len(self.sites))}), see=self.digits("KLR"))
-        self.tree("RUN", self.run, "STEP", 7, self.printed, fan=8)
+        return tables
+
+    def successors(self):
+        """GO, TAKE and MORE: from one state to the next."""
+        for name, m in (("GO", self.go), ("TAKE", self.take), ("MORE", self.more)):
+            if m or name != "MORE":
+                self.define(name, *(otl.single(dict(part)) for part in chunks(sorted(m.items()), 15000)))
 
     def jump_to(self, i):
         """Records that turn J into the state of indirect target number i."""
         return [(0, self[f"JH.{i >> 7}"]), (0, self[f"JL.{i & 127}"])]
 
-    def jump_tables(self):
-        """TARGET: from J to the state of the address in T."""
-        n = len(self.indirect)
+    def jumping(self, a):
+        """More conditions for an indirect jump to a: classes of glyphs between STATE and T0."""
+        return ()
+
+    def jump_tables(self, n=None, extra=()):
+        """TARGET: from J to the state of the address in T. n: how many numbers there are. extra: classes for jumping()."""
+        n = len(self.indirect) if n is None else n
         self.define("GO.J", otl.single_to(self.run, self.jump))
         for x in range(-(-n // 128)):
             self.define(f"JH.{x}", otl.single({self.jump: self.jx + x}))
         for y in range(min(128, n)):
             self.define(f"JL.{y}", otl.single({self.jx + x: self.first_state + 128 * x + y for x in range(-(-n // 128)) if 128 * x + y < n}))
         by = defaultdict(list)
-        for i, a in enumerate(self.indirect):
+        for a in self.indirect:
             if not isinstance(a, tuple):
-                by[a >> 8 & 255].append((a, i))
+                by[a >> 8 & 255].append((a, self.number[a]))
         value = lambda g, i: (g - self.base[f"T{i}"]) % 256
-        see = [g for n in ("T0", "T2", "T3") for g in self.digits(n)]
+        see = [g for n in ("T0", "T2", "T3") for g in self.digits(n)] + list(dict(extra))
         for x, targets in by.items():
             low, high = {a & 255 for a, _ in targets}, {a >> 16 for a, _ in targets}
             kinds = {**{g: 1 + value(g, 0) for g in self.digits("T0") if value(g, 0) in low},
                      **{g: 300 + value(g, 2) for g in self.digits("T2") if value(g, 2) in high},
-                     **{g: 600 for g in self.digits("T3") if value(g, 3) == 0}}
+                     **{g: 600 for g in self.digits("T3") if value(g, 3) == 0}, **dict(extra)}
             self.define(f"TARGET.{x}", otl.chain_classes([self.jump], {0: [
-                ((), (), (1 + (a & 255), 300 + (a >> 16), 600), self.jump_to(i)) for a, i in targets]}, ahead=kinds), see=see)
+                ((), (), (*self.jumping(a), 1 + (a & 255), 300 + (a >> 16), 600), self.jump_to(i)) for a, i in targets]}, ahead=kinds), see=see)
         self.define("TARGET", otl.chain_classes([self.jump], {0: [((), (), (1 + x,), [(0, self[f"TARGET.{x}"])]) for x in sorted(by)] or [((), (), (999,), [])]},
                                                 ahead={g: 1 + value(g, 1) for g in self.digits("T1")}), see=self.digits("T1"))
 
     # --- the finished font
     def initial_run(self, start):
         cells = {n: self.digit(n, 0) for n in self.near if n in self.base}
-        row, col, out = 0, 0, [self.anchor, *[self.junk] * 60 * JUNK] if not self.single else []
+        row, col, out = 0, 0, [self.anchor, *[self.junk] * 60 * self.junks] if not self.single else []
         for c in start.get("screen", b""):              # text that is already on the screen
             if 32 <= c < 127:
                 out.append(self.digit(self.outs[row], c))
@@ -1512,7 +1630,7 @@ class FontArm(Machine):
                 out.append(self.digit("CR", col))
                 row, col = row + 1, 0
         site = self.sites.index(start["klr"]) if start["klr"] in self.sites else 0
-        cells.update(STATE=self.state(start["pc"]), F=self.digit("F", start["flags"]), ROW=self.digit("ROW", row), COL=self.digit("COL", col),
+        cells.update(STATE=self.state(start["pc"]), F=self.digit("F", start["flags"]), SF=self.digit("SF", start.get("saved", 0)), ROW=self.digit("ROW", row), COL=self.digit("COL", col),
                      KLR=self.digit("KLR", site), WAY=self.way["Q"])
         for r, v in {**start["registers"], TP: start["tls"]}.items():
             cells.update({n: self.digit(n, b) for n, b in zip(self.R[r], lanes(v))})
@@ -1520,8 +1638,8 @@ class FontArm(Machine):
         out += [*(cells[n] for n in self.near), self.fence, self.fence, self.top]
         for v in start["stack"][:start["front"]]:
             out += word("K", v)
-        for n, a in enumerate(self.words):
-            if n % (PAGE * PAGES) == 0:
+        for n, a in enumerate(self.words[:start.get("cut")]):       # cut: a test may leave out the words behind it
+            if n % (PAGE * self.pages) == 0:
                 out.append(self.group)
             if n % PAGE == 0:
                 out.append(self.page)
@@ -1529,6 +1647,18 @@ class FontArm(Machine):
         for v in start["stack"][start["front"]:]:
             out += word("K", v)
         return [*out, self.wall, self.wall]
+
+    def running(self):
+        """The subtable of a round that makes the machine go."""
+        return otl.context(self.run, [], [(0, self["STEP" if self.single else "RUN"])])
+
+    def meanwhile(self):
+        """What else the lookup that brings new junk may do."""
+        return []
+
+    def opening(self):
+        """Top-level lookups that turn a start character into the tape."""
+        return [(0, None, [otl.multiple({b: self.initial_run(s)}) for b, s in zip(self.begin, self.starts)])]
 
     def draw(self, names):
         outlines, bearing = {}, {}
@@ -1559,17 +1689,19 @@ class FontArm(Machine):
                 self.define(f"{name}.{r}", otl.single_to(group, first + r))
         finish = [otl.chain_classes(group, {0: [((), (), (1 + r,), [(0, self[f"{name}.{r}"])]) for r in range(ROWS)]}, ahead=rows)
                   for name, group in (("CURSOR", [self.stops["WAIT"]]), ("ERROR", broken))]
+        opening = self.opening()
         hidden = [g for g in range(1, self.count) if g not in self.bases and g != self.pad]
         self.define("DROP.1", otl.ligature([self.junk] * 60, self.junk))
         self.define("DROP.2", otl.multiple({self.junk: []}))
-        self.define("FILL", otl.multiple({self.anchor: [self.anchor, *[self.junk] * 60 * JUNK]}))
-        rounds = [otl.context(self.run, [], [(0, self["STEP" if self.single else "RUN"])]), otl.context([self.junk], [], [(0, self["DROP.1"]), (0, self["DROP.2"])])]
-        top = [(0, None, [otl.multiple({b: self.initial_run(s)}) for b, s in zip(self.begin, self.starts)]),
+        self.define("FILL", otl.multiple({self.anchor: [self.anchor, *[self.junk] * 60 * self.junks]}))
+        rounds = [self.running(), otl.context([self.junk], [], [(0, self["DROP.1"]), (0, self["DROP.2"])])]
+        top = [*opening,
                (0x106, None, rounds[:1] if self.single else rounds),                        # skips everything that STEP does not see
-               (0x106, None, [otl.chain([self.anchor], ahead=[self.run], records=[(0, self["FILL"])])]),      # only while it runs
+               (0x106, None, [otl.chain([self.anchor], ahead=[*filter(None, [self.pivots]), self.run], records=[(0, self["FILL"])]), *self.meanwhile()]),      # only while it runs
                (0, self.marks([*rows, *broken]), finish),
                (0, None, [otl.multiple({g: [] for g in part}) for part in chunks(hidden, 8000)])]
-        order = [0, *([1] * self.rounds if self.single else [1, 2] * self.rounds), 3, 4]
+        n = self.openings
+        order = [*range(n), *([n] * self.rounds if self.single else [n, n + 1] * self.rounds), n + 2, n + 3]
         cmap = {**{ord(c): self.void for c in SCRIPTS}, 0xa0: self.key + 32, ord(PAD): self.pad,
                 **{ord(c): g for c, g in zip(STARTS.values(), self.begin)}, **{c: self.key + c for c in range(32, 127)}}
         moves = {self.base["CR"] + c: -CELL * c for c in range(1, 128)}

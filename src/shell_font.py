@@ -34,7 +34,10 @@ class Words:
         self.memory, self.spans = memory, spans
 
     def inside(self, a):
-        return any(lo <= a < hi for lo, hi in self.spans)
+        for lo, hi in self.spans:
+            if lo <= a < hi:
+                return True
+        return False
 
     def __getitem__(self, a):
         if not self.inside(a):

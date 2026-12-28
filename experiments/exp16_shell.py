@@ -28,7 +28,7 @@ from arm_user import BUSYBOX, LDSO_BASE, MUSL
 from cost import characters, measure
 from engine import RESULTS, ROOT, digest, save_json, version
 from gm import Shaper
-from gmarm import COLUMNS, ENTER, ORDER, PAGE, PAGES, ROWS, FontArm
+from gmarm import COLUMNS, ENTER, ORDER, PAGE, ROWS, FontArm
 from shell_font import BEHIND, FONT, HEAP, Words, layout, machine, text_for
 from shell_survey import SESSIONS, ready
 
@@ -81,10 +81,14 @@ def template():
     return FontArm(**{**parts, "code": {}, "starts": [], "jumps": ()}, rounds=ROUNDS, single=True, states=STATES)
 
 
+FILLER = b"\xff" * 16        # takes the place of a one-glyph word while it is compared. No glyph has such an id
+
+
 class Follower:
     """Runs the reference in lockstep with the single-step build of the glyph machine."""
-    def __init__(self, font, ref, bottom, limit):
-        self.font, self.ref, self.bottom, self.limit = font, ref, bottom, limit
+    def __init__(self, font, ref, bottom, limit, cut=None):
+        """cut: how many of the writable words are on the tape, if not all."""
+        self.font, self.ref, self.bottom, self.limit, self.words = font, ref, bottom, limit, font.words[:cut]
         self.steps, self.checked, self.last, self.log, self.done, self.at, self.latches = 0, 0, None, [], None, 0, str
         self.inside = range(font.multiply[0], font.multiply[1] + 19 * 4)     # these routines stand for one umull or smull
         self.near = struct.Struct(f"<{len(font.near) + 3}I")
@@ -93,32 +97,64 @@ class Follower:
         self.stack_word = lru_cache(None)(lambda v: self.word("K", v))
         # A zero word may be a single glyph. Its id has no zero byte in the lower half, so that a
         # replacement in the raw 32-bit ids can only match whole glyphs.
-        self.short = [(struct.pack("<I", g), self.word(k, 0)) for g, k in ((font.zero_k, "K"), (font.zero_m, "M"), (font.picked_m, "M"))]
-        assert all(raw[0] and raw[1] for raw, _ in self.short)
+        self.short_k, *self.short_m = (struct.pack("<I", g) for g in (font.zero_k, font.zero_m, font.picked_m))
+        assert all(raw[0] and raw[1] for raw in (self.short_k, *self.short_m))
+        self.zero = {k: self.word(k, 0) for k in "KM"}
         # The expected glyphs of all other memory, page by page, kept up to date with the reference's stores.
         memory = ref.memory()
         self.pages = [bytearray(struct.pack("<I", font.page) + b"".join(
-            self.word("M", int.from_bytes(memory[a:a + 4], "little")) for a in font.words[i:i + PAGE])) for i in range(0, len(font.words), PAGE)]
-        self.place = {a: divmod(n, PAGE) for n, a in enumerate(font.words)}
-        self.spans, at = [], 0
-        for i, page in enumerate(self.pages):
-            at += 4 * (i % PAGES == 0)
-            self.spans.append((at, at + len(page)))
-            at += len(page)
-        self.size, self.stores = at, []
+            self.word("M", int.from_bytes(memory[a:a + 4], "little")) for a in self.words[i:i + PAGE])) for i in range(0, len(self.words), PAGE)]
+        self.place = {a: divmod(n, PAGE) for n, a in enumerate(self.words)}
+        self.groups = [range(i, min(i + font.pages, len(self.pages))) for i in range(0, len(self.pages), font.pages)]
+        self.lengths = [4 + sum(len(self.pages[i]) for i in g) for g in self.groups]
+        self.equal = [None] * len(self.groups)      # the glyphs of each group when they were last found equal to `pages`
+        self.stores = []
         ref.uc.hook_add(UC_HOOK_MEM_WRITE, lambda u, kind, addr, size, value, _: self.stores.append((addr, size)))
 
     def word(self, kind, v):
         return struct.pack("<4I", *(self.font.base[f"{kind}{i}"] + (v >> 8 * i & 255) for i in range(4)))
 
+    # --- what another machine may do differently
+    def label(self, state, cell):
+        return self.font.labels[state - self.font.first_state]
+
+    def status(self):
+        """What the flags cell must show."""
+        return self.ref.flags()
+
+    def compare(self, cell):
+        """{register: (glyphs, reference)} for all that differ."""
+        f, want, bad = self.font, self.ref.registers(), {}
+        for r in ORDER:
+            got = [cell(n) - f.base[n] for n in f.R[r]]
+            if got != [want[r] >> 8 * i & 255 for i in range(4)]:
+                bad[f"r{r}"] = [f"{x:x}" for x in got], f"{want[r]:x}"
+        if cell("F") - f.base["F"] != self.status():
+            bad["flags"] = bin(cell("F") - f.base["F"]), bin(self.status())
+        return bad
+
+    def in_front(self, raw, front, memory):
+        """The stack words between TOP and the memory."""
+        return raw[front:memory]
+
+    def stack(self):
+        """The words of the physical stack, from sp up."""
+        sp = self.ref.registers()[13]
+        return memoryview(self.ref.uc.mem_read(sp, self.bottom - sp)).cast("I").tolist()
+
+    def unseen(self):
+        """(address, size) of what the last instruction wrote without a store."""
+        return ()
+
     def advance(self):
         self.ref.step()
         self.steps += 1
-        for addr, size in self.stores:
+        for addr, size in [*self.stores, *self.unseen()]:
             for a in range(addr & ~3, addr + size, 4):
                 if a in self.place:
                     page, w = self.place[a]
                     self.pages[page][4 + 16 * w:20 + 16 * w] = self.word("M", int.from_bytes(self.ref.uc.mem_read(a, 4), "little"))
+                    self.equal[page // self.font.pages] = None
         self.stores.clear()
 
     def find(self, raw, glyph, start):
@@ -134,13 +170,47 @@ class Follower:
         ids = struct.unpack(f"<{len(page) // 4}I", page)
         return struct.pack(f"<{len(ids)}I", *(f.page if g == f.dirty else g - s0 + m0 if s0 <= g < s0 + 1024 else g for g in ids))
 
+    def memory(self, raw, at, bad):
+        """Compare all writable words from position `at` on. Returns the position behind them. A group that has the same
+        glyphs as when it was last compared, and no store since then, needs no second look."""
+        for g, known in enumerate(self.equal):
+            at = at + len(known) if known is not None and raw.startswith(known, at) else self.group(g, raw, at, bad)
+        return at
+
+    def group(self, g, raw, at, bad):
+        f, size, wrong = self.font, self.lengths[g], {}
+        name = lambda v: f"{f.kind.get(v, 'cut off')}:{f.value.get(v, 0):x}"
+        glyphs = raw[at:at + size]
+        for short in self.short_m:
+            glyphs = glyphs.replace(short, FILLER)
+        glyphs = glyphs[:size]                      # all words at full length
+        end = at + size - (len(FILLER) - 4) * glyphs.count(FILLER)
+        glyphs, k = glyphs.replace(FILLER, self.zero["M"]), 4
+        if struct.unpack_from("<I", glyphs)[0] not in f.heads:
+            wrong[f"head of group {g}"] = name(struct.unpack_from("<I", glyphs)[0])
+        for i in self.groups[g]:
+            want = self.pages[i]
+            page = glyphs[k:k + len(want)]
+            k += len(want)
+            if page != want and (page := self.plain(page)) != want:
+                if page[:4] != want[:4]:
+                    wrong[f"page {i}"] = [name(v) for v in memoryview(page[:4]).cast("I")]
+                for w in range(PAGE):
+                    x, y = page[4 + 16 * w:20 + 16 * w], want[4 + 16 * w:20 + 16 * w]
+                    if x != y:
+                        wrong[hex(self.words[i * PAGE + w])] = [name(v) for v in memoryview(x).cast("I")], struct.unpack("<4I", y)
+        if not wrong:
+            self.equal[g] = raw[at:end]
+        bad.update(wrong)
+        return end
+
     def __call__(self, index, fetch):
         f, ref = self.font, self.ref
-        if self.done or not 1 <= index <= f.rounds + 1:
+        if self.done:
+            return False
+        if not f.openings <= index <= f.rounds + f.openings:
             return
         raw = fetch()
-        for short, long in self.short:
-            raw = raw.replace(short, long)
         while (state := struct.unpack_from("<I", raw, 4 * self.at)[0]) not in f.run and state != f.jump and f.kind[state] not in f.stops:
             self.at += 1            # printed text grows in front of STATE
         near = self.near.unpack_from(raw, 4 * self.at)
@@ -149,7 +219,7 @@ class Follower:
         if state not in f.run:
             self.done = f.kind[state]
             return
-        label = f.labels[state - f.first_state]
+        label = self.label(state, cell)
         if isinstance(label, tuple) or label in self.inside:
             self.last = label
             return
@@ -165,32 +235,21 @@ class Follower:
         if label != ref.pc:
             self.fail(f"glyphs at {label:#x}, reference at {ref.pc:#x} after catching up")
         self.last = label
-        want, bad = ref.registers(), {}
-        for r in ORDER:
-            got = [near[self.where[n]] - f.base[n] for n in f.R[r]]
-            if got != [want[r] >> 8 * i & 255 for i in range(4)]:
-                bad[f"r{r}"] = [f"{x:x}" for x in got], f"{want[r]:x}"
-        if cell("F") - f.base["F"] != ref.flags():
-            bad["flags"] = bin(cell("F") - f.base["F"]), bin(ref.flags())
+        bad = self.compare(cell)
         if near[-1] != f.top:
             bad["TOP"] = f.kind[near[-1]]
         front = 4 * self.at + self.near.size
         memory = self.find(raw, "group", front)
-        after = memory + self.size
-        stack = raw[front:memory] + raw[after:self.find(raw, "wall", after)]
-        true = memoryview(ref.uc.mem_read(want[13], self.bottom - want[13])).cast("I").tolist()
+        after = self.memory(raw, memory, bad)
+        if bad:                                     # then the place of what follows is not certain
+            self.fail(f"before {ref.pc:#x}: glyphs, reference = {dict(list(bad.items())[:7])}")
+        stack = (self.in_front(raw, front, memory) + raw[after:self.find(raw, "wall", after)]).replace(self.short_k, self.zero["K"])
+        true = self.stack()
         if stack != b"".join(map(self.stack_word, true)):
             words = [stack[i:i + 16] for i in range(0, len(stack), 16)]
             bad["stack words"] = len(words), len(true)
-            bad.update({f"sp+{4 * i:#x}": ([f"{f.kind[g]}:{f.value[g]:x}" for g in struct.unpack("<4I", x)], f"{y:x}")
+            bad.update({f"sp+{4 * i:#x}": ([f"{f.kind[g]}:{f.value[g]:x}" for g in memoryview(x).cast("I")], f"{y:x}")
                         for i, (x, y) in enumerate(zip(words, true)) if x != self.stack_word(y)})
-        for i, (a, b) in enumerate(self.spans):
-            page = raw[memory + a:memory + b]
-            if page != self.pages[i] and (page := self.plain(page)) != self.pages[i]:
-                for w in range(PAGE):
-                    x, y = page[4 + 16 * w:20 + 16 * w], self.pages[i][4 + 16 * w:20 + 16 * w]
-                    if x != y:
-                        bad[hex(f.words[i * PAGE + w])] = [f"{f.kind[g]}:{f.value[g]:x}" for g in struct.unpack("<4I", x)], struct.unpack("<4I", y)
         if bad:
             self.fail(f"before {ref.pc:#x}: glyphs, reference = {dict(list(bad.items())[:7])}")
         self.checked += 1
