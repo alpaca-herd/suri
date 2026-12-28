@@ -8,6 +8,8 @@ const CAN_GROW = !/firefox/i.test(navigator.userAgent)
 const LONGEST = 520000
 // After a deliberate end a missing cursor is no lack of budget.
 const EXIT = /(^|[\n;\s])exit(\s+\d+)?\s*\n$/
+// A kernel says itself that it has halted, whatever the reason.
+const PANIC = /^Kernel panic/m
 
 /**
  * One session of a guest system.
@@ -114,7 +116,7 @@ export function useTerminal() {
         const text = STARTS[columns] + keys.replaceAll('\n', system.enter) + PAD.repeat(padding) + TAIL
         const frame = await ask({ kind: 'draw', text, columns, rows: system.rows, ...look })
         if (mine !== generation) return
-        const over = frame.state === 'ended' && EXIT.test(keys)
+        const over = frame.state === 'ended' && (EXIT.test(keys) || PANIC.test(frame.lines.join('\n')))
         if (frame.state === 'ended' && !over) {
           // Out of budget. The engine then also skips the last step, which moves the rows into place, so
           // this picture is of no use. Try a longer line where that helps, or keep the picture before.

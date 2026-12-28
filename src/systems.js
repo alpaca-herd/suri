@@ -2,6 +2,8 @@ import alpineEn from './manuals/alpine.en.md?raw'
 import alpineZh from './manuals/alpine.zh.md?raw'
 import cpmEn from './manuals/cpm.en.md?raw'
 import cpmZh from './manuals/cpm.zh.md?raw'
+import linuxEn from './manuals/linux.en.md?raw'
+import linuxZh from './manuals/linux.zh.md?raw'
 
 // The first character of the line starts the machine and sets the width of its screen, in columns.
 export const STARTS = { 32: '¡', 40: '¢', 48: '£', 56: '¤', 64: '¥', 72: '¦', 80: '§', 96: '°', 112: '±' }
@@ -21,6 +23,16 @@ export const SYSTEMS = [
     rows: 50,
     padding: 32000,
     manual: { zh: alpineZh, en: alpineEn }
+  },
+  {
+    id: 'linux',
+    name: 'Linux 7.3.9',
+    file: 'Linux.ttf',
+    license: 'GPL-2.0-only.txt',
+    enter: '`',
+    rows: 50,
+    padding: 64000, // its commands need more work. Firefox can only use the first half
+    manual: { zh: linuxZh, en: linuxEn }
   },
   {
     id: 'cpm',

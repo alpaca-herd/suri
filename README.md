@@ -52,6 +52,7 @@ Code and documents are under the [MIT License](LICENSE), © 2026 白鞋油 (prof
 | File | License |
 |---|---|
 | `public/fonts/Alpine.ttf` | [GPL-2.0-only](public/licenses/GPL-2.0-only.txt), because it contains BusyBox, which permits no other version. It also contains [musl](public/licenses/musl-COPYRIGHT.txt) (MIT). The source is in `third_party/busybox/` of the main branch |
+| `public/fonts/Linux.ttf` | [GPL-2.0-only](public/licenses/GPL-2.0-only.txt), because it contains Linux and BusyBox, which permit no other version. It also contains [musl](public/licenses/musl-COPYRIGHT.txt) (MIT). The source is in `third_party/linux/` and `third_party/busybox/` of the main branch |
 | `public/fonts/CPM.ttf` | [Grant by DRDOS, Inc.](public/licenses/LicenseRef-CPM.txt), our own part is MIT |
 | IBM Plex in the result of the build | [OFL-1.1](public/licenses/IBM-Plex-OFL-1.1.txt) |
 | Packages in the result of the build | Collected in `dist/licenses/packages.md` |

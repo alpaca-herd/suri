@@ -4,7 +4,7 @@ import { computed, ref, watchEffect } from 'vue'
 const MESSAGES = {
   zh: {
     'page.title': 'SURI 控制台',
-    'page.description': '在浏览器自带的字体引擎里运行的操作系统：官方 Alpine Linux 的 shell 与原版 CP/M 2.2。',
+    'page.description': '在浏览器自带的字体引擎里运行的操作系统：Linux 内核、官方 Alpine Linux 的 shell 与原版 CP/M 2.2。',
     'page.eyebrow': 'SURI 控制台',
     'page.heading': '装在字体里的操作系统',
     'page.lead': '终端里的画面由浏览器自带的字体引擎算出，机器码、内存和屏幕都在选中的字体文件里。',
@@ -60,6 +60,7 @@ const MESSAGES = {
 
     'notice.ascii': '只能输入 ASCII 字符。',
     'notice.enter.alpine': '反引号在这个字体里代表回车，不能输入。命令替换请写成 $(…)。',
+    'notice.enter.linux': '反引号在这个字体里代表回车，不能输入。',
     'notice.enter.cpm': '感叹号在这个字体里代表回车，不能输入。',
 
     'error.download': '字体载入失败：{reason}',
@@ -74,13 +75,16 @@ const MESSAGES = {
     'system.alpine.program': 'ash（BusyBox 1.38.0）',
     'system.alpine.summary': '官方 armhf 版 BusyBox 与 musl 的原始机器码，配一个自写的内核替身。',
     'system.alpine.license': 'GPL-2.0-only',
+    'system.linux.program': 'Linux 7.3.9 + ash',
+    'system.linux.summary': '真正的 Linux 内核，有文件和 /proc，上面运行同一个 Alpine shell。每条命令要多等几秒。',
+    'system.linux.license': 'GPL-2.0-only',
     'system.cpm.program': 'CCP + BDOS（1979）',
     'system.cpm.summary': 'Digital Research 的原版命令处理器与文件系统，从冷启动开始运行。',
     'system.cpm.license': 'DRDOS, Inc. 授权'
   },
   en: {
     'page.title': 'SURI Console',
-    'page.description': "Operating systems that run in the browser's own font engine: the official shell of Alpine Linux and the original CP/M 2.2.",
+    'page.description': "Operating systems that run in the browser's own font engine: a Linux kernel, the official shell of Alpine Linux and the original CP/M 2.2.",
     'page.eyebrow': 'SURI Console',
     'page.heading': 'Operating systems inside a font',
     'page.lead': "The browser's own font engine computes the picture in the terminal. The machine code, the memory and the screen are all in the font file you select.",
@@ -137,6 +141,7 @@ const MESSAGES = {
 
     'notice.ascii': 'Only ASCII characters can be typed.',
     'notice.enter.alpine': 'The backquote stands for Enter in this font and cannot be typed. Write command substitution as $(…).',
+    'notice.enter.linux': 'The backquote stands for Enter in this font and cannot be typed.',
     'notice.enter.cpm': 'The exclamation mark stands for Enter in this font and cannot be typed.',
 
     'error.download': 'The font could not be loaded: {reason}',
@@ -151,6 +156,9 @@ const MESSAGES = {
     'system.alpine.program': 'ash (BusyBox 1.38.0)',
     'system.alpine.summary': 'The original machine code of the official armhf BusyBox and musl, on a small stand-in for the kernel.',
     'system.alpine.license': 'GPL-2.0-only',
+    'system.linux.program': 'Linux 7.3.9 + ash',
+    'system.linux.summary': 'A real Linux kernel with files and /proc, below the same Alpine shell. Each command takes a few seconds longer.',
+    'system.linux.license': 'GPL-2.0-only',
     'system.cpm.program': 'CCP + BDOS (1979)',
     'system.cpm.summary': 'The original command processor and file system by Digital Research, running from a cold start.',
     'system.cpm.license': 'Grant by DRDOS, Inc.'

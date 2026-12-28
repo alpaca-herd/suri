@@ -52,6 +52,7 @@ npm run preview    # 预览构建结果
 | 文件 | 许可证 |
 |---|---|
 | `public/fonts/Alpine.ttf` | [GPL-2.0-only](public/licenses/GPL-2.0-only.txt)，因为含有 BusyBox，而它只允许这一个版本。另含 [musl](public/licenses/musl-COPYRIGHT.txt)（MIT）。源码见主分支的 `third_party/busybox/` |
+| `public/fonts/Linux.ttf` | [GPL-2.0-only](public/licenses/GPL-2.0-only.txt)，因为含有 Linux 与 BusyBox，而它们只允许这一个版本。另含 [musl](public/licenses/musl-COPYRIGHT.txt)（MIT）。源码见主分支的 `third_party/linux/` 和 `third_party/busybox/` |
 | `public/fonts/CPM.ttf` | [DRDOS, Inc. 的授权](public/licenses/LicenseRef-CPM.txt)，自写部分为 MIT |
 | 构建结果里的 IBM Plex 字体 | [OFL-1.1](public/licenses/IBM-Plex-OFL-1.1.txt) |
 | 构建结果里的程序库 | 构建时汇总到 `dist/licenses/packages.md` |
