@@ -1,0 +1,88 @@
+{
+  "font_sha256": "7385dba1e7a7737d72dd21eabe1613e66b501aee3363acd9063721372a8bdaa7",
+  "instructions_followed": 97707,
+  "different_instructions": 32053,
+  "tested": 31964,
+  "wrong": 0,
+  "pages_of_memory_visited": 3474,
+  "ranges_of_constants_visited": 1463,
+  "not_tested": {
+    "computes a stack pointer": 16,
+    "register": 8,
+    "the emulator refuses it: Invalid instruction (UC_ERR_INSN_INVALID)": 25,
+    "stops the machine": 59,
+    "base and index in one register": 1,
+    "a stack this deep": 3
+  },
+  "examples": {
+    "computes a stack pointer": [
+      "0005d9e4",
+      "0005daa0",
+      "0007d33c",
+      "0007d62b",
+      "0022d014",
+      "0022d018",
+      "0022d01c",
+      "0022d024",
+      "0022d02c",
+      "0022d04c",
+      "0022d07c",
+      "0022d0c4",
+      "0022d12c",
+      "0022d228",
+      "0022dac0",
+      "e51bd0c4"
+    ],
+    "register": [
+      "00012d70",
+      "00024d38",
+      "0004a9bd",
+      "0007cd50",
+      "0007cd53",
+      "00095d30",
+      "00095d54",
+      "00238d74"
+    ],
+    "the emulator refuses it: Invalid instruction (UC_ERR_INSN_INVALID)": [
+      "0000b8b5",
+      "00028c98",
+      "00043bbc",
+      "0004a894",
+      "0004c690",
+      "0005419d",
+      "0005ccb0",
+      "0007a8b0",
+      "00095c98",
+      "00095d90",
+      "00096494",
+      "0009649c",
+      "000964b0",
+      "00096790",
+      "0009bcb0",
+      "0009eab8",
+      "000ca091",
+      "000e7b98",
+      "000e8294",
+      "000e87b4",
+      "001e9adc",
+      "001ea2ba",
+      "01e18558",
+      "c1ff920d",
+      "d1b71759"
+    ],
+    "base and index in one register": [
+      "00014eb1"
+    ],
+    "a stack this deep": [
+      "e28dda02",
+      "e28ddd7d",
+      "e28ddfeb"
+    ]
+  },
+  "left_out": {
+    "a jump": 12664,
+    "a literal, known when the font is built": 2803,
+    "changes between modes": 22,
+    "stops the machine on purpose": 182
+  }
+}

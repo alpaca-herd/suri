@@ -1,0 +1,144 @@
+{
+  "page": "linux.html",
+  "page_sha256": "d6232d55c66cf56463c0b7721e946eab25aeaadbfd7ebbc296857dabc575df24",
+  "page_scripting": false,
+  "network": false,
+  "browsers": {
+    "chrome": {
+      "version": "159.0.8154.112",
+      "checks": [
+        {
+          "keys": "",
+          "typed_by_keyboard": false,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # █",
+          "seconds": 4.985,
+          "image_sha256": "87a9900e0290da5b7f288d4679d7066b99059b9833faa4c6fbb185b9af112c5a"
+        },
+        {
+          "keys": "echo typed here`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # echo typed here\ntyped here\n/ # █",
+          "seconds": 7.362,
+          "image_sha256": "108d4978b1088430dce55c29b1abdd0dc710b4a713977a2d5c235982b060d70b"
+        },
+        {
+          "keys": "echo hi >/tmp/a; read x </tmp/a; echo $x`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # echo hi >/tmp/a; read x </tmp/a; echo $x\nhi\n/ # █",
+          "seconds": 17.675,
+          "image_sha256": "cc961b203f3459bafcdcc1091c5975a8cf69bb79f001dac2be36bfc9f5bda779"
+        },
+        {
+          "keys": "read x </etc/alpine-release; echo $x`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # read x </etc/alpine-release; echo $x\n3.25.1\n/ # █",
+          "seconds": 15.525,
+          "image_sha256": "2168250281dde545df539eadcfb743af983cd61bb54656a3b4b7e54ec73cf203"
+        },
+        {
+          "keys": "",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # █",
+          "seconds": 0.541,
+          "image_sha256": "87a9900e0290da5b7f288d4679d7066b99059b9833faa4c6fbb185b9af112c5a"
+        },
+        {
+          "keys": "cd /etc; echo *`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # cd /etc; echo *\nalpine-release hostname motd os-release passwd\n/etc # █",
+          "seconds": 9.931,
+          "image_sha256": "064e0c738fe5a08b53dd435a3ad2b95dafe12cddc79e55a02763a8aff0f36ef1"
+        },
+        {
+          "keys": "echo The quick brown fox jumps over the lazy dog and does not stop at the edge`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # echo The quick brown fox jumps over the lazy dog and does no\nt stop at the edge\nThe quick brown fox jumps over the lazy dog and does not stop at\n the edge\n/ # █",
+          "seconds": 33.035,
+          "image_sha256": "e214e048ec850813f6bfa319232ec6aa1467a2ae5b75ff78664feaa20d340827"
+        },
+        {
+          "keys": "nosuch`echo $?`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # nosuch\n/bin/sh: nosuch: not found\n/ # echo $?\n127\n/ # █",
+          "seconds": 23.902,
+          "image_sha256": "e1f1c72e1fa5eba57bb821934a026cda24d8b526c32d325b31167aca97419b7a"
+        },
+        {
+          "keys": "exit`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # exit\nKernel panic - not syncing: Attempted to kill init! exitcode=0x0\n0000000",
+          "seconds": 2.219,
+          "image_sha256": "d5ce5d39fc000288a70ae60d807913b36612dca6d7202a011660f55a1731054d"
+        }
+      ]
+    },
+    "firefox": {
+      "version": "162.0.1",
+      "checks": [
+        {
+          "keys": "",
+          "typed_by_keyboard": false,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # █",
+          "seconds": 2.949,
+          "image_sha256": "aff568cf6c8a15eecc961d98f235f6fbc6e48eba588f82a70dc647cbd71b9e94"
+        },
+        {
+          "keys": "echo typed here`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # echo typed here\ntyped here\n/ # █",
+          "seconds": 5.102,
+          "image_sha256": "8680f1acac30e921b323acc2b0f78f8bfcf9f46e629eb6354c28bdb16ccdea30"
+        },
+        {
+          "keys": "echo hi >/tmp/a; read x </tmp/a; echo $x`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # echo hi >/tmp/a; read x </tmp/a; echo $x\nhi\n/ # █",
+          "seconds": 12.245,
+          "image_sha256": "5148678ba8e386002d465f833fa91424059cfa5f1daa81522d7f1cdf8bd46cba"
+        },
+        {
+          "keys": "read x </etc/alpine-release; echo $x`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # read x </etc/alpine-release; echo $x\n3.25.1\n/ # █",
+          "seconds": 11.7,
+          "image_sha256": "27cf17f827ae2c7fd680cbfea89a2bd1fd964adec224f57d2ec4ae0b53d5f66f"
+        },
+        {
+          "keys": "",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # █",
+          "seconds": 0.248,
+          "image_sha256": "aff568cf6c8a15eecc961d98f235f6fbc6e48eba588f82a70dc647cbd71b9e94"
+        },
+        {
+          "keys": "cd /etc; echo *`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # cd /etc; echo *\nalpine-release hostname motd os-release passwd\n/etc # █",
+          "seconds": 7.793,
+          "image_sha256": "9b7b8bb022b87f4224e967917122cae3ace7126d1f3a97deaafdde7a60a397f2"
+        },
+        {
+          "keys": "echo The quick brown fox jumps over the lazy dog and does not stop at the edge`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # echo The quick brown fox jumps over the lazy dog and does no\nt stop at the edge\nThe quick brown fox jumps over the lazy dog and does not stop at\n the edge\n/ # █",
+          "seconds": 22.126,
+          "image_sha256": "663dfeb2bfe3f47d9bf9500cb39340f5dfd3fe0629ef0bef7786bbaa36bfc996"
+        },
+        {
+          "keys": "nosuch`echo $?`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # nosuch\n/bin/sh: nosuch: not found\n/ # echo $?\n127\n/ # █",
+          "seconds": 18.345,
+          "image_sha256": "abae76485ce78ed8390f795f150d5bfe263b204eb9bf7f60dc13d008a298ea22"
+        },
+        {
+          "keys": "exit`",
+          "typed_by_keyboard": true,
+          "screen": "/bin/sh: can't access tty; job control turned off\n/ # exit\nKernel panic - not syncing: Attempted to kill init! exitcode=0x0\n0000000",
+          "seconds": 1.938,
+          "image_sha256": "d7bbff9413b91fbcec3742b75caa5932aae2fa52406247fd25e6298d430235ee"
+        }
+      ]
+    }
+  }
+}

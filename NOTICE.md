@@ -20,8 +20,8 @@ under version 2 or later, but QEMU as a whole is under version 2. The MIT Licens
 
 ## BusyBox: GPL-2.0-only
 
-`fonts/Alpine.ttf` and `web/alpine-shell.html` contain BusyBox 1.38.0-r9 of Alpine Linux 3.25.1 for armhf. As a whole
-they are under the [GNU General Public License, version 2 only](LICENSES/GPL-2.0-only.txt), without any warranty.
+`fonts/Alpine.ttf`, `fonts/Linux.ttf`, `web/alpine-shell.html` and `web/linux.html` contain BusyBox 1.38.0-r9 of Alpine Linux 3.25.1
+for armhf. As a whole they are under the [GNU General Public License, version 2 only](LICENSES/GPL-2.0-only.txt), without any warranty.
 
 The corresponding source code is in this repository:
 
@@ -31,6 +31,15 @@ The corresponding source code is in this repository:
 - `src/`, the scripts that turn the program into a font
 
 ## Linux: GPL-2.0-only
+
+`fonts/Linux.ttf` and `web/linux.html` contain Linux 7.3.9, compiled for the machine that the font is. So do
+`third_party/linux/suri/Image.xz`, the kernel itself, and `System.map.xz`, its table of names. The corresponding source code is in this
+repository:
+
+- `third_party/linux/linux-7.3.9-suri.tar.xz`, all files that the compiler reads for this kernel, with our changes, and everything that
+  controls the build. `src/sources.py` made the selection from the [official release](https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.9.tar.xz).
+- `third_party/linux/suri/`, the same changes as a patch, the configuration and the build script. With the same versions of clang and lld
+  it gives the same `Image`, byte for byte.
 
 These files contain pieces of the kernel 7.3.9-0-lts of Alpine Linux 3.25.1 for riscv64, from its entry point to the check
 of the device tree:
@@ -48,8 +57,8 @@ The corresponding source code is in this repository:
 
 ## musl: MIT
 
-`fonts/Alpine.ttf`, `web/alpine-shell.html`, `fonts/MuslRV.ttf`, `web/alpine.html` and `data/alpine-rv64.json` contain machine code of
-musl 1.2.6-r7 from Alpine Linux 3.25.1. See [its copyright notice](third_party/musl/COPYRIGHT).
+`fonts/Alpine.ttf`, `fonts/Linux.ttf`, `web/alpine-shell.html`, `web/linux.html`, `fonts/MuslRV.ttf`, `web/alpine.html` and
+`data/alpine-rv64.json` contain machine code of musl 1.2.6-r7 from Alpine Linux 3.25.1. See [its copyright notice](third_party/musl/COPYRIGHT).
 
 ## CP/M: grant by DRDOS, Inc.
 

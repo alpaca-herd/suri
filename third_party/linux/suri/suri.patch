@@ -1,0 +1,346 @@
+--- a/arch/arm/Kconfig
++++ b/arch/arm/Kconfig
+@@ -161,7 +161,7 @@
+ 	select TIMER_OF if OF
+ 	select HAVE_ARCH_VMAP_STACK if MMU && ARM_HAS_GROUP_RELOCS
+ 	select TRACE_IRQFLAGS_SUPPORT if !CPU_V7M
+-	select USE_OF if !(ARCH_FOOTBRIDGE || ARCH_RPC || ARCH_SA1100)
++	select USE_OF if !(ARCH_FOOTBRIDGE || ARCH_RPC || ARCH_SA1100 || MACH_SURI)
+ 	# Above selects are sorted alphabetically; please add new ones
+ 	# according to that.  Thanks.
+ 	help
+@@ -325,8 +325,18 @@
+ 	  Select if you want MMU-based virtualised addressing space
+ 	  support by paged memory management. If unsure, say 'Y'.
+ 
++config MACH_SURI
++	bool "SURI, a machine inside a font"
++	depends on !MMU
++	select CPU_V6K
++	select ARCH_NO_PREEMPT
++	select ATAGS
++	select NO_IOPORT_MAP
++	help
++	  Flat memory, no interrupts, no clock, and one device that is screen and keyboard.
++
+ config ARM_SINGLE_ARMV7M
+-	def_bool !MMU
++	def_bool !MMU && !MACH_SURI
+ 	select ARM_NVIC
+ 	select CPU_V7M
+ 	select NO_IOPORT_MAP
+@@ -1306,7 +1316,7 @@
+ 	  Don't change if unsure.
+ 
+ config ALIGNMENT_TRAP
+-	def_bool CPU_CP15_MMU
++	def_bool CPU_CP15_MMU && !MACH_SURI
+ 	select HAVE_PROC_CPU if PROC_FS
+ 	help
+ 	  ARM processors cannot fetch/store information which is not
+--- a/arch/arm/mach-suri/Makefile
++++ b/arch/arm/mach-suri/Makefile
+@@ -0,0 +1,2 @@
++# SPDX-License-Identifier: GPL-2.0-only
++obj-y := suri.o
+--- a/arch/arm/mach-suri/suri.c
++++ b/arch/arm/mach-suri/suri.c
+@@ -0,0 +1,249 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * A machine that exists only inside a font, and inside an emulator that checks the font.
++ *
++ * It has flat memory, no interrupts, no clock and one device: a screen with a keyboard. Four
++ * breakpoint instructions do what ordinary ones cannot. bkpt 1 shows the character in r0, bkpt 2
++ * waits for a key and returns it in r0, bkpt 3 halts, bkpt 4 clears the 256 bytes at r0.
++ *
++ * console=suri,40 on the command line asks for 40 columns.
++ */
++#include <linux/console.h>
++#include <linux/fs.h>
++#include <linux/gfp.h>
++#include <linux/init.h>
++#include <linux/init_syscalls.h>
++#include <linux/initrd.h>
++#include <linux/kdev_t.h>
++#include <linux/kstrtox.h>
++#include <linux/major.h>
++#include <linux/mm.h>
++#include <linux/reboot.h>
++#include <linux/uaccess.h>
++#include <asm/cp15.h>
++#include <asm/mach/arch.h>
++#include <asm/mach-types.h>
++#include <asm/system_misc.h>
++
++#include "../../../mm/internal.h"	/* min_free_kbytes */
++
++static unsigned int columns = 80;
++static unsigned int column;
++
++static inline void show(char c)
++{
++	register int r0 asm("r0") = c;
++
++	asm volatile("bkpt #1" : : "r" (r0));
++}
++
++static inline char key(void)
++{
++	register int r0 asm("r0");
++
++	asm volatile("bkpt #2" : "=r" (r0));
++	return r0;
++}
++
++static inline void halt(void)
++{
++	asm volatile("bkpt #3");
++}
++
++#define BLOCK	256UL
++
++static inline void clear(unsigned long at)
++{
++	register unsigned long r0 asm("r0") = at;
++
++	asm volatile("bkpt #4" : : "r" (r0) : "memory");
++}
++
++/* A line that is too long goes on in the next row. A tab becomes spaces, other controls are dropped. */
++static void put(unsigned char c)
++{
++	if (c - 32U < 95) {
++		if (column >= columns) {
++			show('\n');
++			column = 0;
++		}
++		show(c);
++		column++;
++	} else if (c == '\n') {
++		show(c);
++		column = 0;
++	} else if (c == '\t') {
++		while (column < columns) {
++			show(' ');
++			if (!(++column & 7))
++				break;
++		}
++	}
++}
++
++/*
++ * The font holds every word of memory that can change as one glyph or more, so there cannot be
++ * many. Once the first program waits for its first key, all free memory but one block is taken
++ * away for good, as a balloon driver does in a virtual machine. The block that stays is cleared.
++ */
++#define KEEP_ORDER	4		/* 16 pages */
++
++static unsigned long kept, kept_size;
++
++static void suri_balloon(void)
++{
++	const gfp_t any = __GFP_HIGH | __GFP_MEMALLOC | __GFP_NOWARN;
++	struct page *keep = alloc_pages(any, KEEP_ORDER);
++	int order;
++
++	for (order = MAX_PAGE_ORDER; order >= 0; order--)
++		while (alloc_pages(any, order))
++			;
++	if (keep) {
++		kept = (unsigned long)page_address(keep);
++		kept_size = PAGE_SIZE << KEEP_ORDER;
++		memset((void *)kept, 0, kept_size);
++		__free_pages(keep, KEEP_ORDER);
++	}
++	min_free_kbytes = 4;
++	setup_per_zone_wmarks();
++}
++
++/*
++ * Clearing new pages word by word would take most of the time. In the block that stays, the
++ * machine clears 256 bytes at once. This replaces the weak symbol of lib/memset.S.
++ */
++void *memset(void *to, int c, __kernel_size_t n)
++{
++	unsigned long at = (unsigned long)to, end = at + n, from = ALIGN(at, BLOCK);
++
++	if (c || at - kept >= kept_size || from + BLOCK > end)
++		return __memset(to, c, n);
++	if (from > at)
++		__memset(to, 0, from - at);
++	for (; from + BLOCK <= end; from += BLOCK)
++		clear(from);
++	if (end > from)
++		__memset((void *)from, 0, end - from);
++	return to;
++}
++
++/* One line per call, echoed as it is typed. */
++static ssize_t suri_read(struct file *file, char __user *to, size_t n, loff_t *at)
++{
++	static bool settled;
++	size_t done = 0;
++
++	if (!settled) {
++		settled = true;
++		suri_balloon();
++	}
++	while (done < n) {
++		char c = key();
++
++		put(c);
++		if (put_user(c, to + done))
++			return -EFAULT;
++		done++;
++		if (c == '\n')
++			break;
++	}
++	return done;
++}
++
++static ssize_t suri_write(struct file *file, const char __user *from, size_t n, loff_t *at)
++{
++	size_t i;
++
++	for (i = 0; i < n; i++) {
++		char c;
++
++		if (get_user(c, from + i))
++			return -EFAULT;
++		put(c);
++	}
++	return n;
++}
++
++static const struct file_operations suri_fops = {
++	.read	= suri_read,
++	.write	= suri_write,
++	.llseek	= noop_llseek,
++};
++
++static void suri_console_write(struct console *con, const char *s, unsigned int n)
++{
++	while (n--)
++		put(*s++);
++}
++
++static int __init suri_console_setup(struct console *con, char *options)
++{
++	if (options && kstrtouint(options, 10, &columns))
++		return -EINVAL;
++	return 0;
++}
++
++static struct console suri_console = {
++	.name	= "suri",
++	.write	= suri_console_write,
++	.setup	= suri_console_setup,
++	.flags	= CON_PRINTBUFFER,
++	.index	= -1,
++};
++
++static int __init suri_console_init(void)
++{
++	register_console(&suri_console);
++	return 0;
++}
++console_initcall(suri_console_init);
++
++/* The numbers of /dev/console. Without the terminal layer nobody else takes them. */
++static int __init suri_device_init(void)
++{
++	return register_chrdev(TTYAUX_MAJOR, "console", &suri_fops);
++}
++fs_initcall(suri_device_init);
++
++/* The shell cannot do this, because mount is a program of its own. */
++static int __init suri_mount_proc(void)
++{
++	wait_for_initramfs();
++	init_mkdir("/proc", 0555);
++	return init_mount("proc", "/proc", "proc", 0, NULL);
++}
++late_initcall(suri_mount_proc);
++
++static void suri_restart(enum reboot_mode mode, const char *command)
++{
++	halt();
++}
++
++static void __init suri_nothing(void)
++{
++}
++
++static void suri_idle(void)
++{
++	halt();		/* nothing could ever wake the machine */
++}
++
++static void __init suri_init_early(void)
++{
++	arm_pm_idle = suri_idle;
++	/*
++	 * Programs move 64-bit constants through floating point registers. The unit is always on.
++	 * The kernel does not use it and does not tell programs about it.
++	 */
++	set_copro_access(get_copro_access() | CPACC_FULL(10) | CPACC_FULL(11));
++	asm volatile(".fpu vfpv2\n	vmsr fpexc, %0" : : "r" (1 << 30));
++}
++
++MACHINE_START(SURI, "SURI, a font")
++	.atag_offset	= 0x2000,
++	.init_early	= suri_init_early,
++	.init_irq	= suri_nothing,
++	.init_time	= suri_nothing,
++	.restart	= suri_restart,
++MACHINE_END
+--- a/arch/arm/Makefile
++++ b/arch/arm/Makefile
+@@ -225,6 +225,7 @@
+ machine-$(CONFIG_ARCH_VT8500)		+= vt8500
+ machine-$(CONFIG_ARCH_ZTE)		+= zte
+ machine-$(CONFIG_ARCH_ZYNQ)		+= zynq
++machine-$(CONFIG_MACH_SURI)		+= suri
+ machine-$(CONFIG_PLAT_VERSATILE)	+= versatile
+ machine-$(CONFIG_PLAT_SPEAR)		+= spear
+ 
+--- a/arch/arm/tools/mach-types
++++ b/arch/arm/tools/mach-types
+@@ -599,3 +599,4 @@
+ remarkable		MACH_REMARKABLE		REMARKABLE		5106
+ fa0113			MACH_FA0113		FA0113			5107
+ innova_statnettawm	MACH_INNOVA_STATNETTAWM	INNOVA_STATNETTAWM	5108
++suri			MACH_SURI		SURI			9999
+--- a/fs/dcache.c
++++ b/fs/dcache.c
+@@ -122,7 +122,11 @@
+ 		runtime_const_shift_right_32(hashlen, d_hash_shift);
+ }
+ 
++#ifdef CONFIG_MACH_SURI
++#define IN_LOOKUP_SHIFT 2	/* one task at a time looks something up */
++#else
+ #define IN_LOOKUP_SHIFT 10
++#endif
+ static struct hlist_bl_head in_lookup_hashtable[1 << IN_LOOKUP_SHIFT];
+ 
+ static inline struct hlist_bl_head *in_lookup_hash(const struct dentry *parent,
+--- a/mm/mmap_lock.c
++++ b/mm/mmap_lock.c
+@@ -525,6 +525,7 @@
+ }
+ EXPORT_SYMBOL(__mm_reset_vma_seqcounts);
+ #endif /* CONFIG_PER_VMA_LOCK */
++#endif /* CONFIG_MMU */
+ 
+ static void mmdrop_async_fn(struct work_struct *work)
+ {
+@@ -542,6 +543,7 @@
+ 	}
+ }
+ 
++#ifdef CONFIG_MMU
+ #ifdef CONFIG_LOCK_MM_AND_FIND_VMA
+ #include <linux/extable.h>
+ 

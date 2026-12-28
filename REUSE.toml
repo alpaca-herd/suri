@@ -12,6 +12,11 @@ SPDX-FileCopyrightText = ["1998-2015 the authors of BusyBox", "2005-2020 Rich Fe
 SPDX-License-Identifier = "GPL-2.0-only AND MIT"
 
 [[annotations]]
+path = ["fonts/Linux.ttf", "web/linux.html"]
+SPDX-FileCopyrightText = ["the authors of Linux", "1998-2015 the authors of BusyBox", "2005-2020 Rich Felker, et al.", "2026 白鞋油 (https://github.com/professor-lee)"]
+SPDX-License-Identifier = "GPL-2.0-only AND MIT"
+
+[[annotations]]
 path = ["fonts/KernelEntry.ttf", "fonts/EarlyBoot.ttf", "web/alpine.html", "data/alpine-rv64.json", "data/alpine-fdt.json"]
 SPDX-FileCopyrightText = ["the authors of Linux", "2005-2020 Rich Felker, et al.", "2026 白鞋油 (https://github.com/professor-lee)"]
 SPDX-License-Identifier = "GPL-2.0-only AND MIT"
@@ -36,6 +41,12 @@ SPDX-License-Identifier = "GPL-2.0-only"
 path = "third_party/linux/**"
 precedence = "override"
 SPDX-FileCopyrightText = ["the authors of Linux", "the contributors of Alpine Linux"]
+SPDX-License-Identifier = "GPL-2.0-only"
+
+[[annotations]]
+path = ["third_party/linux/suri/**", "third_party/linux/linux-7.3.9-suri.tar.xz"]
+precedence = "override"
+SPDX-FileCopyrightText = ["the authors of Linux", "2026 白鞋油 (https://github.com/professor-lee)"]
 SPDX-License-Identifier = "GPL-2.0-only"
 
 [[annotations]]

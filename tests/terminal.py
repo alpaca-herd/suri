@@ -1,6 +1,6 @@
 """Type into a terminal page in both browsers and compare the screen, read from pixels, with
 the independent reference machine. Page scripting is disabled and the network is off."""
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from hashlib import sha256
 import json
 import os
@@ -77,6 +77,28 @@ def shell():
                   "echo The quick brown fox jumps over the lazy dog and does not stop at the edge`", "umask 022; umask; ulimit -n`", "printf '%5.2s|%-5d|%05x|%o|%c|%%\\n' abc 42 255 8 z`"], expect, ROWS)
 
 
+def linux():
+    from exp18_linux import FIRST, expected_screen, guest
+    from linux_guest import Machine, ready
+    from linux_web import SHIPPED, ROWS, WIDTH
+
+    def expect(keys):
+        ref = Machine(guest(keys), ready(WIDTH))
+        why, text = ref.run(), bytes(ref.screen)
+        assert why in ("waiting for a key", "halted")
+        return expected_screen(text[text.index(FIRST):], why == "waiting for a key")
+    return check(ROOT / "web/linux.html", SHIPPED,
+                 ["echo typed here`", "echo hi >/tmp/a; read x </tmp/a; echo $x`", "read x </etc/alpine-release; echo $x`", "", "cd /etc; echo *`",
+                  "echo The quick brown fox jumps over the lazy dog and does not stop at the edge`", "nosuch`echo $?`", "exit`"], expect, ROWS, timeout=300)
+
+
+GUESTS = {"linux": linux, "shell": shell, "cpm": cpm}                   # the slowest first
+
+
+def run(name):
+    save_json(ROOT / f"results/terminal_{name}.json", GUESTS[name]())
+
+
 if __name__ == "__main__":
-    for name in sys.argv[1:] or ["cpm", "shell"]:
-        save_json(ROOT / f"results/terminal_{name}.json", {"cpm": cpm, "shell": shell}[name]())
+    with ProcessPoolExecutor(2) as pool:                                # two pages at a time, each in both browsers
+        list(pool.map(run, sys.argv[1:] or GUESTS))

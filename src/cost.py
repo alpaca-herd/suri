@@ -16,6 +16,13 @@ def measure(font, texts):
     return [(a == "1", int(b) - int(c), int(d), int(e)) for a, b, c, d, e in rows]
 
 
+def run(font, text):
+    """(ok, operations, milliseconds, final glyph ids) of one text, shaped once."""
+    ok, start, left, n, ms, *ids = map(int, subprocess.run([METER, str(font), "glyphs"], input=text + "\n", capture_output=True, text=True, check=True).stdout.split())
+    assert len(ids) == n
+    return bool(ok), start - left, ms, ids
+
+
 def characters(operations):
     """Shortest text whose budget covers this much work. The budget may not reach zero."""
     return operations // PER_CHARACTER + 1

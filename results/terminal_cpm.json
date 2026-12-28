@@ -11,42 +11,42 @@
           "keys": "DIR!TYPE README.TXT!",
           "typed_by_keyboard": false,
           "screen": "\n62K CP/M VERS 2.2\nA>DIR\nA: README   TXT : HOW      TXT : RIGHTS   TXT\nA>TYPE README.TXT\nCP/M 2.2 RUNNING INSIDE A FONT.\nNO SCRIPT RUNS ON THIS PAGE.\nTRY: DIR, TYPE HOW.TXT, USER 1\n\nA>█",
-          "seconds": 1.047,
+          "seconds": 1.016,
           "image_sha256": "6f5cf310f241c8d59de2b4d4c2b5f691d4f472820aaa6198edd23659b141100b"
         },
         {
           "keys": "DIR!",
           "typed_by_keyboard": true,
           "screen": "\n62K CP/M VERS 2.2\nA>DIR\nA: README   TXT : HOW      TXT : RIGHTS   TXT\nA>█",
-          "seconds": 0.592,
+          "seconds": 0.568,
           "image_sha256": "6ef09a2a28bef393992f2666298aa73bc2b18380b38b7d30c176465811106443"
         },
         {
           "keys": "USER 1!dir!nosuch!",
           "typed_by_keyboard": true,
           "screen": "\n62K CP/M VERS 2.2\nA>USER 1\nA>dir\nNO FILE\nA>nosuch\nNOSUCH?\n\nA>█",
-          "seconds": 2.389,
+          "seconds": 2.397,
           "image_sha256": "49623584dd4ed5f3dac11c1ba46138df9011e1ee8d608186226a31967f48ef23"
         },
         {
           "keys": "TYPE HOW.TXT!",
           "typed_by_keyboard": true,
           "screen": "\n62K CP/M VERS 2.2\nA>TYPE HOW.TXT\nONE GLYPH IS ONE BYTE.\nONE SUBSTITUTION RULE IS ONE 8080 INSTRUCTION.\nTHE SCREEN IS WHAT REMAINS WHEN THE TEXT ENGINE IS DONE.\n\nA>█",
-          "seconds": 1.505,
+          "seconds": 1.436,
           "image_sha256": "ddbbdeca34fbf9b1aeef2b4e7b03071d5bf5effee27be7263b25aecd6a55994a"
         },
         {
           "keys": "",
           "typed_by_keyboard": true,
           "screen": "\n62K CP/M VERS 2.2\nA>█",
-          "seconds": 0.206,
+          "seconds": 0.2,
           "image_sha256": "031dd01d174e1dadeb6e4f6396749a4179cfd295a7ff5391dbd858b8b2ca1358"
         },
         {
           "keys": "DIR   HO\nW.*!",
           "typed_by_keyboard": true,
           "screen": "\n62K CP/M VERS 2.2\nA>DIR   HOW.*\nA: HOW      TXT\nA>█",
-          "seconds": 1.34,
+          "seconds": 1.272,
           "image_sha256": "2806ab721f04b2427b75ea023ac5f378cc825387d8f8683bb31e56e6d1ff5ab3"
         }
       ]
@@ -58,42 +58,42 @@
           "keys": "DIR!TYPE README.TXT!",
           "typed_by_keyboard": false,
           "screen": "\n62K CP/M VERS 2.2\nA>DIR\nA: README   TXT : HOW      TXT : RIGHTS   TXT\nA>TYPE README.TXT\nCP/M 2.2 RUNNING INSIDE A FONT.\nNO SCRIPT RUNS ON THIS PAGE.\nTRY: DIR, TYPE HOW.TXT, USER 1\n\nA>█",
-          "seconds": 1.166,
+          "seconds": 1.069,
           "image_sha256": "a8759f3f1565894e208718117f895f0f7362354093a492ec7c58573cd8fd3efe"
         },
         {
           "keys": "DIR!",
           "typed_by_keyboard": true,
           "screen": "\n62K CP/M VERS 2.2\nA>DIR\nA: README   TXT : HOW      TXT : RIGHTS   TXT\nA>█",
-          "seconds": 0.758,
+          "seconds": 0.436,
           "image_sha256": "9dae992c56c00686fdcdca20004fbde1bfaafe7404cb0a17f3e80a896084a211"
         },
         {
           "keys": "USER 1!dir!nosuch!",
           "typed_by_keyboard": true,
           "screen": "\n62K CP/M VERS 2.2\nA>USER 1\nA>dir\nNO FILE\nA>nosuch\nNOSUCH?\n\nA>█",
-          "seconds": 1.779,
+          "seconds": 1.711,
           "image_sha256": "f0e6acc58e8a67e6063f669c3833024fd166dbc6faba083e6326b78c1b8c05a6"
         },
         {
           "keys": "TYPE HOW.TXT!",
           "typed_by_keyboard": true,
           "screen": "\n62K CP/M VERS 2.2\nA>TYPE HOW.TXT\nONE GLYPH IS ONE BYTE.\nONE SUBSTITUTION RULE IS ONE 8080 INSTRUCTION.\nTHE SCREEN IS WHAT REMAINS WHEN THE TEXT ENGINE IS DONE.\n\nA>█",
-          "seconds": 1.258,
+          "seconds": 1.207,
           "image_sha256": "8d650cd54a9d67099f61df75ce93d4d7a68c3d2baf67d5ba6db776380373aa06"
         },
         {
           "keys": "",
           "typed_by_keyboard": true,
           "screen": "\n62K CP/M VERS 2.2\nA>█",
-          "seconds": 0.195,
+          "seconds": 0.142,
           "image_sha256": "5eb97fef5b7e950f5f8de1796de6933f97c708786162f54e7002596ea3b77f75"
         },
         {
           "keys": "DIR   HO\nW.*!",
           "typed_by_keyboard": true,
           "screen": "\n62K CP/M VERS 2.2\nA>DIR   HOW.*\nA: HOW      TXT\nA>█",
-          "seconds": 0.926,
+          "seconds": 0.939,
           "image_sha256": "ae818edb503ae4129f7d0e6b0ac90df34136994c769e093bf8bbddc749e34fbd"
         }
       ]
