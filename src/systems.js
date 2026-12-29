@@ -12,6 +12,8 @@ export const PAD = '·'
 // Two letters of two scripts, drawn as nothing. They keep Chrome from reusing an older result.
 export const TAIL = 'Αあ'
 
+export const REPOSITORY = 'alpaca-herd/suri'
+
 // The first one starts by default. What a system is made of is told in both languages: see system.* in i18n.js.
 export const SYSTEMS = [
   {

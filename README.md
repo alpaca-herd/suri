@@ -30,6 +30,7 @@ The page has to be served over http. It does not work when opened as a file.
 - The first character of the line sets the width of the screen, in nine steps from 32 to 112 columns. The system inside the font wraps longer lines.
 - The glyphs have 5 × 7 dots. The text is read back from the pixels, for copying, for scrolling and to see the state of the machine.
 - The session starts at an empty prompt. No command is typed on its own.
+- The number of stars at the top comes from GitHub's public interface and is kept for an hour. Without an answer only the icon is shown.
 
 ## Files
 
@@ -55,4 +56,5 @@ Code and documents are under the [MIT License](LICENSE), © 2026 白鞋油 (prof
 | `public/fonts/Linux.ttf` | [GPL-2.0-only](public/licenses/GPL-2.0-only.txt), because it contains Linux and BusyBox, which permit no other version. It also contains [musl](public/licenses/musl-COPYRIGHT.txt) (MIT). The source is in `third_party/linux/` and `third_party/busybox/` of the main branch |
 | `public/fonts/CPM.ttf` | [Grant by DRDOS, Inc.](public/licenses/LicenseRef-CPM.txt), our own part is MIT |
 | IBM Plex in the result of the build | [OFL-1.1](public/licenses/IBM-Plex-OFL-1.1.txt) |
+| Two icons in `src/components/RepoLink.vue`, from GitHub's Octicons | [MIT](public/licenses/Octicons-MIT.txt), © GitHub Inc. |
 | Packages in the result of the build | Collected in `dist/licenses/packages.md` |

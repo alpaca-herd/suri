@@ -11,6 +11,8 @@ const MESSAGES = {
     'theme.dark': '暗色主题',
     'theme.light': '亮色主题',
     'language.label': '界面语言',
+    'repo.label': 'GitHub 仓库',
+    'repo.stars': 'GitHub 仓库，{stars} 个 star',
 
     'fonts.eyebrow': '字体文件',
     'fonts.heading': '选择要启动的系统',
@@ -91,6 +93,8 @@ const MESSAGES = {
     'theme.dark': 'Dark theme',
     'theme.light': 'Light theme',
     'language.label': 'Language',
+    'repo.label': 'Repository on GitHub',
+    'repo.stars': 'Repository on GitHub, stars: {stars}',
 
     'fonts.eyebrow': 'Font file',
     'fonts.heading': 'Choose a system to start',

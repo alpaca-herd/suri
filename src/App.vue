@@ -3,6 +3,7 @@ import { NButton, NConfigProvider, NMessageProvider, NRadioButton, NRadioGroup, 
 import { computed, onMounted, reactive, ref, watchEffect } from 'vue'
 import FontPicker from './components/FontPicker.vue'
 import ManualView from './components/ManualView.vue'
+import RepoLink from './components/RepoLink.vue'
 import TerminalWindow from './components/TerminalWindow.vue'
 import { describeFont } from './engine/fontInfo.js'
 import { useTerminal } from './engine/useTerminal.js'
@@ -108,6 +109,7 @@ onMounted(() => select(current.value))
               <n-radio-button v-for="l in LANGUAGES" :key="l.value" :value="l.value" :lang="l.tag">{{ l.label }}</n-radio-button>
             </n-radio-group>
             <n-button size="small" quaternary @click="theme = theme === 'dark' ? 'light' : 'dark'">{{ t(theme === 'dark' ? 'theme.light' : 'theme.dark') }}</n-button>
+            <repo-link />
           </div>
         </header>
         <component :is="wide ? NSplit : 'div'" class="work" v-bind="wide ? { direction: 'horizontal', defaultSize: 0.56, min: 0.32, max: 0.74, resizeTriggerSize: 13 } : {}">
@@ -167,6 +169,14 @@ h1 {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+@media (max-width: 640px) {
+  .settings {
+    flex: 1 1 100%;
+  }
+  .settings .repo {
+    margin-left: auto;
+  }
 }
 .work {
   flex: 1;

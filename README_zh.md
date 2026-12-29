@@ -30,6 +30,7 @@ npm run preview    # 预览构建结果
 - 屏幕宽度由第一个字符决定，共九档，从 32 列到 112 列。超出宽度的文字由字体里的系统换行。
 - 字体的字形是 5×7 点阵，画完后按像素读回文字，用于复制、滚动和判断状态。
 - 启动后停在空的提示符，不会自动输入任何命令。
+- 顶部的 star 数量来自 GitHub 的公开接口，保留一小时。读不到时只显示图标。
 
 ## 目录
 
@@ -55,4 +56,5 @@ npm run preview    # 预览构建结果
 | `public/fonts/Linux.ttf` | [GPL-2.0-only](public/licenses/GPL-2.0-only.txt)，因为含有 Linux 与 BusyBox，而它们只允许这一个版本。另含 [musl](public/licenses/musl-COPYRIGHT.txt)（MIT）。源码见主分支的 `third_party/linux/` 和 `third_party/busybox/` |
 | `public/fonts/CPM.ttf` | [DRDOS, Inc. 的授权](public/licenses/LicenseRef-CPM.txt)，自写部分为 MIT |
 | 构建结果里的 IBM Plex 字体 | [OFL-1.1](public/licenses/IBM-Plex-OFL-1.1.txt) |
+| `src/components/RepoLink.vue` 里的两个图标，来自 GitHub 的 Octicons | [MIT](public/licenses/Octicons-MIT.txt)，© GitHub Inc. |
 | 构建结果里的程序库 | 构建时汇总到 `dist/licenses/packages.md` |
